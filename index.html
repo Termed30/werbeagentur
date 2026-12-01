@@ -307,6 +307,51 @@ h2{font:600 clamp(2rem,4.2vw,3.2rem)/1.02 var(--display);letter-spacing:-.01em;m
 .hero::after{content:"";position:absolute;top:28px;left:0;width:8px;height:8px;border-radius:50%;background:var(--blue-ink);animation:blink 1.6s steps(1) infinite}
 @keyframes blink{50%{opacity:.2}}
 @media (max-width:640px){.hero::before,.hero::after{display:none}}
+/* Über-mich-Karten mit großen Grafiken */
+.facts2{grid-template-columns:repeat(3,1fr)!important;gap:16px}
+.fact{padding:0!important;overflow:hidden;min-height:0!important;gap:0!important;align-content:stretch!important}
+.fact-art{display:grid;place-items:center;height:170px;position:relative;overflow:hidden;transition:background-color .35s var(--ease)}
+.fa-cal{background:var(--blue-soft)}
+.fa-flag{background:#1d2a3a}
+.fa-sport{background:var(--paper-2)}
+.fact:hover .fa-cal,.fact.open .fa-cal{background:#cfe3f2}
+.fact-body{display:grid;gap:8px;padding:24px 24px 28px}
+.art{width:min(236px,86%);height:auto;overflow:visible;transition:transform .4s var(--ease)}
+.art-cal .frm{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.art-cal path.frm{fill:none}
+.art-cal .d{fill:transparent;stroke:var(--ink-2);stroke-width:2}
+.in .art-cal .d{animation:dayFill .35s var(--ease) forwards;animation-delay:calc(var(--k) * 90ms + .2s)}
+@keyframes dayFill{to{fill:var(--blue-ink);stroke:var(--blue-ink)}}
+.art-cal .chk{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.in .art-cal .chk{transition:stroke-dashoffset .5s var(--ease) 1.6s;stroke-dashoffset:0}
+.art-flag .st{fill:#efe7d8;transform-box:fill-box;animation:flagWave 2.4s ease-in-out infinite;animation-delay:calc(var(--k) * -90ms)}
+.art-flag .canton{fill:var(--blue-ink)}
+.art-flag .stars{fill:#fff}
+.art-flag .pole{stroke:#efe7d8;stroke-width:3;stroke-linecap:round}
+.fact:not(:hover):not(.open) .art-flag .st{animation-play-state:paused}
+@keyframes flagWave{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.art-sport{width:min(236px,92%)}
+.art-sport .sp{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+.art-sport .sp .a{stroke:var(--blue-ink)}
+.in .art-sport .sp{animation:pop .5s var(--ease) backwards;animation-delay:calc(var(--k) * 140ms + .2s)}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
+.fact:hover .art-sport .sp,.fact.open .art-sport .sp{animation:bob 1.2s ease-in-out infinite;animation-delay:calc(var(--k) * -300ms)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.fact:hover .fact-art .art,.fact.open .fact-art .art{transform:scale(1.05)}
+.fact:hover,.fact.open,.fact:focus-visible{transform:translateY(-8px)!important}
+.fact:hover .fa-sport,.fact.open .fa-sport{background:#ddd2bd}
+@media (max-width:760px){.facts2{grid-template-columns:1fr!important}.fact-art{height:150px}}
+@media (prefers-reduced-motion:reduce){.in .art-cal .d{animation:none;fill:var(--blue-ink)}.art-flag .st,.art-sport .sp{animation:none!important}.art-cal .chk{stroke-dashoffset:0}}
+/* Foto: Fokus fest, erst unscharf */
+.me-photo img{filter:blur(7px) saturate(.9);transform:scale(1.06)!important;transition:filter .7s var(--ease),transform .7s var(--ease)!important}
+.me-photo.sharp img{filter:none;transform:scale(1.02)!important}
+.me-photo .focus{left:50%!important;top:30%!important;transition:transform .25s var(--ease),border-color .3s var(--ease)}
+.me-photo .focus.hunt{animation:hunt .55s var(--ease)}
+@keyframes hunt{0%{transform:scale(1.35)}40%{transform:scale(.88)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+.me-photo.sharp .focus{border-color:#7fd17f}
+.me-photo.sharp .focus::after{background:#7fd17f}
+.vf-tip{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 .85rem var(--body);padding:8px 14px;border-radius:999px;pointer-events:none;transition:opacity .3s var(--ease);white-space:nowrap}
+.me-photo.sharp .vf-tip{opacity:0}
 /* Über mich groß und untereinander */
 .me{display:grid;justify-items:center;text-align:center;gap:32px}
 .me-head{padding:16px 40px}
@@ -601,14 +646,14 @@ footer a{color:var(--ink-2);display:inline-block;padding:12px 4px}
       <div class="me-head reveal frame-deco"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-title">Hallo, ich bin<span>Tobias</span></h2></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.jpg" alt="" width="800" height="1000" loading="lazy">
-        <span class="focus" id="focus"></span>
+        <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
         <div class="vf-ui"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="r"><i></i>REC</span><span class="tc" id="vfTc">00:00:00</span><span class="meta"><span>Tobias Sereinig</span><span class="loc">St. Jakob im Rosental</span></span></div>
       </div>
       <p class="me-lead reveal">Ich bin Jungunternehmer aus <span style="white-space:nowrap">St.&nbsp;Jakob im Rosental</span> und setze um, was ich mir vornehme.</p>
       <div class="facts2 reveal">
-        <button class="fact" type="button"><svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="6" pathLength="1"/><path d="M10 26h44M22 8v12M42 8v12" pathLength="1"/><path class="acc" d="M24 40l6 6 12-13" pathLength="1"/></svg><b><span class="count" data-to="14">14</span> Tage</b><span class="lbl">von der Idee bis zur Selbstständigkeit</span><span class="more">So lange hat es gedauert, bis ich meinen ersten Arbeitstag als Selbstständiger hatte.</span></button>
-        <button class="fact" type="button"><svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="36" rx="3" pathLength="1"/><path d="M30 22h26M30 30h26M8 38h48M8 46h48" pathLength="1"/><rect class="accf" x="8" y="14" width="22" height="18" pathLength="1"/><path class="acc" d="M14 20h.01M20 20h.01M26 20h.01M17 26h.01M23 26h.01" pathLength="1"/><path d="M8 50v8" pathLength="1"/></svg><b><span class="count" data-to="4">4</span> Jahre</b><span class="lbl">in Amerika</span><span class="more">Dort habe ich meinen Bachelor in Banking and Finance gemacht und mit einem Stipendium Fußball gespielt. Nebenbei habe ich viel gearbeitet und bin viel gereist.</span></button>
-        <button class="fact" type="button"><svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="36" r="14" pathLength="1"/><path class="acc" d="M24 29l6 4-2 7h-8l-2-7z" pathLength="1"/><path d="M24 22v7M38 36h-8M16 46l4-6M32 46l-4-6M10 36h8" pathLength="1"/><path d="M40 16h16M44 12v8M52 12v8" pathLength="1"/></svg><b>Jeden Tag</b><span class="lbl">Sport, auch nach einem harten Arbeitstag</span><span class="more">Sei es Fußball, Gym, Laufen oder Skifahren. Diese Ausdauer bringe ich auch zu dir mit, wenn wir drehen.</span></button>
+        <button class="fact" type="button"><span class="fact-art fa-cal"><svg viewBox="0 0 236 112" class="art art-cal" aria-hidden="true"><rect x="4" y="4" width="228" height="104" rx="14" class="frm"/><path d="M4 32h228" class="frm"/><path d="M50 0v16M186 0v16" class="frm"/><rect class="d" style="--k:0" x="14" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:1" x="44" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:2" x="74" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:3" x="104" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:4" x="134" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:5" x="164" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:6" x="194" y="44" width="24" height="24" rx="6"/><rect class="d" style="--k:7" x="14" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:8" x="44" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:9" x="74" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:10" x="104" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:11" x="134" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:12" x="164" y="74" width="24" height="24" rx="6"/><rect class="d" style="--k:13" x="194" y="74" width="24" height="24" rx="6"/><path class="chk" d="M196 62l7 7 14-15" pathLength="1"/></svg></span><span class="fact-body"><b><span class="count" data-to="14">14</span> Tage</b><span class="lbl">von der Idee bis zur Selbstständigkeit</span><span class="more">So lange hat es gedauert, bis ich meinen ersten Arbeitstag als Selbstständiger hatte.</span></span></button>
+        <button class="fact" type="button"><span class="fact-art fa-flag"><svg viewBox="0 0 236 130" class="art art-flag" aria-hidden="true"><g class="wave" transform="translate(8 8)"><g class="stripes"><rect class="st" style="--k:0" x="0" y="0" width="220" height="8"/><rect class="st" style="--k:1" x="0" y="8" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:2" x="0" y="16" width="220" height="8"/><rect class="st" style="--k:3" x="0" y="24" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:4" x="0" y="32" width="220" height="8"/><rect class="st" style="--k:5" x="0" y="40" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:6" x="0" y="48" width="220" height="8"/><rect class="st" style="--k:7" x="0" y="56" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:8" x="0" y="64" width="220" height="8"/><rect class="st" style="--k:9" x="0" y="72" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:10" x="0" y="80" width="220" height="8"/><rect class="st" style="--k:11" x="0" y="88" width="220" height="8" fill-opacity="0"/><rect class="st" style="--k:12" x="0" y="96" width="220" height="8"/></g><rect class="canton" x="0" y="0" width="96" height="56"/><g class="stars"><circle cx="10" cy="8" r="1.6"/><circle cx="22" cy="8" r="1.6"/><circle cx="34" cy="8" r="1.6"/><circle cx="46" cy="8" r="1.6"/><circle cx="58" cy="8" r="1.6"/><circle cx="70" cy="8" r="1.6"/><circle cx="82" cy="8" r="1.6"/><circle cx="16" cy="17" r="1.6"/><circle cx="28" cy="17" r="1.6"/><circle cx="40" cy="17" r="1.6"/><circle cx="52" cy="17" r="1.6"/><circle cx="64" cy="17" r="1.6"/><circle cx="76" cy="17" r="1.6"/><circle cx="10" cy="26" r="1.6"/><circle cx="22" cy="26" r="1.6"/><circle cx="34" cy="26" r="1.6"/><circle cx="46" cy="26" r="1.6"/><circle cx="58" cy="26" r="1.6"/><circle cx="70" cy="26" r="1.6"/><circle cx="82" cy="26" r="1.6"/><circle cx="16" cy="35" r="1.6"/><circle cx="28" cy="35" r="1.6"/><circle cx="40" cy="35" r="1.6"/><circle cx="52" cy="35" r="1.6"/><circle cx="64" cy="35" r="1.6"/><circle cx="76" cy="35" r="1.6"/><circle cx="10" cy="44" r="1.6"/><circle cx="22" cy="44" r="1.6"/><circle cx="34" cy="44" r="1.6"/><circle cx="46" cy="44" r="1.6"/><circle cx="58" cy="44" r="1.6"/><circle cx="70" cy="44" r="1.6"/><circle cx="82" cy="44" r="1.6"/><circle cx="16" cy="53" r="1.6"/><circle cx="28" cy="53" r="1.6"/><circle cx="40" cy="53" r="1.6"/><circle cx="52" cy="53" r="1.6"/><circle cx="64" cy="53" r="1.6"/><circle cx="76" cy="53" r="1.6"/></g></g><path class="pole" d="M8 4v122"/></svg></span><span class="fact-body"><b><span class="count" data-to="4">4</span> Jahre</b><span class="lbl">in Amerika</span><span class="more">Dort habe ich meinen Bachelor in Banking and Finance gemacht und mit einem Stipendium Fußball gespielt. Nebenbei habe ich viel gearbeitet und bin viel gereist.</span></span></button>
+        <button class="fact" type="button"><span class="fact-art fa-sport"><svg viewBox="0 0 236 112" class="art art-sport" aria-hidden="true"><g class="sp" style="--k:0" transform="translate(30 56)"><circle r="24"/><path class="a" d="M0-9l9 6-3 10h-12l-3-10z"/><path d="M0-24v15M24 0h-15M-24 0h15M14 20l-7-10M-14 20l7-10"/></g><g class="sp" style="--k:1" transform="translate(88 56)"><path d="M-26 0h52M-20-12v24M-14-16v32M14-16v32M20-12v24"/><path class="a" d="M-6 0h12"/></g><g class="sp" style="--k:2" transform="translate(148 60)"><path d="M-26 8c0-10 4-22 12-22l6 10c8 2 18 4 24 8 4 2 6 6 6 10h-48z"/><path class="a" d="M-26 14h48"/></g><g class="sp" style="--k:3" transform="translate(206 56)"><path d="M-24 22l36-40q4-5 9-3M-12 28l36-40q4-5 9-3"/><path class="a" d="M-20 -22l26 46M6 -22l-20 46"/><path d="M-24 22h6M-12 28h6"/></g></svg></span><span class="fact-body"><b>Jeden Tag</b><span class="lbl">Sport, auch nach einem harten Arbeitstag</span><span class="more">Sei es Fußball, Gym, Laufen oder Skifahren. Diese Ausdauer bringe ich auch zu dir mit, wenn wir drehen.</span></span></button>
       </div>
       <p class="fact-hint reveal">Tippe auf eine Karte für mehr</p>
     </div>
@@ -838,8 +883,11 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
   const vf = $("vf"), focus = $("focus"), tc = $("vfTc"); let t0 = 0, raf = 0;
   const tick = t => { const s = Math.floor((t-t0)/1000); tc.textContent = "00:" + String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); raf = requestAnimationFrame(tick); };
   const move = e => { const r = vf.getBoundingClientRect(); focus.style.left = ((e.clientX-r.left)/r.width*100)+"%"; focus.style.top = ((e.clientY-r.top)/r.height*100)+"%"; };
-  vf.addEventListener("pointermove", e=>{ if (e.pointerType === "mouse") move(e); });
-  vf.addEventListener("pointerdown", e=>{ move(e); focus.classList.add("tap"); setTimeout(()=>focus.classList.remove("tap"),180); });
+  vf.addEventListener("click", ()=>{
+    if (vf.classList.contains("sharp")) return;
+    focus.classList.remove("hunt"); void focus.offsetWidth; focus.classList.add("hunt");
+    setTimeout(()=>vf.classList.add("sharp"), reduce ? 0 : 380);
+  });
   new IntersectionObserver(([e])=>{
     if (e.isIntersecting && !reduce){ vf.classList.add("live"); t0 = performance.now(); raf = requestAnimationFrame(tick); }
     else { vf.classList.remove("live"); cancelAnimationFrame(raf); }
