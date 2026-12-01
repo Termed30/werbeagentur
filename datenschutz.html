@@ -5,13 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datenschutz · Tobias Sereinig</title>
 <style>
-body{margin:0;background:#efe7d8;color:#17161a;font:16px/1.6 -apple-system,"Helvetica Neue",Arial,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 16px 64px}
-h1{font:600 2.2rem/1.1 "Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;margin:0 0 24px}
-h2{font-size:1.05rem;margin:32px 0 8px}
-p,li{color:#4f4a42}
-a{color:#1d5a86}
+:root{--bg:#fff;--tx:#1d1d1f;--tx2:#424245;--acc:#0071e3;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--tx:#f5f5f7;--tx2:#c7c7cc;--acc:#2997ff}}
+:root[data-theme="dark"]{--bg:#000;--tx:#f5f5f7;--tx2:#c7c7cc;--acc:#2997ff}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+h1{font:700 clamp(2.2rem,6vw,3.4rem)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;margin:24px 0 32px}
+h2{font-size:1.15rem;font-weight:600;margin:36px 0 8px}
+p,li{color:var(--tx2)}
+a{color:var(--acc)}
 </style>
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="4a9b408b-99a0-4748-a923-ed6d3a577a5a" data-domains="termed30.github.io" data-do-not-track="true"></script>
 </head>
 <body>
@@ -24,6 +28,7 @@ a{color:#1d5a86}
 
 <h2>Besuch der Website</h2>
 <p>Diese Seite verwendet keine Cookies und lädt keine Schriften von fremden Servern. Das einzige fremde Skript ist der Besucherzähler von Umami (siehe unten). Formulareingaben werden nicht gespeichert und nicht an mich übertragen: Sie bleiben in deinem Browser, bis du die fertige Nachricht selbst in WhatsApp abschickst.</p>
+<p>Wenn du oben die Darstellung (hell, dunkel oder wie dein Gerät), die Klänge oder den Ton der Videos änderst, speichert dein Browser diese Wahl auf deinem Gerät (im lokalen Speicher). Diese Einstellungen werden nicht an mich oder andere übertragen.</p>
 <p>Gehostet wird die Seite bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite und deinen Browser, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übermittelt werden. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
 
 <h2>Besucherstatistik mit Umami</h2>

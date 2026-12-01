@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://termed30.github.io/werbeagentur/sitemap.xml
