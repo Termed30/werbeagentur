@@ -1220,6 +1220,14 @@ body[data-page] .story-stage{--st-top:132px}
 body[data-page] .localnav{border-bottom:0!important;box-shadow:0 10px 30px -18px rgba(0,0,0,.2)}
 body[data-page] .nav.scrolled{box-shadow:none}
 @media (max-width:860px){.nav nav{border-bottom:0!important;box-shadow:0 24px 40px -24px rgba(0,0,0,.3)}}
+
+/* Wechselndes Wort im Hero größer und auffälliger */
+.sr-text h1 .rot{display:block;font-size:1.55em;line-height:1.02;margin:.04em 0 .06em}
+.sr-text .rot-w{color:#8fcbff!important;text-shadow:0 4px 40px rgba(41,151,255,.45);letter-spacing:-.03em;padding:0 .06em}
+@media (max-width:640px){.sr-text h1 .rot{font-size:1.45em}}
+
+.scr-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.scr-cam .cam-grid,.scr-cam .cam-rec,.scr-cam .cam-tc,.scr-cam .cam-f{z-index:1}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1386,7 +1394,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
     <div class="story">
       <div class="story-stage"><div class="phone story-phone" id="storyPhone" data-step="0"><div class="screen">
         <div class="scr scr-plan"><p class="sp-h">Themenplan<small>Nächster Monat</small></p><ul><li style="--k:0"><i></i>Angebot des Monats</li><li style="--k:1"><i></i>Blick hinter die Kulissen</li><li style="--k:2"><i></i>Häufige Kundenfrage</li><li style="--k:3"><i></i>Dein Team stellt sich vor</li></ul><span class="sp-ok">Freigegeben</span></div>
-        <div class="scr scr-cam"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><span class="cam-grid"></span><span class="cam-rec"><i></i>REC</span><span class="cam-tc" id="camTc">00:00:00</span><span class="cam-f"></span></div>
+        <div class="scr scr-cam"><video id="camVid" muted loop playsinline preload="none" poster="media/dreh.jpg" aria-label="Dreh mit echten Menschen vor der Kamera"><source src="media/dreh.mp4" type="video/mp4"></video><span class="cam-grid"></span><span class="cam-rec"><i></i>REC</span><span class="cam-tc" id="camTc">00:00:00</span><span class="cam-f"></span></div>
         <div class="scr scr-cut"><div class="cut-prev"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><span class="cut-sub" id="cutSub">Stress</span></div><div class="cut-tl"><div class="trk"><b style="--w:34%"></b><b style="--w:22%"></b><b style="--w:30%"></b></div><div class="trk t2"><b style="--w:58%"></b><b style="--w:28%"></b></div><div class="trk t3"><b style="--w:90%"></b></div><div class="trk wave" aria-hidden="true"><i style="--h:61%"></i><i style="--h:39%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:29%"></i><i style="--h:88%"></i><i style="--h:32%"></i><i style="--h:66%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:84%"></i><i style="--h:47%"></i><i style="--h:24%"></i><i style="--h:31%"></i><i style="--h:75%"></i><i style="--h:73%"></i><i style="--h:28%"></i><i style="--h:50%"></i><i style="--h:31%"></i><i style="--h:90%"></i><i style="--h:74%"></i><i style="--h:27%"></i><i style="--h:92%"></i><i style="--h:35%"></i><i style="--h:48%"></i><i style="--h:100%"></i><i style="--h:100%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:93%"></i><i style="--h:94%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:48%"></i><i style="--h:25%"></i><i style="--h:91%"></i><i style="--h:37%"></i><i style="--h:57%"></i><i style="--h:73%"></i><i style="--h:38%"></i><i style="--h:89%"></i><i style="--h:35%"></i><i style="--h:93%"></i><i style="--h:59%"></i><i style="--h:91%"></i><i style="--h:43%"></i></div><div class="cut-lab"><span>Video</span><span>Titel</span><span>Musik</span></div><span class="ph"></span></div></div>
         <div class="scr scr-post"><div class="ig-top"><span class="ig-av"></span><span><b>dein.betrieb</b><small>4 neue Reels</small></span></div><div class="ig-grid"><img src="media/miscanthus.jpg" alt="" loading="lazy"><img src="media/kaucic-stress.jpg" alt="" loading="lazy"><img src="media/kaucic-hnc.jpg" alt="" loading="lazy"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><img src="media/miscanthus.jpg" alt="" loading="lazy"></div><span class="ig-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.7 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></span></div>
       </div></div><div class="st-dots" role="tablist" aria-label="Schritte"><button type="button" data-go="0" aria-label="Schritt 1: Themenplan"><span>Themenplan</span></button><button type="button" data-go="1" aria-label="Schritt 2: Dreh"><span>Dreh</span></button><button type="button" data-go="2" aria-label="Schritt 3: Schnitt"><span>Schnitt</span></button><button type="button" data-go="3" aria-label="Schritt 4: Posten"><span>Posten</span></button></div></div>
@@ -1760,6 +1768,8 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     document.querySelectorAll(".st-dots button").forEach(b=>b.addEventListener("click",()=>{ const st=steps[+b.dataset.go]; const r=st.getBoundingClientRect(); const tgt=innerWidth<=860?.7:.5; scrollTo({top:r.top+scrollY+r.height/2-innerHeight*tgt,behavior:reduce?"auto":"smooth"}); }));
     if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce){ ph.addEventListener("pointermove",e=>{ const r=ph.getBoundingClientRect(); ph.style.setProperty("--sx",(((e.clientY-r.top)/r.height-.5)*-10).toFixed(2)+"deg"); }); ph.addEventListener("pointerleave",()=>ph.style.setProperty("--sx","0deg")); }
     const words=["Stress","im","Job?","Das","hilft","dir."]; let wi=0, f0=performance.now();
+    const cv=$("camVid");
+    new MutationObserver(()=>{ if(!cv) return; if(ph.dataset.step==="1" && !reduce){ cv.play().catch(()=>{}); } else cv.pause(); }).observe(ph,{attributes:true,attributeFilter:["data-step"]});
     setInterval(()=>{ if(document.hidden) return; const st=ph.dataset.step;
       if(st==="2"){ const el=$("cutSub"); wi=(wi+1)%words.length; el.textContent=words[wi]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
       if(st==="1"){ const t=Math.floor((performance.now()-f0)/1000); $("camTc").textContent="00:"+String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"); } }, 520);
