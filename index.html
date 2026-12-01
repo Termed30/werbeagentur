@@ -1256,7 +1256,7 @@ body[data-page] .nav.scrolled{box-shadow:none}
 .hi-vf{position:relative;display:inline-block;padding:.14em .42em .2em;margin:.1em 0 0 .1em;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;white-space:nowrap;--px:0px;--py:0px}
 .hi-n{display:inline-block;filter:blur(8px);opacity:.35;transition:filter .9s cubic-bezier(.2,.8,.2,1) .45s,opacity .9s ease .45s;transform:translate(calc(var(--px)*.25),calc(var(--py)*.25))}
 .hi-n b{font-weight:800}
-.hi-n em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc-tx);letter-spacing:-.02em}
+.hi-n em{margin-left:.2em;font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc-tx);letter-spacing:-.02em}
 .hc{position:absolute;width:.42em;height:.42em;border:0 solid var(--tx);opacity:0;transition:transform .7s cubic-bezier(.3,1.4,.4,1),opacity .3s}
 .hc1{left:0;top:0;border-width:.06em 0 0 .06em;border-top-left-radius:.12em;transform:translate(calc(-.5em + var(--px)),calc(-.4em + var(--py)))}
 .hc2{right:0;top:0;border-width:.06em .06em 0 0;border-top-right-radius:.12em;transform:translate(calc(.5em + var(--px)),calc(-.4em + var(--py)))}
@@ -1267,8 +1267,8 @@ body[data-page] .nav.scrolled{box-shadow:none}
 .me-head.in .hi-n{filter:none;opacity:1}
 .me-head.in .hc{opacity:1;transform:translate(var(--px),var(--py))}
 .me-head.in .hi-rec{opacity:1}
-.hi-vf.rec .hi-rec i{animation:blink 1s steps(2) infinite}
-.hi-vf.rec .hc{border-color:#ff3b30}
+.hi-vf.is-rec .hi-rec i{animation:blink 1s steps(2) infinite}
+.hi-vf.is-rec .hc{border-color:#ff3b30}
 .hi-vf.snap .hi-n{animation:hiSnap .5s ease}
 @keyframes hiSnap{0%{filter:brightness(2.2)}100%{filter:none}}
 .hi-vf:active .hi-n{transform:scale(.98)}
@@ -1277,7 +1277,7 @@ body[data-page] .nav.scrolled{box-shadow:none}
 @media (prefers-reduced-motion:reduce){.hi-n,.hc,.hi-rec{transition:none}.hi-n{filter:none;opacity:1}.hc{opacity:1;transform:none}.hi-rec{opacity:1}}
 .hi-vf .hc{width:.42em!important;height:.42em!important;background:none!important;border-radius:0!important;border-color:var(--tx)!important;margin:0!important;display:block!important;animation:none!important}
 .hi-vf .hc1{border-top-left-radius:.12em!important}.hi-vf .hc2{border-top-right-radius:.12em!important}.hi-vf .hc3{border-bottom-left-radius:.12em!important}.hi-vf .hc4{border-bottom-right-radius:.12em!important}
-.hi-vf.rec .hc{border-color:#ff3b30!important}
+.hi-vf.is-rec .hc{border-color:#ff3b30!important}
 .hi-vf .hi-n b{font-family:var(--display)!important;font-weight:800!important;letter-spacing:-.04em!important;font-size:1em!important;color:var(--tx)!important}
 .hi-vf .hi-rec i{width:.7em!important;height:.7em!important;border-radius:50%!important;background:#ff3b30!important;border:0!important;display:inline-block!important;margin:0!important}
 
@@ -1525,7 +1525,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 
   <section id="ueber-mich">
     <div class="me">
-      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-hi">Hallo, ich bin <span class="hi-vf" id="hiVf" role="button" tabindex="0" aria-label="Tobias Sereinig, antippen zum Aufnehmen"><i class="hc hc1" aria-hidden="true"></i><i class="hc hc2" aria-hidden="true"></i><i class="hc hc3" aria-hidden="true"></i><i class="hc hc4" aria-hidden="true"></i><span class="hi-n" aria-hidden="true"><b>Tobias</b> <em>Sereinig</em></span><span class="hi-rec" aria-hidden="true"><i></i><span id="hiTc">REC</span></span></span></h2></div>
+      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-hi">Hallo, ich bin <span class="hi-vf" id="hiVf" role="button" tabindex="0" aria-label="Tobias Sereinig, antippen zum Aufnehmen"><i class="hc hc1" aria-hidden="true"></i><i class="hc hc2" aria-hidden="true"></i><i class="hc hc3" aria-hidden="true"></i><i class="hc hc4" aria-hidden="true"></i><span class="hi-n" aria-hidden="true"><b>Tobias</b><em>Sereinig</em></span><span class="hi-rec" aria-hidden="true"><i></i><span id="hiTc">REC</span></span></span></h2></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.jpg" alt="" width="800" height="1000" loading="lazy">
         <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
@@ -2125,7 +2125,7 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   const fine=matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(fine){ v.addEventListener("pointermove",e=>{ const r=v.getBoundingClientRect(); v.style.setProperty("--px",((e.clientX-r.left)/r.width-.5)*10+"px"); v.style.setProperty("--py",((e.clientY-r.top)/r.height-.5)*8+"px"); }); v.addEventListener("pointerleave",()=>{ v.style.setProperty("--px","0px"); v.style.setProperty("--py","0px"); }); }
   const tog=()=>{ v.classList.remove("snap"); void v.offsetWidth; v.classList.add("snap");
-    if(v.classList.toggle("rec")){ t0=Date.now(); const up=()=>{ const s=Math.floor((Date.now()-t0)/1000); tc.textContent="00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }; up(); iv=setInterval(up,500); }
+    if(v.classList.toggle("is-rec")){ t0=Date.now(); const up=()=>{ const s=Math.floor((Date.now()-t0)/1000); tc.textContent="00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }; up(); iv=setInterval(up,500); }
     else { clearInterval(iv); tc.textContent="REC"; } };
   v.addEventListener("click",tog); v.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
 })();
