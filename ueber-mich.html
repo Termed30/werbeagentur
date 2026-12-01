@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tobias Sereinig · Werbeagentur · Reels für dein Unternehmen">
 <meta property="og:description" content="Jeden Monat fertige Reels für dein Unternehmen in Kärnten. Ein Dreh bei dir, Schnitt, Untertitel und Musik inklusive.">
-<meta property="og:image" content="https://termed30.github.io/werbeagentur/media/og-tobias.jpg">
+<meta property="og:image" content="https://termed30.github.io/werbeagentur/media/og-ts.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta property="og:url" content="https://termed30.github.io/werbeagentur/ueber-mich.html">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" rx="9" fill="%231d1d1f"/%3E%3Cg fill="none" stroke="%23fff" stroke-width="2.6" stroke-linecap="round"%3E%3Cpath d="M7 14V9.5A2.5 2.5 0 0 1 9.5 7H14"/%3E%3Cpath d="M26 7h4.5A2.5 2.5 0 0 1 33 9.5V14"/%3E%3Cpath d="M33 26v4.5a2.5 2.5 0 0 1-2.5 2.5H26"/%3E%3Cpath d="M14 33H9.5A2.5 2.5 0 0 1 7 30.5V26"/%3E%3C/g%3E%3Ctext x="19.5" y="24.8" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="12.5" fill="%23fff" letter-spacing="-.6"%3ETS%3C/text%3E%3Ccircle cx="29" cy="11" r="2.4" fill="%232997ff"/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cloud.umami.is" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Reels, Videos und Websites für Unternehmen in Kärnten.", "url": "https://termed30.github.io/werbeagentur/", "image": "https://termed30.github.io/werbeagentur/media/og-tobias.jpg", "telephone": "+436641334560", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": "Kärnten", "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Reels, Videos und Websites für Unternehmen in Kärnten.", "url": "https://termed30.github.io/werbeagentur/", "image": "https://termed30.github.io/werbeagentur/media/og-ts.jpg", "telephone": "+436641334560", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": "Kärnten", "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
 <style>
 :root{
   --bg:#ffffff; --bg-2:#f5f5f7; --tx:#1d1d1f; --tx-2:#424245; --muted-c:#6e6e73; --ln:#d2d2d7; --ln-2:#b9b9c0;
@@ -1228,6 +1228,96 @@ body[data-page] .nav.scrolled{box-shadow:none}
 
 .scr-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scr-cam .cam-grid,.scr-cam .cam-rec,.scr-cam .cam-tc,.scr-cam .cam-f{z-index:1}
+
+/* Über-mich-Satz: Wörter leuchten beim Scrollen auf, blaue Wörter zum Antippen */
+#meLead{max-width:none;margin:0 auto;font:700 clamp(1.3rem,calc(3.1vw + .35rem),2.7rem)/1.22 var(--display)!important;letter-spacing:-.035em;text-wrap:balance}
+#meLead .w{color:var(--ln-2);display:inline-block;transform:translateY(.14em);transition:color .4s var(--ease),transform .6s cubic-bezier(.2,.8,.2,1)}
+#meLead .w.on{color:var(--tx);transform:none}
+#meLead .key{font:inherit;letter-spacing:inherit;border:0;background:none;padding:0 .06em;margin:0;cursor:pointer;position:relative;display:inline-flex;align-items:baseline;gap:.1em;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+#meLead .key.on{color:var(--acc-tx)}
+#meLead .key::after{content:"";position:absolute;left:.06em;right:.06em;bottom:.02em;height:.07em;border-radius:1em;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1) .2s,opacity .25s}
+#meLead .key.on::after{transform:scaleX(1)}
+#meLead .key:hover::after,#meLead .key.act::after{opacity:1}
+#meLead .key.act{transform:translateY(-.04em)}
+#meLead .key:active{transform:scale(.97)}
+#meLead .key:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:.2em}
+#meLead .um{font-family:var(--serif);font-style:italic;font-weight:500}
+#meLead .loc svg{width:.7em;height:.7em;align-self:center;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#meLead .loc:hover svg,#meLead .loc.act svg{transform:translateY(-.14em)}
+.loc-pop{margin:26px auto 0;max-width:36ch;min-height:3.2em;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.45;color:var(--tx-2);opacity:0;transform:translateY(-6px);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.2,.8,.2,1)}
+.loc-pop.show{opacity:1;transform:none}
+.loc-pop strong{color:var(--tx);font-weight:700}
+.loc-pop .lp-hint{color:var(--muted-c);font-size:.9em}
+@media (prefers-reduced-motion:reduce){#meLead .w{color:var(--tx);transform:none}#meLead .key{color:var(--acc-tx)}#meLead .key::after{transform:scaleX(1)}}
+
+/* Über mich: Name im Sucher */
+.me-hi{margin:0;font:700 clamp(2.1rem,4.6vw,4.2rem)/1.12 var(--display);letter-spacing:-.035em;color:var(--tx);text-wrap:balance}
+.hi-vf,.hi-vf .hi-n{font-size:1em!important;color:inherit;letter-spacing:inherit;line-height:inherit}
+.hi-vf{position:relative;display:inline-block;padding:.14em .42em .2em;margin:.1em 0 0 .1em;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;white-space:nowrap;--px:0px;--py:0px}
+.hi-n{display:inline-block;filter:blur(8px);opacity:.35;transition:filter .9s cubic-bezier(.2,.8,.2,1) .45s,opacity .9s ease .45s;transform:translate(calc(var(--px)*.25),calc(var(--py)*.25))}
+.hi-n b{font-weight:800}
+.hi-n em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--acc-tx);letter-spacing:-.02em}
+.hc{position:absolute;width:.42em;height:.42em;border:0 solid var(--tx);opacity:0;transition:transform .7s cubic-bezier(.3,1.4,.4,1),opacity .3s}
+.hc1{left:0;top:0;border-width:.06em 0 0 .06em;border-top-left-radius:.12em;transform:translate(calc(-.5em + var(--px)),calc(-.4em + var(--py)))}
+.hc2{right:0;top:0;border-width:.06em .06em 0 0;border-top-right-radius:.12em;transform:translate(calc(.5em + var(--px)),calc(-.4em + var(--py)))}
+.hc3{left:0;bottom:0;border-width:0 0 .06em .06em;border-bottom-left-radius:.12em;transform:translate(calc(-.5em + var(--px)),calc(.4em + var(--py)))}
+.hc4{right:0;bottom:0;border-width:0 .06em .06em 0;border-bottom-right-radius:.12em;transform:translate(calc(.5em + var(--px)),calc(.4em + var(--py)))}
+.hi-rec{position:absolute;right:.6em;top:-.2em;transform:translateY(-100%);display:inline-flex;align-items:center;gap:.35em;font:600 max(11px,.2em)/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:var(--tx-2);opacity:0;transition:opacity .4s 1.3s}
+.hi-rec i{width:.7em;height:.7em;border-radius:50%;background:#ff3b30}
+.me-head.in .hi-n{filter:none;opacity:1}
+.me-head.in .hc{opacity:1;transform:translate(var(--px),var(--py))}
+.me-head.in .hi-rec{opacity:1}
+.hi-vf.rec .hi-rec i{animation:blink 1s steps(2) infinite}
+.hi-vf.rec .hc{border-color:#ff3b30}
+.hi-vf.snap .hi-n{animation:hiSnap .5s ease}
+@keyframes hiSnap{0%{filter:brightness(2.2)}100%{filter:none}}
+.hi-vf:active .hi-n{transform:scale(.98)}
+.hi-vf:focus-visible{outline:2px solid var(--acc);outline-offset:6px;border-radius:.2em}
+@media (max-width:640px){.hi-vf{display:block;width:max-content;margin:.25em auto 0}}
+@media (prefers-reduced-motion:reduce){.hi-n,.hc,.hi-rec{transition:none}.hi-n{filter:none;opacity:1}.hc{opacity:1;transform:none}.hi-rec{opacity:1}}
+.hi-vf .hc{width:.42em!important;height:.42em!important;background:none!important;border-radius:0!important;border-color:var(--tx)!important;margin:0!important;display:block!important;animation:none!important}
+.hi-vf .hc1{border-top-left-radius:.12em!important}.hi-vf .hc2{border-top-right-radius:.12em!important}.hi-vf .hc3{border-bottom-left-radius:.12em!important}.hi-vf .hc4{border-bottom-right-radius:.12em!important}
+.hi-vf.rec .hc{border-color:#ff3b30!important}
+.hi-vf .hi-n b{font-family:var(--display)!important;font-weight:800!important;letter-spacing:-.04em!important;font-size:1em!important;color:var(--tx)!important}
+.hi-vf .hi-rec i{width:.7em!important;height:.7em!important;border-radius:50%!important;background:#ff3b30!important;border:0!important;display:inline-block!important;margin:0!important}
+
+/* Themenplan: Punkte werden nacheinander abgehakt, dann Freigabe */
+#spPlan{padding:17cqw 8cqw 0}
+#spPlan .sp-h{margin:0 0 5cqw}
+#spPlan .sp-prog{display:flex;align-items:center;gap:3cqw;margin:0 0 5cqw}
+#spPlan .sp-bar{flex:1;height:1.6cqw;border-radius:9cqw;background:#e8e8ed;overflow:hidden}
+#spPlan .sp-bar i{display:block;height:100%;width:0;border-radius:inherit;background:#0071e3;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#spPlan .sp-cnt{font:600 3.8cqw/1 ui-monospace,"SF Mono",Menlo,monospace;color:#6e6e73;min-width:9cqw;text-align:right}
+#spPlan .sp-cnt b{color:#1d1d1f}
+#spPlan ul{gap:2.6cqw}
+#spPlan li{display:block;background:none!important;padding:0;border-radius:0}
+#spPlan .sp-it{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:3.4cqw;padding:3.2cqw 3.6cqw;border-radius:4cqw;background:#f5f5f7;color:#1d1d1f;cursor:pointer;transition:background-color .3s,transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+#spPlan .sp-it:active{transform:scale(.97)}
+#spPlan .sp-it:focus-visible{outline:.6cqw solid #0071e3;outline-offset:.6cqw}
+#spPlan .bx{flex:none;width:6.4cqw;height:6.4cqw;border-radius:50%;border:.6cqw solid #c7c7cc;display:grid;place-items:center;transition:background-color .25s,border-color .25s,transform .35s cubic-bezier(.3,1.8,.5,1)}
+#spPlan .ck{width:4.4cqw;height:4.4cqw;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s ease .08s}
+#spPlan .tx{display:flex;flex-direction:column;gap:.6cqw;min-width:0}
+#spPlan .tx b{font:600 4.3cqw/1.2 var(--body);position:relative;width:max-content;max-width:100%;transition:color .3s}
+#spPlan .tx b::after{content:"";position:absolute;left:0;right:0;top:55%;height:.35cqw;background:#86868b;transform:scaleX(0);transform-origin:left;transition:transform .35s ease .15s}
+#spPlan .tx small{font:500 3.2cqw/1 var(--body);color:#86868b}
+#spPlan .sp-it.on{background:#eef5ff;box-shadow:inset 0 0 0 .4cqw rgba(0,113,227,.25)}
+#spPlan .sp-it.on .bx{background:#0071e3;border-color:#0071e3;transform:scale(1.12)}
+#spPlan .sp-it.on .ck{stroke-dashoffset:0}
+#spPlan .sp-it.on .tx b{color:#6e6e73}
+#spPlan .sp-it.on .tx b::after{transform:scaleX(1)}
+#spPlan .sp-it.pop .bx{animation:spPop .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes spPop{0%{transform:scale(.6)}100%{transform:scale(1.12)}}
+#spPlan .sp-ok{all:unset;box-sizing:border-box;position:absolute;left:8cqw;right:8cqw;bottom:11cqw;height:12.5cqw;border-radius:99px;background:#e8e8ed;color:#6e6e73;font:600 4.5cqw/1 var(--body);text-align:center;cursor:pointer;overflow:hidden;opacity:1!important;transform:none!important;transition:background-color .35s,color .35s,box-shadow .5s}
+#spPlan .sp-ok span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.6cqw;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#spPlan .sp-ok .l2{transform:translateY(100%);opacity:0}
+#spPlan .sp-ok svg{width:5cqw;height:5cqw;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#spPlan .sp-ok:active{transform:scale(.97)!important}
+#spPlan.done .sp-ok{background:#0071e3;color:#fff;box-shadow:0 2cqw 6cqw rgba(0,113,227,.35)}
+#spPlan.done .sp-ok .l1{transform:translateY(-100%);opacity:0}
+#spPlan.done .sp-ok .l2{transform:none;opacity:1}
+#spPlan.done .sp-ok::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(0,113,227,.5);animation:spRing 1.1s ease-out .1s}
+@keyframes spRing{to{box-shadow:0 0 0 5cqw rgba(0,113,227,0)}}
+@media (prefers-reduced-motion:reduce){#spPlan *{transition:none!important;animation:none!important}}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1393,7 +1483,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
     </div>
     <div class="story">
       <div class="story-stage"><div class="phone story-phone" id="storyPhone" data-step="0"><div class="screen">
-        <div class="scr scr-plan"><p class="sp-h">Themenplan<small>Nächster Monat</small></p><ul><li style="--k:0"><i></i>Angebot des Monats</li><li style="--k:1"><i></i>Blick hinter die Kulissen</li><li style="--k:2"><i></i>Häufige Kundenfrage</li><li style="--k:3"><i></i>Dein Team stellt sich vor</li></ul><span class="sp-ok">Freigegeben</span></div>
+        <div class="scr scr-plan" id="spPlan"><p class="sp-h">Themenplan<small>Nächster Monat · 4 Reels</small></p><div class="sp-prog"><span class="sp-bar"><i id="spFill"></i></span><span class="sp-cnt"><b id="spN">0</b>/4</span></div><ul><li><button type="button" class="sp-it" aria-pressed="false"><span class="bx"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4L18.2 8"/></svg></span><span class="tx"><b>Angebot des Monats</b><small>Reel 1 · Woche 1</small></span></button></li><li><button type="button" class="sp-it" aria-pressed="false"><span class="bx"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4L18.2 8"/></svg></span><span class="tx"><b>Blick hinter die Kulissen</b><small>Reel 2 · Woche 2</small></span></button></li><li><button type="button" class="sp-it" aria-pressed="false"><span class="bx"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4L18.2 8"/></svg></span><span class="tx"><b>Häufige Kundenfrage</b><small>Reel 3 · Woche 3</small></span></button></li><li><button type="button" class="sp-it" aria-pressed="false"><span class="bx"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4L18.2 8"/></svg></span><span class="tx"><b>Dein Team stellt sich vor</b><small>Reel 4 · Woche 4</small></span></button></li></ul><button type="button" class="sp-ok" id="spOk"><span class="l1">Alle abhaken</span><span class="l2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4L18.2 8"/></svg>Freigegeben</span></button></div>
         <div class="scr scr-cam"><video id="camVid" muted loop playsinline preload="none" poster="media/dreh.jpg" aria-label="Dreh mit echten Menschen vor der Kamera"><source src="media/dreh.mp4" type="video/mp4"></video><span class="cam-grid"></span><span class="cam-rec"><i></i>REC</span><span class="cam-tc" id="camTc">00:00:00</span><span class="cam-f"></span></div>
         <div class="scr scr-cut"><div class="cut-prev"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><span class="cut-sub" id="cutSub">Stress</span></div><div class="cut-tl"><div class="trk"><b style="--w:34%"></b><b style="--w:22%"></b><b style="--w:30%"></b></div><div class="trk t2"><b style="--w:58%"></b><b style="--w:28%"></b></div><div class="trk t3"><b style="--w:90%"></b></div><div class="trk wave" aria-hidden="true"><i style="--h:61%"></i><i style="--h:39%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:29%"></i><i style="--h:88%"></i><i style="--h:32%"></i><i style="--h:66%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:84%"></i><i style="--h:47%"></i><i style="--h:24%"></i><i style="--h:31%"></i><i style="--h:75%"></i><i style="--h:73%"></i><i style="--h:28%"></i><i style="--h:50%"></i><i style="--h:31%"></i><i style="--h:90%"></i><i style="--h:74%"></i><i style="--h:27%"></i><i style="--h:92%"></i><i style="--h:35%"></i><i style="--h:48%"></i><i style="--h:100%"></i><i style="--h:100%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:93%"></i><i style="--h:94%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:48%"></i><i style="--h:25%"></i><i style="--h:91%"></i><i style="--h:37%"></i><i style="--h:57%"></i><i style="--h:73%"></i><i style="--h:38%"></i><i style="--h:89%"></i><i style="--h:35%"></i><i style="--h:93%"></i><i style="--h:59%"></i><i style="--h:91%"></i><i style="--h:43%"></i></div><div class="cut-lab"><span>Video</span><span>Titel</span><span>Musik</span></div><span class="ph"></span></div></div>
         <div class="scr scr-post"><div class="ig-top"><span class="ig-av"></span><span><b>dein.betrieb</b><small>4 neue Reels</small></span></div><div class="ig-grid"><img src="media/miscanthus.jpg" alt="" loading="lazy"><img src="media/kaucic-stress.jpg" alt="" loading="lazy"><img src="media/kaucic-hnc.jpg" alt="" loading="lazy"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><img src="media/miscanthus.jpg" alt="" loading="lazy"></div><span class="ig-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.7 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></span></div>
@@ -1424,13 +1514,14 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 
   <section id="ueber-mich">
     <div class="me">
-      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-title">Hallo, ich bin<span class="nm"><span class="nm1">Tobias</span><span class="nm2">Sereinig</span></span></h2></div>
+      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-hi">Hallo, ich bin <span class="hi-vf" id="hiVf" role="button" tabindex="0" aria-label="Tobias Sereinig, antippen zum Aufnehmen"><i class="hc hc1" aria-hidden="true"></i><i class="hc hc2" aria-hidden="true"></i><i class="hc hc3" aria-hidden="true"></i><i class="hc hc4" aria-hidden="true"></i><span class="hi-n" aria-hidden="true"><b>Tobias</b> <em>Sereinig</em></span><span class="hi-rec" aria-hidden="true"><i></i><span id="hiTc">REC</span></span></span></h2></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.jpg" alt="" width="800" height="1000" loading="lazy">
         <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
         <div class="vf-ui"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="r"><i></i>REC</span><span class="tc" id="vfTc">00:00:00</span><span class="meta"><span>Tobias Sereinig</span><span class="loc">St. Jakob im Rosental</span></span></div>
       </div>
-      <p class="me-lead reveal">Ich bin Jungunternehmer aus <span style="white-space:nowrap">St.&nbsp;Jakob im Rosental</span> und setze um, was ich mir vornehme.</p>
+      <p class="me-lead" id="meLead"><span class="w">Ich</span> <span class="w">bin</span> <button type="button" class="w key" data-k="0" aria-controls="locPop" aria-expanded="false">Jungunternehmer</button> <span class="w">aus</span><br> <button type="button" class="w key loc" data-k="1" aria-controls="locPop" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.2A7 7 0 0 1 19 9.8C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>St.&nbsp;Jakob im&nbsp;Rosental</button> <span class="w">und</span><br> <button type="button" class="w key um" data-k="2" aria-controls="locPop" aria-expanded="false">setze um,</button> <span class="w">was</span> <span class="w">ich</span> <span class="w">mir</span> <span class="w">vornehme.</span></p>
+      <p class="loc-pop" id="locPop" aria-live="polite"><span class="lp-hint">Tipp auf ein blaues Wort.</span></p>
       <div class="facts2 reveal">
         <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">01</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-cal"><svg viewBox="0 0 236 140" class="art art-cal" aria-hidden="true"><circle class="ring-bg" cx="68" cy="70" r="48"/><circle class="ring-fg" cx="68" cy="70" r="48" pathLength="1" transform="rotate(-90 68 70)"/><line class="ring-gap" x1="68.0" y1="30.0" x2="68.0" y2="14.0"/><line class="ring-gap" x1="85.4" y1="34.0" x2="92.3" y2="19.5"/><line class="ring-gap" x1="99.3" y1="45.1" x2="111.8" y2="35.1"/><line class="ring-gap" x1="107.0" y1="61.1" x2="122.6" y2="57.5"/><line class="ring-gap" x1="107.0" y1="78.9" x2="122.6" y2="82.5"/><line class="ring-gap" x1="99.3" y1="94.9" x2="111.8" y2="104.9"/><line class="ring-gap" x1="85.4" y1="106.0" x2="92.3" y2="120.5"/><line class="ring-gap" x1="68.0" y1="110.0" x2="68.0" y2="126.0"/><line class="ring-gap" x1="50.6" y1="106.0" x2="43.7" y2="120.5"/><line class="ring-gap" x1="36.7" y1="94.9" x2="24.2" y2="104.9"/><line class="ring-gap" x1="29.0" y1="78.9" x2="13.4" y2="82.5"/><line class="ring-gap" x1="29.0" y1="61.1" x2="13.4" y2="57.5"/><line class="ring-gap" x1="36.7" y1="45.1" x2="24.2" y2="35.1"/><line class="ring-gap" x1="50.6" y1="34.0" x2="43.7" y2="19.5"/><circle class="ring-dot" cx="68" cy="22" r="3"/><text class="big" x="68" y="78" text-anchor="middle" id="ringN">14</text><text class="unit" x="68" y="92" text-anchor="middle">TAGE</text><path d="M138 56v36" stroke="rgba(239,231,216,.3)" stroke-width="1.5" stroke-dasharray="2 3"/><g class="bulb"><circle class="bulb-glow" cx="152" cy="44" r="11"/><path class="ico" d="M152 36a6 6 0 0 0-3.5 10.9V50h7v-3.1A6 6 0 0 0 152 36zM149.5 53h5"/></g><text x="168" y="41">IDEE</text><text class="unit" x="168" y="54" style="fill:#fff">Tag 1</text><g class="rocket"><path class="flame" d="M150 106l2 6 2-6z"/><path class="ico" d="M152 86c4 3 5.5 9 4 15h-8c-1.5-6 0-12 4-15zM148 98l-3.5 5h3.5M156 98l3.5 5H156"/><circle class="ico" cx="152" cy="93" r="1.8"/></g><text x="168" y="95">EIGENE FIRMA</text><text class="unit" x="168" y="108" style="fill:#fff">Tag 14</text></svg></span><span class="fact-body"><b><span class="count" data-to="14">14</span> Tage</b><span class="lbl">von der Idee bis zur Selbstständigkeit</span><span class="more">So lange hat es gedauert, bis ich meinen ersten Arbeitstag als Selbstständiger hatte.</span></span></button>
         <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">02</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-flag"><svg viewBox="0 0 236 140" class="art art-flag" aria-hidden="true"><path class="route" d="M32 96 Q116 4 202 90"/><path class="route-on" d="M32 96 Q116 4 202 90" pathLength="1"/><g class="yr" style="--k:0"><circle cx="65.7" cy="66.3" r="4.5"/><text x="65.7" y="56.3">1</text></g><g class="yr" style="--k:1"><circle cx="99.5" cy="50.9" r="4.5"/><text x="99.5" y="40.9">2</text></g><g class="yr" style="--k:2"><circle cx="133.5" cy="49.7" r="4.5"/><text x="133.5" y="39.7">3</text></g><g class="yr" style="--k:3"><circle cx="167.7" cy="62.7" r="4.5"/><text x="167.7" y="52.7">4</text></g><path class="mast" d="M202 83V50"/><g class="flg flg-us"><rect x="202" y="51.00" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="53.43" width="26" height="2.48" fill="#fff"/><rect x="202" y="55.86" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="58.29" width="26" height="2.48" fill="#fff"/><rect x="202" y="60.71" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="63.14" width="26" height="2.48" fill="#fff"/><rect x="202" y="65.57" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="51" width="11" height="9.71" fill="#2f4f8f"/><circle cx="204.5" cy="53.5" r=".7" fill="#fff"/><circle cx="207.5" cy="53.5" r=".7" fill="#fff"/><circle cx="210.5" cy="53.5" r=".7" fill="#fff"/><circle cx="206.0" cy="56.0" r=".7" fill="#fff"/><circle cx="209.0" cy="56.0" r=".7" fill="#fff"/><circle cx="204.5" cy="58.5" r=".7" fill="#fff"/><circle cx="207.5" cy="58.5" r=".7" fill="#fff"/><circle cx="210.5" cy="58.5" r=".7" fill="#fff"/></g><path class="mast" d="M32 89V56"/><g class="flg flg-at"><rect x="8" y="57" width="24" height="5.4" fill="#d23b3b"/><rect x="8" y="62.3" width="24" height="5.4" fill="#fff"/><rect x="8" y="67.6" width="24" height="5.4" fill="#d23b3b"/></g><circle class="pin" cx="32" cy="96" r="7"/><circle class="pin-in" cx="32" cy="96" r="3"/><circle class="pin" cx="202" cy="90" r="7"/><circle class="pin-in" cx="202" cy="90" r="3"/><text class="lab" x="32" y="122" text-anchor="middle">KÄRNTEN</text><text class="lab" x="202" y="116" text-anchor="middle">USA</text><g class="plane"><animateMotion id="planeMo" dur="2.6s" begin="indefinite" fill="freeze" rotate="auto" keyPoints="0;0.93" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1" path="M32 96 Q116 4 202 90"/><path d="M12 0C12 .9 10.6 1.5 9 1.5H3.6L-2.2 9.6H-4.6L-1.4 1.5H-6.4L-8.6 4.4H-10.4L-9 0-10.4-4.4H-8.6L-6.4-1.5H-1.4L-4.6-9.6H-2.2L3.6-1.5H9C10.6-1.5 12-.9 12 0Z"/></g></svg></span><span class="fact-body"><b><span class="count" data-to="4">4</span> Jahre</b><span class="lbl">in Amerika</span><span class="more">Dort habe ich meinen Bachelor in Banking and Finance gemacht und mit einem Stipendium Fußball gespielt. Nebenbei habe ich viel gearbeitet und bin viel gereist.</span></span></button>
@@ -1768,6 +1859,10 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce){ ph.addEventListener("pointermove",e=>{ const r=ph.getBoundingClientRect(); ph.style.setProperty("--sx",(((e.clientY-r.top)/r.height-.5)*-10).toFixed(2)+"deg"); }); ph.addEventListener("pointerleave",()=>ph.style.setProperty("--sx","0deg")); }
     const words=["Stress","im","Job?","Das","hilft","dir."]; let wi=0, f0=performance.now();
     const cv=$("camVid");
+    // Fokusrahmen folgt dem Gesicht im Dreh-Video (Zeit in s, x/y in % des Bildes)
+    const FACE=[[0,38,47],[1,54,47],[2,46,47],[3,57,47],[4,42,47],[5,54,47],[5.75,48,47],[5.99,48,47],[6,28,27],[6.25,37,27],[6.5,52,27],[6.75,64,27],[7.05,64,27],[7.3,47,55],[99,47,55]];
+    const camF=ph.querySelector(".cam-f");
+    if(cv && camF){ const trk=()=>{ if(ph.dataset.step==="1" && !cv.paused){ const t=cv.currentTime; let i=0; while(i<FACE.length-2 && FACE[i+1][0]<=t) i++; const a=FACE[i], b=FACE[i+1], k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))); camF.style.left=(a[1]+(b[1]-a[1])*k).toFixed(2)+"%"; camF.style.top=(a[2]+(b[2]-a[2])*k).toFixed(2)+"%"; } requestAnimationFrame(trk); }; requestAnimationFrame(trk); }
     new MutationObserver(()=>{ if(!cv) return; if(ph.dataset.step==="1" && !reduce){ cv.play().catch(()=>{}); } else cv.pause(); }).observe(ph,{attributes:true,attributeFilter:["data-step"]});
     setInterval(()=>{ if(document.hidden) return; const st=ph.dataset.step;
       if(st==="2"){ const el=$("cutSub"); wi=(wi+1)%words.length; el.textContent=words[wi]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
@@ -1998,6 +2093,41 @@ update();
 const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.1});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 
+
+(function(){ const L=$("meLead"); if(!L) return; const ws=[...L.querySelectorAll(".w")];
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce) ws.forEach(w=>w.classList.add("on")); else { let r=0; const upd=()=>{ r=0; const b=L.getBoundingClientRect(); const p=Math.max(0,Math.min(1,(innerHeight*.85-b.top)/(b.height+innerHeight*.3))); const n=Math.round(p*ws.length); ws.forEach((w,i)=>w.classList.toggle("on",i<n)); }; addEventListener("scroll",()=>{ if(!r) r=requestAnimationFrame(upd); },{passive:true}); upd(); }
+  const T=[["14 Tage","von der Idee, selbstständig zu werden, bis zu meinem ersten Arbeitstag."],["Daheim im Rosental.","Von hier fahre ich zu dir, in ganz Kärnten und im DACH-Raum."],["Gesagt, getan.","Wenn ich mir etwas vornehme, ziehe ich es durch. Auch bei deinem Dreh."]];
+  const pop=$("locPop"), keys=[...L.querySelectorAll(".key")]; let cur=-1;
+  const show=k=>{ cur=k; keys.forEach((b,i)=>{ b.setAttribute("aria-expanded",i===k); b.classList.toggle("act",i===k); });
+    pop.classList.remove("show"); setTimeout(()=>{ pop.textContent=""; if(k<0){ const h=document.createElement("span"); h.className="lp-hint"; h.textContent="Tipp auf ein blaues Wort."; pop.append(h); } else { const st=document.createElement("strong"); st.textContent=T[k][0]; pop.append(st," ",T[k][1]); } pop.classList.add("show"); }, reduce?0:160); };
+  keys.forEach((b,i)=>b.addEventListener("click",()=>show(cur===i?-1:i)));
+  requestAnimationFrame(()=>pop.classList.add("show"));
+})();
+
+(function(){ const v=$("hiVf"); if(!v) return; const tc=$("hiTc"); let t0=0, iv=0;
+  const fine=matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(fine){ v.addEventListener("pointermove",e=>{ const r=v.getBoundingClientRect(); v.style.setProperty("--px",((e.clientX-r.left)/r.width-.5)*10+"px"); v.style.setProperty("--py",((e.clientY-r.top)/r.height-.5)*8+"px"); }); v.addEventListener("pointerleave",()=>{ v.style.setProperty("--px","0px"); v.style.setProperty("--py","0px"); }); }
+  const tog=()=>{ v.classList.remove("snap"); void v.offsetWidth; v.classList.add("snap");
+    if(v.classList.toggle("rec")){ t0=Date.now(); const up=()=>{ const s=Math.floor((Date.now()-t0)/1000); tc.textContent="00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }; up(); iv=setInterval(up,500); }
+    else { clearInterval(iv); tc.textContent="REC"; } };
+  v.addEventListener("click",tog); v.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
+})();
+
+(function(){ const P=$("spPlan"), ph=$("storyPhone"); if(!P||!ph) return;
+  const its=[...P.querySelectorAll(".sp-it")], ok=$("spOk"), fill=$("spFill"), nEl=$("spN");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches; let timers=[], manual=false;
+  const sync=()=>{ const n=its.filter(b=>b.classList.contains("on")).length; nEl.textContent=n; fill.style.width=(n/its.length*100)+"%"; P.classList.toggle("done",n===its.length); };
+  const set=(b,v)=>{ b.classList.toggle("on",v); b.setAttribute("aria-pressed",v); if(v){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } sync(); };
+  const clear=()=>{ timers.forEach(clearTimeout); timers=[]; };
+  const run=()=>{ clear(); its.forEach(b=>set(b,false)); if(reduce){ its.forEach(b=>set(b,true)); return; }
+    its.forEach((b,i)=>timers.push(setTimeout(()=>set(b,true),600+i*650)));
+    timers.push(setTimeout(()=>{ if(!manual && ph.dataset.step==="0") run(); },600+its.length*650+3200)); };
+  its.forEach(b=>b.addEventListener("click",()=>{ manual=true; clear(); set(b,!b.classList.contains("on")); }));
+  ok.addEventListener("click",()=>{ manual=true; clear(); if(P.classList.contains("done")){ manual=false; run(); } else its.forEach((b,i)=>timers.push(setTimeout(()=>set(b,true),i*120))); });
+  let last=null; new MutationObserver(()=>{ const st=ph.dataset.step; if(st===last) return; last=st; if(st==="0"){ manual=false; run(); } else clear(); }).observe(ph,{attributes:true,attributeFilter:["data-step"]});
+  if(ph.dataset.step==="0"){ last="0"; run(); }
+})();
 </script>
 </body>
 </html>
