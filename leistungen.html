@@ -1070,6 +1070,21 @@ html:has(body[data-page]){scroll-padding-top:132px}
 .spot:hover::before{opacity:1}
 .btn-main{will-change:transform}
 @media (prefers-reduced-motion:reduce){.sprog{display:none}.spot::before{display:none}}
+
+/* Name neu: fett + kursive Serife, Aufnahme-Punkt */
+.me-title .nm{font-size:clamp(3.2rem,10vw,8rem)!important;line-height:.95!important;padding-bottom:0!important;margin-top:10px!important}
+.me-title .nm .nm1{color:var(--tx)!important;font-weight:800;letter-spacing:-.045em}
+.me-title .nm .nm2{-webkit-text-stroke:0!important;color:var(--acc)!important;font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.03em;display:inline-block!important}
+.me-head.in .nm .nm2{color:var(--acc)!important}
+.swoosh{display:none!important}
+.nm-rec{display:inline-block;width:.16em;height:.16em;margin-left:.08em;border-radius:50%;background:#ff3b30;vertical-align:.12em;opacity:0;transition:opacity .4s 1.2s}
+.me-head.in .nm-rec{opacity:1;animation:blink 1.4s steps(2) 1.6s infinite}
+.me-eyebrow{letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.me-head.in .nm-rec{animation:none}}
+.me-title .nm .nm2 .ch{font-style:italic}
+.me-title .nm .nm2::after{content:"";display:inline-block;width:.15em;height:.15em;margin-left:.06em;border-radius:50%;background:#ff3b30;vertical-align:.1em;opacity:0;transition:opacity .4s 1.2s}
+.me-head.in .nm .nm2::after{opacity:1;animation:blink 1.4s steps(2) 1.6s infinite}
+@media (prefers-reduced-motion:reduce){.me-head.in .nm .nm2::after{animation:none}}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1265,7 +1280,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 
   <section id="ueber-mich">
     <div class="me">
-      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-title">Hallo, ich bin<span class="nm"><span class="nm1">Tobias</span><span class="nm2">Sereinig</span><svg class="swoosh" viewBox="0 0 300 22" aria-hidden="true"><path d="M6 15C70 5 190 3 294 11" pathLength="1"/></svg></span></h2></div>
+      <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-title">Hallo, ich bin<span class="nm"><span class="nm1">Tobias</span><span class="nm2">Sereinig</span></span></h2></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.jpg" alt="" width="800" height="1000" loading="lazy">
         <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
