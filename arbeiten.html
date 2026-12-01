@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tobias Sereinig · Werbeagentur · Reels für dein Unternehmen">
 <meta property="og:description" content="Jeden Monat fertige Reels für dein Unternehmen in Kärnten. Ein Dreh bei dir, Schnitt, Untertitel und Musik inklusive.">
-<meta property="og:image" content="https://termed30.github.io/werbeagentur/media/og.jpg">
+<meta property="og:image" content="https://termed30.github.io/werbeagentur/media/og-tobias.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta property="og:url" content="https://termed30.github.io/werbeagentur/arbeiten.html">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" rx="9" fill="%231d1d1f"/%3E%3Cg fill="none" stroke="%23fff" stroke-width="2.6" stroke-linecap="round"%3E%3Cpath d="M7 14V9.5A2.5 2.5 0 0 1 9.5 7H14"/%3E%3Cpath d="M26 7h4.5A2.5 2.5 0 0 1 33 9.5V14"/%3E%3Cpath d="M33 26v4.5a2.5 2.5 0 0 1-2.5 2.5H26"/%3E%3Cpath d="M14 33H9.5A2.5 2.5 0 0 1 7 30.5V26"/%3E%3C/g%3E%3Ctext x="19.5" y="24.8" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="12.5" fill="%23fff" letter-spacing="-.6"%3ETS%3C/text%3E%3Ccircle cx="29" cy="11" r="2.4" fill="%232997ff"/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cloud.umami.is" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Reels, Videos und Websites für Unternehmen in Kärnten.", "url": "https://termed30.github.io/werbeagentur/", "image": "https://termed30.github.io/werbeagentur/media/og.jpg", "telephone": "+436641334560", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": "Kärnten", "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Reels, Videos und Websites für Unternehmen in Kärnten.", "url": "https://termed30.github.io/werbeagentur/", "image": "https://termed30.github.io/werbeagentur/media/og-tobias.jpg", "telephone": "+436641334560", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": "Kärnten", "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
 <style>
 :root{
   --bg:#ffffff; --bg-2:#f5f5f7; --tx:#1d1d1f; --tx-2:#424245; --muted-c:#6e6e73; --ln:#d2d2d7; --ln-2:#b9b9c0;
@@ -1505,7 +1505,7 @@ addEventListener("scroll", ()=>nav.classList.toggle("scrolled", scrollY > 8), {p
 /* Eigene Wiedergabe-Leiste */
 let pv = null, seeking = false, soundOK = false;
 const RATES = [1, 1.25, 1.5, 2, 0.75]; let rateI = 0;
-let wantSound = (()=>{ try{ return localStorage.getItem("sound")!=="off"; }catch(e){ return true; } })();
+let wantSound = (()=>{ try{ return localStorage.getItem("sound")==="on"; }catch(e){ return false; } })();
 const fmt = t => isFinite(t) ? Math.floor(t/60) + ":" + String(Math.floor(t%60)).padStart(2,"0") : "0:00";
 function syncPlayer(){
   if (!pv) return;
@@ -1535,8 +1535,7 @@ function firstGesture(e){
   if (soundOK) return; if (e.target.closest && e.target.closest("#plMute")) return;
   soundOK = true; ["pointerdown","keydown"].forEach(n=>removeEventListener(n, firstGesture, true));
   if (!pv || !wantSound) return;
-  pv.muted = false; const p = pv.paused && fanVisible ? pv.play() : null; if (p) p.catch(()=>{ pv.muted = true; });
-  syncPlayer(); if (fanVisible) toast("Ton ist an", "Ausschalten", ()=>$("plMute").click());
+  pv.muted = false; syncPlayer();
 }
 ["pointerdown","keydown"].forEach(n=>addEventListener(n, firstGesture, true));
 function toast(msg, act, fn){
@@ -1898,7 +1897,7 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
 })();
 /* Dezente Klänge (Web Audio, keine Dateien) */
 (function(){
-  let ctx=null, on=(()=>{ try{ return localStorage.getItem("sfx")!=="off"; }catch(e){ return true; } })();
+  let ctx=null, on=(()=>{ try{ return localStorage.getItem("sfx")==="on"; }catch(e){ return false; } })();
   const btn=$("sfxBtn"); const show=()=>btn&&btn.setAttribute("aria-checked",on);
   const ac=()=>{ if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(ctx.state==="suspended") ctx.resume(); return ctx; };
   const tone=(f,d,g,type="sine",f2)=>{ const c=ac(); if(!c) return; const t=c.currentTime, o=c.createOscillator(), v=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.006); v.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(v).connect(c.destination); o.start(t); o.stop(t+d+.02); };
@@ -1915,7 +1914,6 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   show();
   document.addEventListener("click",e=>{ const t=e.target.closest(".btn,.fan-nav,.gl-btn,.mini-seg button,.seg button,.tbtn,.pl-btn,.pl-mute,.tmenu [data-mode],.faq summary,.fact"); if(t) sfx("tap"); });
   const vf=$("vf"); if(vf) vf.addEventListener("click",()=>{ if(!vf.classList.contains("sharp")) setTimeout(()=>sfx("shutter"),300); });
-  const r=$("vnRange"); let last=-1; if(r) r.addEventListener("input",()=>{ const q=Math.round(r.value/10); if(q!==last){ last=q; sfx("soft"); } });
 })();
 /* Fortschrittsbalken, Licht über Kacheln, magnetische Knöpfe */
 (function(){
