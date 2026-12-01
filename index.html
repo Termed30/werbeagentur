@@ -72,6 +72,8 @@ img,video{max-width:100%;display:block}
 .hero-text{display:grid;justify-items:center;max-width:860px}
 .hero .lead{margin-left:auto;margin-right:auto;max-width:46ch}
 .hero .cta{justify-content:center}
+.proof2{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 0;font-size:.95rem;color:var(--ink-2);max-width:52ch}
+.proof2 svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--blue-ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1 .line{display:inline-block}
 .rot{display:inline-block;position:relative;color:var(--blue-ink)}
 .rot-w{display:inline-block;transition:transform .35s var(--ease),opacity .35s var(--ease)}
@@ -83,7 +85,7 @@ h1 .line{display:inline-block}
 .fan{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .fan:active{cursor:grabbing}
 .fan video{pointer-events:none}
-.fphone{position:absolute;left:50%;top:0;margin:0;width:250px;transition:transform .6s var(--ease),opacity .6s var(--ease),filter .6s var(--ease);cursor:pointer;will-change:transform}
+.fphone{position:absolute;left:50%;top:0;margin:0;width:250px;cursor:pointer;will-change:transform;transform-origin:50% 100%}
 .fphone .phone{width:100%}
 .fphone[data-off="0"]{transform:translateX(-50%) scale(1.14);z-index:5;cursor:default}
 .fphone[data-off="0"] .phone{box-shadow:0 0 0 3px var(--blue),0 34px 60px -18px rgba(23,22,26,.5)}
@@ -495,6 +497,7 @@ footer a{color:var(--ink-2);display:inline-block;padding:12px 4px}
         <a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#arbeiten">Arbeiten ansehen<svg><use href="#i-arrow"/></svg></a>
       </div>
+      <p class="proof2"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>7 fertige Videos für Capex Green und die Naturheilpraxis Manuela Kaucic, jeweils mit höchstens 1,5 Stunden Dreh</p>
     </div>
     <div class="fan reveal" id="fan" aria-roledescription="Karussell" aria-label="Fertige Videos">
       <button class="fan-nav prev" id="fanPrev" aria-label="Vorheriges Video"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -707,31 +710,103 @@ const figs = FAN.map((v,i)=>{
   const d = document.createElement("button"); d.setAttribute("role","tab"); d.setAttribute("aria-label", v.client + ": " + v.title); d.addEventListener("click", ()=>go(i)); dots.appendChild(d);
   return f;
 });
-function go(n){
-  const N = FAN.length; cur = (n + N) % N;
-  figs.forEach((f,i)=>{ let off = i - cur; if (off > N/2) off -= N; if (off < -N/2) off += N; f.dataset.off = Math.abs(off) <= 2 ? off : "hide";
-    const v = f.querySelector("video");
-    if (off === 0){ v.controls = false; bindPlayer(v); if (fanVisible && !reduce){ v.play().catch(()=>{}); v.addEventListener("canplay", ()=>{ if (+f.dataset.off === 0 && v.paused && fanVisible) v.play().catch(()=>{}); }, {once:true}); } }
-    else { v.pause(); v.controls = false; } });
+/* Karussell-Physik nach Apple: folgt dem Finger 1:1, Schwung, Feder, unterbrechbar */
+const N = FAN.length;
+const mobile = () => innerWidth <= 640;
+const KEY = () => mobile()
+  ? { x:[-200,-112,-50,12,100], y:[60,30,0,30,60], r:[-11,-6,0,6,11], s:[.6,.78,1.06,.78,.6], o:[0,1,1,1,0] }
+  : { x:[-190,-128,-50,28,90],  y:[70,30,0,30,70], r:[-11,-6,0,6,11], s:[.66,.82,1.14,.82,.66], o:[.9,1,1,1,.9] };
+const lerpTab = (arr, off) => { const t = Math.max(-2, Math.min(2, off)) + 2, k = Math.floor(Math.min(t, 3.999)); return arr[k] + (arr[k+1]-arr[k])*(t-k); };
+const wrapOff = o => { o = ((o % N) + N) % N; return o > N/2 ? o - N : o; };
+let pos = 0, vel = 0, target = 0, raf2 = 0, dragging = false;
+function render(){
+  const K = KEY();
+  figs.forEach((f,i)=>{
+    const off = wrapOff(i - pos), a = Math.abs(off);
+    const x = lerpTab(K.x, off), y = lerpTab(K.y, off), r = lerpTab(K.r, off), sc = lerpTab(K.s, off);
+    let op = a > 2 ? Math.max(0, 1 - (a-2)*2) * K.o[0] : lerpTab(K.o, off);
+    f.style.transform = `translateX(${x}%) translateY(${y}px) rotate(${r}deg) scale(${sc})`;
+    f.style.opacity = op;
+    f.style.zIndex = String(10 - Math.round(a*2));
+    const dim = Math.min(1, a); f.style.filter = dim > .02 ? `saturate(${1 - .3*dim}) brightness(${1 - .1*dim})` : "none";
+    f.style.pointerEvents = op < .05 ? "none" : "";
+    f.dataset.off = Math.round(off) === 0 && a < .5 ? "0" : String(Math.round(off));
+  });
+}
+function settle(){
+  cur = ((Math.round(target) % N) + N) % N;
+  figs.forEach((f,i)=>{ const v = f.querySelector("video");
+    if (i === cur){ v.controls = false; bindPlayer(v); if (fanVisible && !reduce){ v.play().catch(()=>{}); v.addEventListener("canplay", ()=>{ if (i === cur && v.paused && fanVisible && !dragging) v.play().catch(()=>{}); }, {once:true}); } }
+    else v.pause(); });
   [...dots.children].forEach((d,i)=>d.setAttribute("aria-selected", i===cur));
   $("fanClient").textContent = FAN[cur].client; $("fanTitle").textContent = FAN[cur].title;
 }
-$("fanPrev").addEventListener("click", ()=>go(cur-1));
-$("fanNext").addEventListener("click", ()=>go(cur+1));
-/* Wischen: Finger, Maus ziehen, Trackpad seitlich */
-let sx = null, sy = null, moved = false;
-fan.addEventListener("pointerdown", e=>{ if (e.target.closest(".fan-nav")) return; sx = e.clientX; sy = e.clientY; moved = false; });
-fan.addEventListener("pointermove", e=>{ if (sx === null) return; if (Math.abs(e.clientX - sx) > 10) moved = true; });
-const endSwipe = e=>{ if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ go(cur + (dx < 0 ? 1 : -1)); } };
-fan.addEventListener("pointerup", endSwipe);
-fan.addEventListener("pointercancel", ()=>{ sx = null; });
-fan.addEventListener("click", e=>{ if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-let wheelLock = false;
-fan.addEventListener("wheel", e=>{ if (Math.abs(e.deltaX) < 25 || Math.abs(e.deltaX) < Math.abs(e.deltaY) || wheelLock) return; e.preventDefault(); wheelLock = true; go(cur + (e.deltaX > 0 ? 1 : -1)); setTimeout(()=>wheelLock = false, 500); }, {passive:false});
-fan.addEventListener("keydown", e=>{ if (e.key === "ArrowRight") go(cur+1); if (e.key === "ArrowLeft") go(cur-1); });
-new IntersectionObserver(([e])=>{ fanVisible = e.isIntersecting; if (fanVisible) go(cur); else figs.forEach(f=>f.querySelector("video").pause()); },{threshold:.3}).observe(fan);
-go(0);
+function animateTo(t, bouncy){
+  target = t; cancelAnimationFrame(raf2);
+  if (reduce){ pos = t; vel = 0; render(); settle(); return; }
+  const stiff = bouncy ? 170 : 260, damp = bouncy ? 2*Math.sqrt(170)*0.8 : 2*Math.sqrt(260);
+  let last = performance.now();
+  (function step(now){
+    const dt = Math.min(.032, (now - last)/1000); last = now;
+    const a = -stiff*(pos - target) - damp*vel; vel += a*dt; pos += vel*dt; render();
+    if (Math.abs(pos - target) < .001 && Math.abs(vel) < .01){ pos = target; vel = 0; render(); settle(); return; }
+    raf2 = requestAnimationFrame(step);
+  })(last);
+}
+function go(n){
+  const base = Math.round(pos), want = ((n % N) + N) % N;
+  let d = want - (((base % N) + N) % N); if (d > N/2) d -= N; if (d < -N/2) d += N;
+  animateTo(base + d, false);
+}
+figs.forEach((f,i)=>{ f.onclick = null; });
+$("fanPrev").addEventListener("click", ()=>go(Math.round(target)-1));
+$("fanNext").addEventListener("click", ()=>go(Math.round(target)+1));
+/* Ziehen mit Finger oder Maus */
+let startX = 0, startY = 0, startPos = 0, hist = [], dirLocked = null, didDrag = false;
+const stepPx = () => (figs[0].offsetWidth || 250) * (mobile() ? .95 : .9);
+fan.addEventListener("pointerdown", e=>{
+  didDrag = false;
+  if (e.target.closest(".fan-nav") || e.button > 0) return;
+  cancelAnimationFrame(raf2); vel = 0;
+  dragging = true; dirLocked = null; didDrag = false;
+  startX = e.clientX; startY = e.clientY; startPos = pos; hist = [{x:e.clientX, t:performance.now()}];
+});
+fan.addEventListener("pointermove", e=>{
+  if (!dragging) return;
+  const dx = e.clientX - startX, dy = e.clientY - startY;
+  if (dirLocked === null && Math.hypot(dx,dy) > 10){ dirLocked = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (dirLocked === "x"){ try{ fan.setPointerCapture(e.pointerId); }catch(_){} } }
+  if (dirLocked !== "x") return;
+  didDrag = true; pos = startPos - dx/stepPx(); render();
+  hist.push({x:e.clientX, t:performance.now()}); if (hist.length > 6) hist.shift();
+});
+const release = e=>{
+  if (!dragging) return; dragging = false;
+  if (dirLocked !== "x"){ return; }
+  const h0 = hist[0], h1 = hist[hist.length-1], dt = Math.max(16, h1.t - h0.t);
+  const vPx = (h1.x - h0.x) / dt * 1000;           /* px pro Sekunde */
+  const v = -vPx / stepPx();                         /* Karten pro Sekunde */
+  const projected = pos + v * 0.998/(1-0.998)/1000;  /* Apple-Schwung */
+  const t = Math.max(Math.round(startPos)-2, Math.min(Math.round(startPos)+2, Math.round(projected)));
+  vel = v; animateTo(t, Math.abs(v) > .6);
+};
+fan.addEventListener("pointerup", release);
+fan.addEventListener("pointercancel", release);
+fan.addEventListener("click", e=>{
+  if (e.target.closest(".fan-nav")) return;
+  if (didDrag){ e.stopPropagation(); e.preventDefault(); didDrag = false; return; }
+  const f = e.target.closest(".fphone"); if (!f) return;
+  const i = +f.dataset.idx; if (i !== cur) go(i);
+}, true);
+let wheelAcc = 0, wheelT = 0;
+fan.addEventListener("wheel", e=>{
+  if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) return; e.preventDefault();
+  cancelAnimationFrame(raf2); wheelAcc += e.deltaX; pos = target + wheelAcc/ (stepPx()*1.2); render();
+  clearTimeout(wheelT); wheelT = setTimeout(()=>{ const t = Math.round(pos); wheelAcc = 0; animateTo(t, false); }, 90);
+}, {passive:false});
+fan.addEventListener("keydown", e=>{ if (e.key === "ArrowRight") go(Math.round(target)+1); if (e.key === "ArrowLeft") go(Math.round(target)-1); });
+addEventListener("resize", render, {passive:true});
+new IntersectionObserver(([e])=>{ fanVisible = e.isIntersecting; if (fanVisible) settle(); else figs.forEach(f=>f.querySelector("video").pause()); },{threshold:.3}).observe(fan);
+render(); settle();
 
 /* Referenz-Videos */
 const REFS = {
