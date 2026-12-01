@@ -1147,6 +1147,79 @@ html:has(body[data-page]){scroll-padding-top:132px}
 .cur{background:rgba(255,255,255,.92);color:#1d1d1f}
 .fan-dots button[aria-selected="true"]{background:var(--tx)}
 .tm-sw[aria-checked="true"] .sw{background:#34c759}
+
+/* Story größer und lebendiger */
+.story{max-width:1200px!important;gap:96px!important}
+.story-stage{top:calc(50vh - 380px)!important;height:760px!important;display:grid!important;place-items:center;align-content:center;gap:28px}
+.story-phone{width:min(360px,30vw)!important;transform:perspective(1400px) rotateY(var(--sy,0deg)) rotateX(var(--sx,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s!important}
+.st-step{min-height:88vh!important}
+.st-n{font-size:1rem!important}
+.st-step h3{font-size:clamp(3rem,6vw,5.2rem)!important;line-height:.98!important;margin:12px 0 22px!important}
+.st-step p{font-size:clamp(1.15rem,1.8vw,1.55rem)!important;max-width:28ch!important}
+.st-dots{display:flex;gap:8px;justify-content:center}
+.st-dots button{all:unset;cursor:pointer;height:34px;padding:0 12px;border-radius:99px;display:grid;place-items:center;background:var(--bg);color:var(--muted);font:600 .8rem var(--body);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .3s,color .3s,box-shadow .3s,transform .1s}
+.st-dots button:active{transform:scale(.94)}
+.st-dots button.on{background:var(--tx);color:var(--bg);box-shadow:none}
+.trk.wave{height:10cqw;align-items:center;gap:.6cqw}
+.trk.wave i{flex:1;height:var(--h);border-radius:1cqw;background:#7fbf9a;opacity:.85}
+.story-phone[data-step="2"] .trk.wave i{animation:wv 1.1s ease-in-out infinite;animation-delay:calc(var(--h) * -.012s)}
+@keyframes wv{50%{transform:scaleY(.55)}}
+.cut-lab{display:flex;gap:4cqw;font:600 3.4cqw var(--body);color:rgba(255,255,255,.45);margin-top:1cqw}
+.cut-sub{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.cut-sub.pop{transform:translateX(-50%) scale(1.12)}
+.trk b{transition:filter .3s}
+.story-phone[data-step="2"] .trk:not(.wave) b:nth-child(2){animation:clipHi 3.2s linear infinite}
+@keyframes clipHi{30%,55%{filter:brightness(1.35)}}
+@media (max-width:860px){.story-stage{height:auto!important;gap:14px}.story-phone{width:200px!important}.st-dots button{height:30px;padding:0 10px;font-size:.74rem}.st-step{min-height:52vh!important}.st-step h3{font-size:clamp(2.4rem,10vw,3.2rem)!important}}
+@media (prefers-reduced-motion:reduce){.story-phone{transform:none!important}}
+
+.story-stage{top:var(--st-top,84px)!important;height:calc(100vh - var(--st-top,84px) - 20px)!important;max-height:820px}
+body[data-page] .story-stage{--st-top:132px}
+.story-phone{width:min(360px,30vw,calc((100vh - var(--st-top,84px) - 110px) * .53))!important}
+@media (max-width:860px){.story-stage{height:auto!important;top:68px!important}body[data-page] .story-stage{top:120px!important}.story-phone{width:min(200px,calc((100vh - 360px) * .5))!important}}
+
+/* Alles zentriert */
+.head{grid-template-columns:minmax(0,1fr)!important;width:100%;justify-content:center}
+.head .intro{margin:10px auto 0!important;text-align:center}
+.case-text{text-align:center;display:grid;justify-items:center}
+.case-text p{margin-left:auto;margin-right:auto;max-width:46ch}
+.case-stats{margin-left:auto!important;margin-right:auto!important;width:100%}
+.case-stats div{text-align:center}
+.vn-text{text-align:center}
+.vn-text p:not(.eyebrow){margin-left:auto!important;margin-right:auto!important}
+.st-step{align-items:center;text-align:center}
+.st-step p{margin-left:auto!important;margin-right:auto!important}
+.bt-txt,.bt-num,.bt-plans{text-align:center}
+.bt-num{align-items:center}
+.bt-plans{align-items:center}
+.mini-seg{align-self:center!important}
+.dots8{width:100%;max-width:340px}
+.bt-reels{justify-items:center}
+.bt-reels .bt-txt{text-align:center}
+.bt-web .bt-txt{text-align:center}
+.close>div:first-child{text-align:center}
+.close .intro{margin-left:auto;margin-right:auto}
+.contact-lines{justify-items:center}
+.gl-item figcaption{text-align:center}
+.faq summary{text-align:left}
+
+/* Showreel weich auslaufen lassen, Karussell wächst zur Bildschirmmitte */
+.showreel::before{z-index:0!important;height:38%!important;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 96%)!important}
+.sr-text,.sr-pause{position:relative;z-index:1}
+.sr-pause{position:absolute!important}
+.fan-track{transition:transform .25s cubic-bezier(.2,.8,.2,1)!important;transform-origin:50% 45%!important}
+
+/* Flugzeug */
+.art-flag .plane{fill:var(--tx);opacity:0;transition:opacity .3s}
+.play .art-flag .plane,.fa-flag.play .plane{opacity:1}
+.art-flag .plane path{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.25))}
+
+/* Leiste oben ohne harte Linie: weicher Schatten */
+.nav,.nav.scrolled{border-bottom-color:transparent!important;transition:box-shadow .4s var(--ease),background-color .3s}
+.nav.scrolled{box-shadow:0 10px 30px -18px rgba(0,0,0,.22)}
+body[data-page] .localnav{border-bottom:0!important;box-shadow:0 10px 30px -18px rgba(0,0,0,.2)}
+body[data-page] .nav.scrolled{box-shadow:none}
+@media (max-width:860px){.nav nav{border-bottom:0!important;box-shadow:0 24px 40px -24px rgba(0,0,0,.3)}}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1313,10 +1386,10 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
     <div class="story">
       <div class="story-stage"><div class="phone story-phone" id="storyPhone" data-step="0"><div class="screen">
         <div class="scr scr-plan"><p class="sp-h">Themenplan<small>Nächster Monat</small></p><ul><li style="--k:0"><i></i>Angebot des Monats</li><li style="--k:1"><i></i>Blick hinter die Kulissen</li><li style="--k:2"><i></i>Häufige Kundenfrage</li><li style="--k:3"><i></i>Dein Team stellt sich vor</li></ul><span class="sp-ok">Freigegeben</span></div>
-        <div class="scr scr-cam"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><span class="cam-grid"></span><span class="cam-rec"><i></i>REC</span><span class="cam-tc">3K · 9:16</span><span class="cam-f"></span></div>
-        <div class="scr scr-cut"><div class="cut-prev"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><span class="cut-sub">Untertitel</span></div><div class="cut-tl"><div class="trk"><b style="--w:34%"></b><b style="--w:22%"></b><b style="--w:30%"></b></div><div class="trk t2"><b style="--w:58%"></b><b style="--w:28%"></b></div><div class="trk t3"><b style="--w:90%"></b></div><span class="ph"></span></div></div>
+        <div class="scr scr-cam"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><span class="cam-grid"></span><span class="cam-rec"><i></i>REC</span><span class="cam-tc" id="camTc">00:00:00</span><span class="cam-f"></span></div>
+        <div class="scr scr-cut"><div class="cut-prev"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><span class="cut-sub" id="cutSub">Stress</span></div><div class="cut-tl"><div class="trk"><b style="--w:34%"></b><b style="--w:22%"></b><b style="--w:30%"></b></div><div class="trk t2"><b style="--w:58%"></b><b style="--w:28%"></b></div><div class="trk t3"><b style="--w:90%"></b></div><div class="trk wave" aria-hidden="true"><i style="--h:61%"></i><i style="--h:39%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:29%"></i><i style="--h:88%"></i><i style="--h:32%"></i><i style="--h:66%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:84%"></i><i style="--h:47%"></i><i style="--h:24%"></i><i style="--h:31%"></i><i style="--h:75%"></i><i style="--h:73%"></i><i style="--h:28%"></i><i style="--h:50%"></i><i style="--h:31%"></i><i style="--h:90%"></i><i style="--h:74%"></i><i style="--h:27%"></i><i style="--h:92%"></i><i style="--h:35%"></i><i style="--h:48%"></i><i style="--h:100%"></i><i style="--h:100%"></i><i style="--h:94%"></i><i style="--h:27%"></i><i style="--h:93%"></i><i style="--h:94%"></i><i style="--h:70%"></i><i style="--h:26%"></i><i style="--h:48%"></i><i style="--h:25%"></i><i style="--h:91%"></i><i style="--h:37%"></i><i style="--h:57%"></i><i style="--h:73%"></i><i style="--h:38%"></i><i style="--h:89%"></i><i style="--h:35%"></i><i style="--h:93%"></i><i style="--h:59%"></i><i style="--h:91%"></i><i style="--h:43%"></i></div><div class="cut-lab"><span>Video</span><span>Titel</span><span>Musik</span></div><span class="ph"></span></div></div>
         <div class="scr scr-post"><div class="ig-top"><span class="ig-av"></span><span><b>dein.betrieb</b><small>4 neue Reels</small></span></div><div class="ig-grid"><img src="media/miscanthus.jpg" alt="" loading="lazy"><img src="media/kaucic-stress.jpg" alt="" loading="lazy"><img src="media/kaucic-hnc.jpg" alt="" loading="lazy"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><img src="media/kaucic-person.jpg" alt="" loading="lazy"><img src="media/miscanthus.jpg" alt="" loading="lazy"></div><span class="ig-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.7 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></span></div>
-      </div></div></div>
+      </div></div><div class="st-dots" role="tablist" aria-label="Schritte"><button type="button" data-go="0" aria-label="Schritt 1: Themenplan"><span>Themenplan</span></button><button type="button" data-go="1" aria-label="Schritt 2: Dreh"><span>Dreh</span></button><button type="button" data-go="2" aria-label="Schritt 3: Schnitt"><span>Schnitt</span></button><button type="button" data-go="3" aria-label="Schritt 4: Posten"><span>Posten</span></button></div></div>
       <ol class="story-steps">
         <li class="st-step" data-i="0"><span class="st-n">01</span><h3>Themenplan</h3><p>Ich schicke dir Reel-Ideen passend zu deinen Angeboten. Du gibst sie frei oder änderst sie.</p></li>
         <li class="st-step" data-i="1"><span class="st-n">02</span><h3>Dreh bei dir</h3><p>Ein Termin vor Ort. Du musst nicht vor die Kamera, wenn du nicht willst.</p></li>
@@ -1352,7 +1425,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
       <p class="me-lead reveal">Ich bin Jungunternehmer aus <span style="white-space:nowrap">St.&nbsp;Jakob im Rosental</span> und setze um, was ich mir vornehme.</p>
       <div class="facts2 reveal">
         <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">01</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-cal"><svg viewBox="0 0 236 140" class="art art-cal" aria-hidden="true"><circle class="ring-bg" cx="68" cy="70" r="48"/><circle class="ring-fg" cx="68" cy="70" r="48" pathLength="1" transform="rotate(-90 68 70)"/><line class="ring-gap" x1="68.0" y1="30.0" x2="68.0" y2="14.0"/><line class="ring-gap" x1="85.4" y1="34.0" x2="92.3" y2="19.5"/><line class="ring-gap" x1="99.3" y1="45.1" x2="111.8" y2="35.1"/><line class="ring-gap" x1="107.0" y1="61.1" x2="122.6" y2="57.5"/><line class="ring-gap" x1="107.0" y1="78.9" x2="122.6" y2="82.5"/><line class="ring-gap" x1="99.3" y1="94.9" x2="111.8" y2="104.9"/><line class="ring-gap" x1="85.4" y1="106.0" x2="92.3" y2="120.5"/><line class="ring-gap" x1="68.0" y1="110.0" x2="68.0" y2="126.0"/><line class="ring-gap" x1="50.6" y1="106.0" x2="43.7" y2="120.5"/><line class="ring-gap" x1="36.7" y1="94.9" x2="24.2" y2="104.9"/><line class="ring-gap" x1="29.0" y1="78.9" x2="13.4" y2="82.5"/><line class="ring-gap" x1="29.0" y1="61.1" x2="13.4" y2="57.5"/><line class="ring-gap" x1="36.7" y1="45.1" x2="24.2" y2="35.1"/><line class="ring-gap" x1="50.6" y1="34.0" x2="43.7" y2="19.5"/><circle class="ring-dot" cx="68" cy="22" r="3"/><text class="big" x="68" y="78" text-anchor="middle" id="ringN">14</text><text class="unit" x="68" y="92" text-anchor="middle">TAGE</text><path d="M138 56v36" stroke="rgba(239,231,216,.3)" stroke-width="1.5" stroke-dasharray="2 3"/><g class="bulb"><circle class="bulb-glow" cx="152" cy="44" r="11"/><path class="ico" d="M152 36a6 6 0 0 0-3.5 10.9V50h7v-3.1A6 6 0 0 0 152 36zM149.5 53h5"/></g><text x="168" y="41">IDEE</text><text class="unit" x="168" y="54" style="fill:#fff">Tag 1</text><g class="rocket"><path class="flame" d="M150 106l2 6 2-6z"/><path class="ico" d="M152 86c4 3 5.5 9 4 15h-8c-1.5-6 0-12 4-15zM148 98l-3.5 5h3.5M156 98l3.5 5H156"/><circle class="ico" cx="152" cy="93" r="1.8"/></g><text x="168" y="95">EIGENE FIRMA</text><text class="unit" x="168" y="108" style="fill:#fff">Tag 14</text></svg></span><span class="fact-body"><b><span class="count" data-to="14">14</span> Tage</b><span class="lbl">von der Idee bis zur Selbstständigkeit</span><span class="more">So lange hat es gedauert, bis ich meinen ersten Arbeitstag als Selbstständiger hatte.</span></span></button>
-        <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">02</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-flag"><svg viewBox="0 0 236 140" class="art art-flag" aria-hidden="true"><path class="route" d="M32 96 Q116 4 202 90"/><path class="route-on" d="M32 96 Q116 4 202 90" pathLength="1"/><g class="yr" style="--k:0"><circle cx="65.7" cy="66.3" r="4.5"/><text x="65.7" y="56.3">1</text></g><g class="yr" style="--k:1"><circle cx="99.5" cy="50.9" r="4.5"/><text x="99.5" y="40.9">2</text></g><g class="yr" style="--k:2"><circle cx="133.5" cy="49.7" r="4.5"/><text x="133.5" y="39.7">3</text></g><g class="yr" style="--k:3"><circle cx="167.7" cy="62.7" r="4.5"/><text x="167.7" y="52.7">4</text></g><path class="mast" d="M202 83V50"/><g class="flg flg-us"><rect x="202" y="51.00" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="53.43" width="26" height="2.48" fill="#fff"/><rect x="202" y="55.86" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="58.29" width="26" height="2.48" fill="#fff"/><rect x="202" y="60.71" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="63.14" width="26" height="2.48" fill="#fff"/><rect x="202" y="65.57" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="51" width="11" height="9.71" fill="#2f4f8f"/><circle cx="204.5" cy="53.5" r=".7" fill="#fff"/><circle cx="207.5" cy="53.5" r=".7" fill="#fff"/><circle cx="210.5" cy="53.5" r=".7" fill="#fff"/><circle cx="206.0" cy="56.0" r=".7" fill="#fff"/><circle cx="209.0" cy="56.0" r=".7" fill="#fff"/><circle cx="204.5" cy="58.5" r=".7" fill="#fff"/><circle cx="207.5" cy="58.5" r=".7" fill="#fff"/><circle cx="210.5" cy="58.5" r=".7" fill="#fff"/></g><path class="mast" d="M32 89V56"/><g class="flg flg-at"><rect x="8" y="57" width="24" height="5.4" fill="#d23b3b"/><rect x="8" y="62.3" width="24" height="5.4" fill="#fff"/><rect x="8" y="67.6" width="24" height="5.4" fill="#d23b3b"/></g><circle class="pin" cx="32" cy="96" r="7"/><circle class="pin-in" cx="32" cy="96" r="3"/><circle class="pin" cx="202" cy="90" r="7"/><circle class="pin-in" cx="202" cy="90" r="3"/><text class="lab" x="32" y="122" text-anchor="middle">KÄRNTEN</text><text class="lab" x="202" y="116" text-anchor="middle">USA</text><path class="plane" d="M9 0L-7-6.5-3.5 0-7 6.5z"><animateMotion id="planeMo" dur="2.2s" begin="indefinite" fill="freeze" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1" path="M32 96 Q116 4 202 90"/></path></svg></span><span class="fact-body"><b><span class="count" data-to="4">4</span> Jahre</b><span class="lbl">in Amerika</span><span class="more">Dort habe ich meinen Bachelor in Banking and Finance gemacht und mit einem Stipendium Fußball gespielt. Nebenbei habe ich viel gearbeitet und bin viel gereist.</span></span></button>
+        <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">02</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-flag"><svg viewBox="0 0 236 140" class="art art-flag" aria-hidden="true"><path class="route" d="M32 96 Q116 4 202 90"/><path class="route-on" d="M32 96 Q116 4 202 90" pathLength="1"/><g class="yr" style="--k:0"><circle cx="65.7" cy="66.3" r="4.5"/><text x="65.7" y="56.3">1</text></g><g class="yr" style="--k:1"><circle cx="99.5" cy="50.9" r="4.5"/><text x="99.5" y="40.9">2</text></g><g class="yr" style="--k:2"><circle cx="133.5" cy="49.7" r="4.5"/><text x="133.5" y="39.7">3</text></g><g class="yr" style="--k:3"><circle cx="167.7" cy="62.7" r="4.5"/><text x="167.7" y="52.7">4</text></g><path class="mast" d="M202 83V50"/><g class="flg flg-us"><rect x="202" y="51.00" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="53.43" width="26" height="2.48" fill="#fff"/><rect x="202" y="55.86" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="58.29" width="26" height="2.48" fill="#fff"/><rect x="202" y="60.71" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="63.14" width="26" height="2.48" fill="#fff"/><rect x="202" y="65.57" width="26" height="2.48" fill="#d23b3b"/><rect x="202" y="51" width="11" height="9.71" fill="#2f4f8f"/><circle cx="204.5" cy="53.5" r=".7" fill="#fff"/><circle cx="207.5" cy="53.5" r=".7" fill="#fff"/><circle cx="210.5" cy="53.5" r=".7" fill="#fff"/><circle cx="206.0" cy="56.0" r=".7" fill="#fff"/><circle cx="209.0" cy="56.0" r=".7" fill="#fff"/><circle cx="204.5" cy="58.5" r=".7" fill="#fff"/><circle cx="207.5" cy="58.5" r=".7" fill="#fff"/><circle cx="210.5" cy="58.5" r=".7" fill="#fff"/></g><path class="mast" d="M32 89V56"/><g class="flg flg-at"><rect x="8" y="57" width="24" height="5.4" fill="#d23b3b"/><rect x="8" y="62.3" width="24" height="5.4" fill="#fff"/><rect x="8" y="67.6" width="24" height="5.4" fill="#d23b3b"/></g><circle class="pin" cx="32" cy="96" r="7"/><circle class="pin-in" cx="32" cy="96" r="3"/><circle class="pin" cx="202" cy="90" r="7"/><circle class="pin-in" cx="202" cy="90" r="3"/><text class="lab" x="32" y="122" text-anchor="middle">KÄRNTEN</text><text class="lab" x="202" y="116" text-anchor="middle">USA</text><g class="plane"><animateMotion id="planeMo" dur="2.6s" begin="indefinite" fill="freeze" rotate="auto" keyPoints="0;0.93" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1" path="M32 96 Q116 4 202 90"/><path d="M12 0C12 .9 10.6 1.5 9 1.5H3.6L-2.2 9.6H-4.6L-1.4 1.5H-6.4L-8.6 4.4H-10.4L-9 0-10.4-4.4H-8.6L-6.4-1.5H-1.4L-4.6-9.6H-2.2L3.6-1.5H9C10.6-1.5 12-.9 12 0Z"/></g></svg></span><span class="fact-body"><b><span class="count" data-to="4">4</span> Jahre</b><span class="lbl">in Amerika</span><span class="more">Dort habe ich meinen Bachelor in Banking and Finance gemacht und mit einem Stipendium Fußball gespielt. Nebenbei habe ich viel gearbeitet und bin viel gereist.</span></span></button>
         <button class="fact" type="button" aria-expanded="false"><span class="f-num" aria-hidden="true">03</span><span class="f-plus" aria-hidden="true"></span><span class="fact-art fa-sport"><svg viewBox="0 0 236 140" class="art art-sport"><text class="now" x="22" y="18" id="spNow">Diese Woche</text><text class="streak" x="214" y="18" text-anchor="end">7 von 7</text><rect class="bar-bg" x="22" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:0" data-sp="Gym" data-d="0" x="22" y="54" width="18" height="60" rx="9"/><g class="glyph" style="--k:0" transform="translate(31 104)"><path d="M-5 0h10M-4-3v6M-2.3-4.5v9M2.3-4.5v9M4-3v6"/></g><text class="day" data-d="0" x="31" y="130">MO</text><rect class="bar-bg" x="52" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:1" data-sp="Fußball" data-d="1" x="52" y="36" width="18" height="78" rx="9"/><g class="glyph" style="--k:1" transform="translate(61 104)"><circle r="5"/><path class="f" d="M0-2.2l2.1 1.5-.8 2.5h-2.6l-.8-2.5z"/></g><text class="day" data-d="1" x="61" y="130">DI</text><rect class="bar-bg" x="82" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:2" data-sp="Laufen" data-d="2" x="82" y="62" width="18" height="52" rx="9"/><g class="glyph" style="--k:2" transform="translate(91 104)"><path d="M-5.5 2.5c0-3 1-6.5 3-6.5l1.6 2.6c2.2.5 4.3 1 5.4 2.6v1.3zM-5.5 4.5h11"/></g><text class="day" data-d="2" x="91" y="130">MI</text><rect class="bar-bg" x="112" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:3" data-sp="Gym" data-d="3" x="112" y="30" width="18" height="84" rx="9"/><g class="glyph" style="--k:3" transform="translate(121 104)"><path d="M-5 0h10M-4-3v6M-2.3-4.5v9M2.3-4.5v9M4-3v6"/></g><text class="day" data-d="3" x="121" y="130">DO</text><rect class="bar-bg" x="142" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:4" data-sp="Fußball" data-d="4" x="142" y="48" width="18" height="66" rx="9"/><g class="glyph" style="--k:4" transform="translate(151 104)"><circle r="5"/><path class="f" d="M0-2.2l2.1 1.5-.8 2.5h-2.6l-.8-2.5z"/></g><text class="day" data-d="4" x="151" y="130">FR</text><rect class="bar-bg" x="172" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:5" data-sp="Laufen" data-d="5" x="172" y="42" width="18" height="72" rx="9"/><g class="glyph" style="--k:5" transform="translate(181 104)"><path d="M-5.5 2.5c0-3 1-6.5 3-6.5l1.6 2.6c2.2.5 4.3 1 5.4 2.6v1.3zM-5.5 4.5h11"/></g><text class="day" data-d="5" x="181" y="130">SA</text><rect class="bar-bg" x="202" y="30" width="18" height="84" rx="9"/><rect class="bar" style="--k:6" data-sp="Skifahren" data-d="6" x="202" y="34" width="18" height="80" rx="9"/><g class="glyph" style="--k:6" transform="translate(211 104)"><path d="M-5 5l10-10M-1.5 5.5l6.5-6.5M-6 3.5l2 2"/></g><text class="day" data-d="6" x="211" y="130">SO</text></svg></span><span class="fact-body"><b>Jeden Tag</b><span class="lbl">Sport, auch nach einem harten Arbeitstag</span><span class="more">Sei es Fußball, Gym, Laufen oder Skifahren. Diese Ausdauer bringe ich auch zu dir mit, wenn wir drehen.</span></span></button>
       </div>
       <p class="fact-hint reveal">Tippe auf eine Karte für mehr</p>
@@ -1681,7 +1754,15 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     let sRaf=0;
     const stUpd=()=>{ sRaf=0; const y=innerHeight*(innerWidth<=860?.7:.5); let act=0, best=1e9;
       steps.forEach((st,i)=>{ const r=st.getBoundingClientRect(), d=Math.abs((r.top+r.bottom)/2-y); if(d<best){ best=d; act=i; } });
-      steps.forEach((x,i)=>x.classList.toggle("on",i===act)); if(ph.dataset.step!==String(act)) ph.dataset.step=String(act); };
+      steps.forEach((x,i)=>x.classList.toggle("on",i===act)); if(ph.dataset.step!==String(act)){ ph.dataset.step=String(act); if(window.sfx) sfx("soft"); }
+      document.querySelectorAll(".st-dots button").forEach((b,i)=>b.classList.toggle("on",i===act));
+      if(!reduce){ const sec=$("ablauf").getBoundingClientRect(); const pr=Math.max(0,Math.min(1,(innerHeight*.5-sec.top)/sec.height)); ph.style.setProperty("--sy",((pr-.5)*-16).toFixed(2)+"deg"); } };
+    document.querySelectorAll(".st-dots button").forEach(b=>b.addEventListener("click",()=>{ const st=steps[+b.dataset.go]; const r=st.getBoundingClientRect(); const tgt=innerWidth<=860?.7:.5; scrollTo({top:r.top+scrollY+r.height/2-innerHeight*tgt,behavior:reduce?"auto":"smooth"}); }));
+    if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce){ ph.addEventListener("pointermove",e=>{ const r=ph.getBoundingClientRect(); ph.style.setProperty("--sx",(((e.clientY-r.top)/r.height-.5)*-10).toFixed(2)+"deg"); }); ph.addEventListener("pointerleave",()=>ph.style.setProperty("--sx","0deg")); }
+    const words=["Stress","im","Job?","Das","hilft","dir."]; let wi=0, f0=performance.now();
+    setInterval(()=>{ if(document.hidden) return; const st=ph.dataset.step;
+      if(st==="2"){ const el=$("cutSub"); wi=(wi+1)%words.length; el.textContent=words[wi]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+      if(st==="1"){ const t=Math.floor((performance.now()-f0)/1000); $("camTc").textContent="00:"+String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"); } }, 520);
     addEventListener("scroll",()=>{ if(!sRaf) sRaf=requestAnimationFrame(stUpd); },{passive:true}); stUpd();
   }
   /* Bento: Reels-Video nur sichtbar abspielen, 2/4/8 umschalten */
@@ -1704,8 +1785,9 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     ind.style.left=(ar.left-pr.left)+"px"; ind.style.width=ar.width+"px"; ind.style.opacity=1; };
   /* Hero: Karussell wächst und fächert sich beim Scrollen auf */
   const fanEl=$("fan");
-  const heroUpd=()=>{ if(reduce||!fanEl) return; const r=fanEl.getBoundingClientRect(); const p=Math.max(0,Math.min(1,1-(r.top-110)/(innerHeight*.55)));
-    fanEl.style.setProperty("--hs",(.86+.14*p).toFixed(4)); const sp=.55+.45*p; if(Math.abs(sp-spread)>.001){ spread=sp; render(); } };
+  const heroUpd=()=>{ if(reduce||!fanEl) return; const r=fanEl.getBoundingClientRect();
+    const c=r.top+r.height*.45, d=Math.abs(c-innerHeight/2)/(innerHeight*.62); const k=Math.max(0,1-d), p=k*k*(3-2*k);
+    fanEl.style.setProperty("--hs",(.74+.32*p).toFixed(4)); const sp=.55+.45*p; if(Math.abs(sp-spread)>.001){ spread=sp; render(); } };
   const onScroll=()=>{ if(!navRaf) navRaf=requestAnimationFrame(()=>{ navUpd(); heroUpd(); }); };
   addEventListener("scroll",onScroll,{passive:true}); addEventListener("resize",onScroll,{passive:true}); navUpd(); heroUpd();
 })();
