@@ -353,7 +353,7 @@ h2{font:600 clamp(2rem,4.2vw,3.2rem)/1.02 var(--display);letter-spacing:-.01em;m
 .fact-art::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(239,231,216,.09) 1px,transparent 1.2px);background-size:14px 14px;pointer-events:none}
 .fact:hover .fact-art,.fact.open .fact-art{background:#28496b}
 .fact-body{display:grid;gap:8px;padding:24px 24px 28px}
-.art{width:min(250px,90%);height:auto;overflow:visible;position:relative;transform:perspective(700px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(var(--ts,1));transition:transform .5s var(--ease)}
+.art{width:min(250px,90%);height:auto;overflow:visible;position:relative;transform:perspective(700px) rotateX(var(--art-rx,0deg)) rotateY(var(--art-ry,0deg)) scale(var(--ts,1));transition:transform .5s var(--ease)}
 .fact:hover .art,.fact.open .art{--ts:1.05}
 .art text{font-family:var(--mono);fill:rgba(239,231,216,.6);font-size:10px}
 .art .big{font:600 34px var(--display);fill:#fff;letter-spacing:-.02em}
@@ -1244,7 +1244,7 @@ body[data-page] .nav.scrolled{box-shadow:none}
 #meLead .um{font-family:var(--serif);font-style:italic;font-weight:500}
 #meLead .loc svg{width:.7em;height:.7em;align-self:center;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #meLead .loc:hover svg,#meLead .loc.act svg{transform:translateY(-.14em)}
-.loc-pop{margin:26px auto 0;max-width:36ch;min-height:3.2em;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.45;color:var(--tx-2);opacity:0;transform:translateY(-6px);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.2,.8,.2,1)}
+.loc-pop{margin:-18px auto 0;max-width:36ch;min-height:0;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.45;color:var(--tx-2);opacity:0;transform:translateY(-6px);transition:opacity .25s var(--ease),transform .4s cubic-bezier(.2,.8,.2,1)}
 .loc-pop.show{opacity:1;transform:none}
 .loc-pop strong{color:var(--tx);font-weight:700}
 .loc-pop .lp-hint{color:var(--muted-c);font-size:.9em}
@@ -1319,12 +1319,12 @@ body[data-page] .nav.scrolled{box-shadow:none}
 
 /* Mauszeiger als Kamera (nur mit Maus) */
 @media (hover:hover) and (pointer:fine){
-  html,body,*:not(input):not(textarea):not(select):not(.fan):not(.fan *){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%202l6.5%202.2L5.3%205.3%204.2%208.5z%22%20fill%3D%22%231d1d1f%22/%3E%3Crect%20x%3D%226%22%20y%3D%2212%22%20width%3D%2215%22%20height%3D%2211%22%20rx%3D%222.6%22%20fill%3D%22%231d1d1f%22/%3E%3Cpath%20d%3D%22M21%2015.2l6-3.4v11.4l-6-3.4z%22%20fill%3D%22%231d1d1f%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%223.2%22%20fill%3D%22%231d1d1f%22/%3E%3Ccircle%20cx%3D%2217.2%22%20cy%3D%2210.4%22%20r%3D%222.6%22%20fill%3D%22%231d1d1f%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217.5%22%20r%3D%222.2%22%20fill%3D%22%232997ff%22/%3E%3C/svg%3E") 2 2,auto!important}
-  :is(a,button,[role="button"],summary,label,.fphone,.sp-it,.key,#plSeek,#vnRange,.vn-box):not(#_z),:is(a,button,[role="button"],summary,label,.fphone,.sp-it,.key) *:not(#_z){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%202l6.5%202.2L5.3%205.3%204.2%208.5z%22%20fill%3D%22%231d1d1f%22/%3E%3Crect%20x%3D%226%22%20y%3D%2212%22%20width%3D%2215%22%20height%3D%2211%22%20rx%3D%222.6%22%20fill%3D%22%231d1d1f%22/%3E%3Cpath%20d%3D%22M21%2015.2l6-3.4v11.4l-6-3.4z%22%20fill%3D%22%231d1d1f%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%223.2%22%20fill%3D%22%231d1d1f%22/%3E%3Ccircle%20cx%3D%2217.2%22%20cy%3D%2210.4%22%20r%3D%222.6%22%20fill%3D%22%231d1d1f%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2217.5%22%20r%3D%222.2%22%20fill%3D%22%232997ff%22/%3E%3Ccircle%20cx%3D%2222.5%22%20cy%3D%229.5%22%20r%3D%222.4%22%20fill%3D%22%23ff3b30%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22/%3E%3C/svg%3E") 2 2,pointer!important}
+  html,body,*:not(input):not(textarea):not(select):not(.fan):not(.fan *){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202.2v19.6l4.8-4.6%203.3%207.6%203.4-1.5-3.3-7.4h6.7z%22%20fill%3D%22%23000%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216.5%22%20y%3D%2220%22%20width%3D%229.5%22%20height%3D%227%22%20rx%3D%221.8%22%20fill%3D%22%23000%22/%3E%3Cpath%20d%3D%22M26%2022.4l3.6-2v6.2l-3.6-2z%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2223.5%22%20r%3D%221.6%22%20fill%3D%22%232997ff%22/%3E%3C/svg%3E") 3 2,auto!important}
+  :is(a,button,[role="button"],summary,label,.fphone,.sp-it,.key,#plSeek,#vnRange,.vn-box):not(#_z),:is(a,button,[role="button"],summary,label,.fphone,.sp-it,.key) *:not(#_z){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202.2v19.6l4.8-4.6%203.3%207.6%203.4-1.5-3.3-7.4h6.7z%22%20fill%3D%22%23000%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216.5%22%20y%3D%2220%22%20width%3D%229.5%22%20height%3D%227%22%20rx%3D%221.8%22%20fill%3D%22%23000%22/%3E%3Cpath%20d%3D%22M26%2022.4l3.6-2v6.2l-3.6-2z%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2223.5%22%20r%3D%221.6%22%20fill%3D%22%232997ff%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2219.2%22%20r%3D%221.7%22%20fill%3D%22%23ff3b30%22/%3E%3C/svg%3E") 3 2,pointer!important}
 }
 /* Kamera fährt am Scroll-Balken mit */
 .sprog{height:3px!important}
-.scam{position:fixed;top:3px;left:0;z-index:26;width:30px;height:22px;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform}
+.scam{position:absolute;top:3px;left:0;z-index:-1;width:21px;height:15px;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform}
 .scam.on{opacity:1}
 .scam svg{display:block;width:100%;height:100%;overflow:visible}
 .scam .bd{fill:var(--tx)} .scam .ln{fill:var(--acc)} .scam .wh{fill:none;stroke:var(--tx);stroke-width:1.6} .scam .sp{stroke:var(--tx);stroke-width:1.2}
@@ -1834,8 +1834,8 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     if(!a.classList.contains("fa-sport")) card.addEventListener("click",()=>{ if(card.classList.contains("open")) play(a); });
     if(!reduce && matchMedia("(pointer:fine)").matches){
       const svg=a.querySelector(".art");
-      a.addEventListener("pointermove",e=>{ const r=a.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; svg.style.setProperty("--ty",(x*14)+"deg"); svg.style.setProperty("--tx",(-y*12)+"deg"); });
-      a.addEventListener("pointerleave",()=>{ svg.style.setProperty("--ty","0deg"); svg.style.setProperty("--tx","0deg"); });
+      a.addEventListener("pointermove",e=>{ const r=a.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; svg.style.setProperty("--art-ry",(x*14)+"deg"); svg.style.setProperty("--art-rx",(-y*12)+"deg"); });
+      a.addEventListener("pointerleave",()=>{ svg.style.setProperty("--art-ry","0deg"); svg.style.setProperty("--art-rx","0deg"); });
     }
   });
   const sp=document.querySelector(".art-sport");
@@ -2027,9 +2027,9 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   const bar=document.createElement("div"); bar.className="sprog"; bar.setAttribute("aria-hidden","true"); document.body.appendChild(bar);
   const cam=document.createElement("div"); cam.className="scam"; cam.setAttribute("aria-hidden","true");
   cam.innerHTML='<svg viewBox="0 0 30 22"><rect class="bd" x="3" y="2" width="16" height="10" rx="2.2"/><path class="bd" d="M19 5.2l6-3v9.6l-6-3z"/><circle class="ln" cx="9" cy="7" r="2.3"/><circle class="rec" cx="16" cy="4.6" r="1.2"/><path class="sp" d="M11 12v4"/><g class="w1"><circle class="wh" cx="6" cy="18.5" r="2.6"/><path class="sp" d="M6 15.9v5.2M3.4 18.5h5.2"/></g><g class="w2"><circle class="wh" cx="16" cy="18.5" r="2.6"/><path class="sp" d="M16 15.9v5.2M13.4 18.5h5.2"/></g><path class="sp" d="M4 16h14"/></svg>';
-  document.body.appendChild(cam); const w1=cam.querySelector(".w1"), w2=cam.querySelector(".w2");
+  ($("nav")||document.body).appendChild(cam); const w1=cam.querySelector(".w1"), w2=cam.querySelector(".w2");
   let r=0; const upd=()=>{ r=0; const h=document.documentElement.scrollHeight-innerHeight, p=h>0?scrollY/h:0; bar.style.transform="scaleX("+p+")";
-    cam.classList.toggle("on",scrollY>40); cam.style.transform="translateX("+(p*innerWidth-30).toFixed(1)+"px)"; const a=(scrollY*.9)%360;
+    cam.classList.toggle("on",scrollY>40); cam.style.transform="translateX("+(p*innerWidth-21).toFixed(1)+"px)"; const a=(scrollY*.9)%360;
     w1.setAttribute("transform","rotate("+a.toFixed(1)+" 6 18.5)"); w2.setAttribute("transform","rotate("+a.toFixed(1)+" 16 18.5)"); };
   addEventListener("scroll",()=>{ if(!r) r=requestAnimationFrame(upd); },{passive:true}); upd();
   if(!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
