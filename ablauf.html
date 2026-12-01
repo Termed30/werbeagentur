@@ -1329,6 +1329,16 @@ body[data-page] .nav.scrolled{box-shadow:none}
 .scam svg{display:block;width:100%;height:100%;overflow:visible}
 .scam .bd{fill:var(--tx)} .scam .ln{fill:var(--acc)} .scam .wh{fill:none;stroke:var(--tx);stroke-width:1.6} .scam .sp{stroke:var(--tx);stroke-width:1.2}
 .scam .rec{fill:#ff3b30;animation:blink 1s steps(2) infinite}
+
+/* Hero: Sucher-Ecken um das wechselnde Wort */
+.rot-f{position:relative;display:inline-block;padding:.06em .3em .1em;--c:.26em;--t:max(2px,.035em);--k:#fff;transition:padding .35s cubic-bezier(.2,.8,.2,1)}
+.rot-f::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;transition:transform .45s cubic-bezier(.3,1.4,.4,1);
+ background:linear-gradient(var(--k),var(--k)) 0 0/var(--c) var(--t),linear-gradient(var(--k),var(--k)) 0 0/var(--t) var(--c),
+ linear-gradient(var(--k),var(--k)) 100% 0/var(--c) var(--t),linear-gradient(var(--k),var(--k)) 100% 0/var(--t) var(--c),
+ linear-gradient(var(--k),var(--k)) 0 100%/var(--c) var(--t),linear-gradient(var(--k),var(--k)) 0 100%/var(--t) var(--c),
+ linear-gradient(var(--k),var(--k)) 100% 100%/var(--c) var(--t),linear-gradient(var(--k),var(--k)) 100% 100%/var(--t) var(--c);background-repeat:no-repeat}
+.rot-f.pull::before{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.rot-f::before{transition:none}}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1395,7 +1405,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
   <section class="showreel bleed" id="showreel" aria-label="Showreel">
     <video class="sr-vid" id="srVid" muted loop playsinline preload="metadata" poster="media/showreel.jpg" aria-hidden="true"><source src="media/showreel-sm.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/showreel.mp4" type="video/mp4"></video>
     <div class="hero-text sr-text reveal">
-      <h1><span class="line">Jeden Monat fertige</span> <span class="rot" aria-live="polite"><span class="rot-w" id="rotW">Reels</span></span> <span class="line">für dein Unternehmen</span></h1>
+      <h1><span class="line">Jeden Monat fertige</span> <span class="rot" aria-live="polite"><span class="rot-f" id="rotF"><span class="rot-w" id="rotW">Reels</span></span></span> <span class="line">für dein Unternehmen</span></h1>
       <p class="lead">Ich komme zu dir, drehe in kurzer Zeit genug Material für mehrere Videos und liefere sie fertig geschnitten, mit Untertiteln, Logo und Musik.</p>
       <div class="cta">
         <a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a>
@@ -2062,7 +2072,7 @@ if (!reduce){
   const words = ["Reels","Videos","Posts","Reels"], rw = $("rotW"); let wi = 0;
   setInterval(()=>{
     if (document.hidden) return;
-    wi = (wi + 1) % 3; rw.classList.add("out");
+    wi = (wi + 1) % 3; rw.classList.add("out"); const rf=$("rotF"); if(rf){ rf.classList.add("pull"); setTimeout(()=>rf.classList.remove("pull"),420); }
     setTimeout(()=>{ rw.textContent = words[wi]; rw.classList.remove("out"); rw.classList.add("in"); requestAnimationFrame(()=>requestAnimationFrame(()=>rw.classList.remove("in"))); }, 350);
   }, 2600);
 }
