@@ -361,6 +361,10 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .slope-ui strong { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.1; text-wrap: balance; }
 .slope-ui span { color: #e6ebef; font-size: 15px; }
 .slope-ui .btn { width: auto; min-width: 200px; }
+.wish { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
+.wish label { font-size: 14px; color: #fff; font-weight: 500; }
+.wish input { min-height: 48px; font-size: 16px; }
+.t-song { max-width: 56%; font-size: 12px; color: var(--ink-2); font-family: var(--f-body) !important; letter-spacing: 0 !important; }
 .slope-ui .btn:not(.primary) { background: rgba(20, 30, 41, .6); }
 .ticket-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 360px; }
 .ticket-actions .btn { width: 100%; max-width: none; }
@@ -457,6 +461,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
               <small>Gast</small>
               <b id="t-name" class="empty">Dein Name</b>
               <div class="t-bring" id="t-bring"></div>
+              <small class="t-song" id="t-song" hidden></small>
             </div>
           </div>
           <div class="perf"></div>
@@ -493,13 +498,18 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     <section class="block">
       <span class="eyebrow">Aufwärmen</span>
       <h3>Abfahrt zur Hütte</h3>
-      <p>Fahr durch möglichst viele Slalomtore. Bäume bremsen dich aus.</p>
+      <p>Fahr durch möglichst viele Slalomtore. Bäume bremsen dich aus. Wer alle 24 Tore schafft, darf sich einen Song für die Party wünschen.</p>
       <div class="slope">
         <canvas id="ski" aria-label="Ski-Spiel: Abfahrt zur Hütte"></canvas>
         <div class="slope-ui" id="skiUi">
           <strong id="skiMsg">Bereit für die Abfahrt?</strong>
           <span id="skiSub"></span>
           <button class="btn primary" id="skiStart">Start</button>
+          <div class="wish" id="skiWish" hidden>
+            <label for="song">Dein Musikwunsch für die Party</label>
+            <input type="text" id="song" maxlength="60" placeholder="Song und Interpret">
+            <button class="btn primary" id="songSend">Wunsch abschicken</button>
+          </div>
           <button class="btn" id="skiGo" hidden>Weiter zur Zusage</button>
         </div>
       </div>
@@ -810,7 +820,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   tick(); setInterval(tick, 1000);
 
   // Antwort und Ticket
-  const state = { status: 'yes', people: 1, bring: [], other: '' };
+  const state = { status: 'yes', people: 1, bring: [], other: '', song: '' };
   // Vorschläge plus eigener Text
   function bringAll() { return [...state.bring, String(state.other || '').trim()].filter(Boolean); }
   try { const n = localStorage.getItem('einweihung-name'); if (n) $('name').value = n; } catch (e) {}
@@ -892,6 +902,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     if (st && st !== lastStamp && st === 'yes') burstAt(stamp, 24, 2);
     lastStamp = st;
     $('t-dress').textContent = yes ? dressText() : '–';
+    $('t-song').hidden = !(yes && state.song);
+    $('t-song').textContent = 'Musikwunsch: ' + (state.song || '');
   }
   render();
 
@@ -930,6 +942,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       if (g.dress) { const d = document.createElement('small'); d.textContent = 'Dresscode: ' + String(g.dress).slice(0, 80); row.appendChild(d); }
       const br = String(g.bring || '').split(', ').filter((x) => x && x !== 'Nur mich selbst');
       if (br.length) { const d = document.createElement('small'); d.textContent = 'Bringt mit: ' + br.join(', ').slice(0, 120); row.appendChild(d); }
+      if (g.song) { const d = document.createElement('small'); d.textContent = 'Musikwunsch: ' + String(g.song).slice(0, 60); row.appendChild(d); }
       box.appendChild(row);
     });
     const counts = {};
@@ -989,7 +1002,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     try {
       if (hasApi) {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '' }) });
+          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song || '' }) });
         const d = await r.json();
         if (!d.ok) throw new Error(d.error || 'fehler');
       }
@@ -1008,6 +1021,32 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     } finally { btn.disabled = false; sendLabel(); }
   }
   $('send').addEventListener('click', send);
+  // Musikwunsch nach der perfekten Abfahrt
+  async function saveSong() {
+    const v = $('song').value.trim().slice(0, 60);
+    if (!v) { $('song').focus(); return; }
+    state.song = v; render();
+    try { localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
+    const btn = $('songSend'); btn.disabled = true;
+    try {
+      if (sent && hasApi) {
+        const name = $('name').value.trim();
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song }) });
+        const d = await r.json(); if (!d.ok) throw new Error('fehler');
+        $('skiSub').textContent = 'Wunsch gespeichert. Tobias spielt ihn auf der Party';
+        loadGuests();
+      } else {
+        $('skiSub').textContent = 'Gemerkt. Er geht mit deiner Zusage an Tobias';
+      }
+      $('skiWish').hidden = true;
+      chime(); burstAt(sk, 40, 2.4);
+    } catch (e) {
+      $('skiSub').textContent = 'Hat nicht geklappt. Tipp nochmal auf Wunsch abschicken';
+    } finally { btn.disabled = false; }
+  }
+  $('songSend').addEventListener('click', saveSong);
+  $('song').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveSong(); });
   document.querySelectorAll('#seg button, #chips .chip, #plus, #minus').forEach((b) => b.addEventListener('click', () => { $('send').classList.remove('saved'); sendLabel(); }));
   $('name').addEventListener('input', () => $('send').classList.remove('saved'));
   syncControls(); render(); sendLabel();
@@ -1062,7 +1101,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     do { g.font = '600 ' + fs + 'px ' + D; fs -= 4; } while (g.measureText(nm).width > w - 420 && fs > 40);
     g.fillText(nm, L, y + 820);
     const items = bringAll().filter((b) => b !== 'Nur mich selbst');
-    if (items.length) { g.fillStyle = '#4a545d'; g.font = '500 32px ' + B; g.fillText('Bringt mit: ' + items.join(', ').slice(0, 44), L, y + 890); }
+    if (items.length) { g.fillStyle = '#4a545d'; g.font = '500 32px ' + B; g.fillText('Bringt mit: ' + items.join(', ').slice(0, 44), L, y + 880); }
+    if (state.song) { g.fillStyle = '#4a545d'; g.font = '500 30px ' + B; g.fillText('Musikwunsch: ' + state.song.slice(0, 40), L, y + (items.length ? 928 : 880)); }
     g.save(); g.translate(x + w - 200, y + 790); g.rotate(-.24);
     g.strokeStyle = '#3f6b55'; g.fillStyle = '#3f6b55'; g.lineWidth = 8; g.globalAlpha = .9;
     g.beginPath(); g.roundRect(-140, -60, 280, 110, 22); g.stroke();
@@ -1246,13 +1286,17 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     $('skiSub').textContent = g.gates + ' von ' + g.total + ' Toren' + (neu ? ', neuer Bestwert' : '. Bestwert: ' + skiBest);
     $('skiStart').textContent = 'Nochmal fahren';
     $('skiGo').hidden = false;
+    const perfect = g.gates === g.total;
+    $('skiWish').hidden = !perfect;
+    if (perfect) { $('song').value = state.song || ''; $('skiSub').textContent = 'Alle ' + g.total + ' Tore. Du darfst dir einen Song wünschen'; }
+    else $('skiSub').textContent += '. Schaff alle ' + g.total + ' für einen Musikwunsch';
     $('skiUi').hidden = false;
     burstAt(sk, g.gates >= g.total * .75 ? 60 : 24, 2.2);
     if (g.gates === g.total) for (let i = 0; i < 5; i++) setTimeout(() => rocket(), i * 250);
   }
   function skiStart() {
     unlockAudio();
-    skSize(); game = newGame(); $('skiUi').hidden = true; sk.classList.add('playing');
+    skSize(); game = newGame(); $('skiUi').hidden = true; $('skiWish').hidden = true; sk.classList.add('playing');
     requestAnimationFrame(skiStep);
   }
   function skiAim(e) { if (!game || !game.run) return; const r = sk.getBoundingClientRect(); game.tx = Math.max(12, Math.min(SW - 12, e.clientX - r.left)); }
@@ -1264,6 +1308,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     if (e.key === 'ArrowRight') { game.tx = Math.min(SW - 12, game.tx + 50); e.preventDefault(); }
   });
   $('skiStart').addEventListener('click', skiStart);
+  if (/^localhost/.test(location.host)) window.__skiGame = () => game; // nur für lokale Tests
   $('skiGo').addEventListener('click', () => $('send').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
   $('skiSub').textContent = skiBest ? 'Dein Bestwert: ' + skiBest + ' Tore' : 'Wisch links und rechts, oder nimm die Pfeiltasten';
   skSize(); addEventListener('resize', skSize);
