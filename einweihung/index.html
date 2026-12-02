@@ -18,6 +18,7 @@
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Après-Ski Flurweg 9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: eine Haustür am Abend im Dezember. Klingeln öffnet sie, Tobias tritt raus, darunter liegt dein Ticket zur Party. Alles mittig. */
@@ -60,7 +61,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-#snow, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#snow, #fx { position: fixed; left: 0; top: 0; width: 100vw; height: 100%; height: 100lvh; pointer-events: none; contain: strict; }
 #snow { z-index: 0; }
 #fx { z-index: 50; }
 .wrap {
@@ -206,7 +207,7 @@ html { overflow-x: hidden; }
   box-shadow: 0 30px 60px rgba(0, 0, 0, .45), 0 2px 0 rgba(255, 255, 255, .6) inset;
   cursor: grab;
 }
-.ticket.live { transition: transform .08s linear; }
+.ticket.live { transition: transform .08s linear; will-change: transform; }
 .ticket.dealt { animation: deal 1s var(--ease) both; }
 @keyframes deal {
   0% { transform: translateY(40px) rotate(-9deg) scale(.92); }
@@ -678,7 +679,12 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   const fx = $('fx'), fctx = fx.getContext('2d');
   let bits = [], fxOn = false;
   const COLORS = ['#c23a2b', '#ffffff', '#f2c983', '#c23a2b', '#9fc2d8', '#ffffff'];
-  function fxSize() { const dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; fctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  let fxW = 0, fxH = 0;
+  function fxSize() {
+    if (innerWidth === fxW && Math.abs(innerHeight - fxH) < 160) return;
+    fxW = innerWidth; fxH = Math.max(innerHeight, fxH); const dpr = Math.min(1.5, devicePixelRatio || 1);
+    fx.width = Math.round(fxW * dpr); fx.height = Math.round(fxH * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
   function burst(x, y, n, spread) {
     if (reduce) return;
     for (let i = 0; i < n; i++) {
@@ -739,7 +745,8 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   }
   function burstAt(el, n, spread) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n, spread); }
   function rain() { for (let i = 0; i < 6; i++) setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * .35, 26, 2.4), i * 120); }
-  fxSize(); addEventListener('resize', fxSize);
+  let fxRz = 0;
+  fxSize(); addEventListener('resize', () => { clearTimeout(fxRz); fxRz = setTimeout(fxSize, 150); });
 
   // Klingel und Tür
   let audio;
@@ -841,7 +848,10 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   }
 
   // Ticket kippen
-  function tilt(e) {
+  let tiltRaf = 0, tiltEv = null;
+  function tilt(e) { tiltEv = e; if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltNow); }
+  function tiltNow() {
+    tiltRaf = 0; const e = tiltEv; if (!e) return;
     const r = ticket.getBoundingClientRect();
     const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -851,6 +861,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     ticket.style.setProperty('--sy', (py * 100).toFixed(1) + '%');
   }
   function untilt() {
+    if (tiltRaf) cancelAnimationFrame(tiltRaf); tiltRaf = 0; tiltEv = null;
     ticket.classList.remove('live');
     ['--rx', '--ry'].forEach((p) => ticket.style.setProperty(p, '0deg'));
     ticket.style.setProperty('--sx', '30%'); ticket.style.setProperty('--sy', '0%');
@@ -866,7 +877,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
 
   // Countdown
   const pad = (n) => String(n).padStart(2, '0');
-  function setNum(id, v) { const el = $(id); if (el.textContent === v) return; el.textContent = v; if (!reduce) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } }
+  function setNum(id, v) { const el = $(id); if (el.textContent === v) return; el.textContent = v; if (!reduce && el.animate && !document.hidden) el.animate([{ transform: 'translateY(-40%)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
   function tick() {
     const ms = PARTY - Date.now();
     if (ms <= 0) {
@@ -1367,6 +1378,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   try { skiBest = Number(localStorage.getItem('einweihung-ski')) || 0; } catch (e) {}
   function skSize() {
     const r = sk.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (SW && Math.abs(r.width - SW) < 1 && Math.abs(r.height - SH) < 1) return;
     SW = r.width; SH = r.height; sk.width = Math.round(SW * dpr); sk.height = Math.round(SH * dpr);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!game || !game.run) drawSki();
@@ -1507,18 +1519,23 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   if (/^localhost/.test(location.host)) window.__skiGame = () => game; // nur für lokale Tests
   $('skiGo').addEventListener('click', () => $('send').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
   $('skiSub').textContent = skiBest ? 'Dein Bestwert: ' + skiBest + ' Tore' : 'Wisch links und rechts, oder nimm die Pfeiltasten';
-  skSize(); addEventListener('resize', skSize);
+  let skRz = 0;
+  skSize(); addEventListener('resize', () => { clearTimeout(skRz); skRz = setTimeout(skSize, 150); });
   if (document.fonts) document.fonts.ready.then(() => { if (!game || !game.run) drawSki(); });
 
   // Leiser Schneefall
   const cv = $('snow'), ctx = cv.getContext('2d');
   let flakes = [], W = 0, H = 0;
   function size() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const nw = innerWidth, nh = innerHeight;
+    // iPhone: Adressleiste ändert beim Scrollen die Höhe ein wenig. Dann nichts neu aufbauen.
+    if (flakes.length && nw === W && Math.abs(nh - H) < 160) return;
+    const dpr = Math.min(1.25, devicePixelRatio || 1);
+    W = nw; H = Math.max(nh, H);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(90, W * H / 14000));
-    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 1.8, v: .3 + Math.random() * .6, p: Math.random() * 6 }));
+    if (!flakes.length) flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 1.8, v: .3 + Math.random() * .6, p: Math.random() * 6 }));
+    else flakes.forEach((f) => { f.x = f.x % W; });
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);
@@ -1530,9 +1547,11 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
         if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
       }
     }
-    if (!reduce) requestAnimationFrame(draw);
+    if (!reduce && !document.hidden) requestAnimationFrame(draw);
   }
-  size(); draw(); addEventListener('resize', () => { size(); if (reduce) draw(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduce) requestAnimationFrame(draw); });
+  let rz = 0;
+  size(); draw(); addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); if (reduce) draw(); }, 150); });
 })();
 </script>
 
