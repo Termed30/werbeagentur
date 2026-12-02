@@ -1136,7 +1136,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     const box = $('g-names'); box.textContent = '';
     list.forEach((g) => {
       const row = document.createElement('div'); row.className = 'g-row' + (g.me ? ' me' : '');
-      const pic = typeof g.photo === 'string' && PHOTO_OK.test(g.photo) ? g.photo : '';
+      const pic = [g.photo, g.insta].find((x) => typeof x === 'string' && PHOTO_OK.test(x)) || '';
       if (pic) { const im = document.createElement('img'); im.className = 'g-ava'; im.alt = ''; im.src = pic; row.appendChild(im); row.classList.add('has-photo'); }
       else { const av = document.createElement('div'); av.className = 'g-ava'; av.textContent = String(g.name || '?').replace(/^@/, '').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(); row.appendChild(av); row.classList.add('no-photo'); }
       const top = document.createElement('div'); top.className = 'g-top';
@@ -1144,7 +1144,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
       top.appendChild(nm);
       if (Number(g.people) > 1) { const sm = document.createElement('span'); sm.textContent = '+' + (Number(g.people) - 1); top.appendChild(sm); }
       row.appendChild(top);
-      const ig = instaClean(g.insta) || (/^@/.test(String(g.name || '')) ? instaClean(g.name) : '');
+      const ig = instaClean(PHOTO_OK.test(String(g.insta || '')) ? '' : g.insta) || instaClean(PHOTO_OK.test(String(g.photo || '')) ? '' : g.photo) || (/^@/.test(String(g.name || '')) ? instaClean(g.name) : '');
       if (ig) { const a = document.createElement('a'); a.href = 'https://www.instagram.com/' + ig + '/'; a.target = '_blank'; a.rel = 'noopener'; a.className = 'g-ig'; a.textContent = '@' + ig; row.appendChild(a); }
       if (g.with) { const d = document.createElement('small'); d.textContent = 'Mit: ' + String(g.with).slice(0, 160); row.appendChild(d); }
       if (g.dress) { const d = document.createElement('small'); d.textContent = 'Dresscode: ' + String(g.dress).slice(0, 80); row.appendChild(d); }
@@ -1235,7 +1235,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     if (state.status === 'yes' && !state.dress) state.dress = pickDress();
     const btn = $('send'); btn.disabled = true; $('sendLabel').textContent = 'Wird gespeichert';
     try {
-      if (hasApi && !isHost(name)) {
+      if (hasApi) {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song || '', companions: state.status === 'yes' ? companionsNow() : [], photo: PHOTO_OK.test(state.photo || '') ? state.photo : '', insta: instaClean(state.insta) }) });
         const d = await r.json();
@@ -1245,7 +1245,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
       try { localStorage.setItem('einweihung-sent', '1'); localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
       btn.classList.add('saved');
       if (state.status === 'yes') {
-        $('toast').textContent = isHost(name) ? 'Du bist der Gastgeber. Du wirst nicht als Gast gespeichert' : 'Gespeichert. Dein Skipass liegt oben bereit';
+        $('toast').textContent = isHost(name) ? 'Du bist der Gastgeber: Du belegst keinen Platz und siehst die Gästeliste unten' : 'Gespeichert. Dein Skipass liegt oben bereit';
         showParty(name);
       } else {
         $('toast').textContent = 'Gespeichert. Tobias weiß Bescheid';
