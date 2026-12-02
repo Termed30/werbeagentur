@@ -211,6 +211,12 @@ html { overflow-x: hidden; }
   mix-blend-mode: soft-light; opacity: .9;
 }
 .t-main { padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+.t-dress {
+  margin: -22px -22px 0; padding: 12px 22px; border-radius: 18px 18px 0 0;
+  background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+}
+.t-dress small { font-family: var(--f-mono); font-size: 10px; color: var(--glow); letter-spacing: .06em; }
+.t-dress b { font-weight: 600; font-size: 14px; text-align: right; }
 .t-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .t-head span { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); letter-spacing: .04em; }
 .t-title { font-family: var(--f-display); font-weight: 700; font-size: 34px; line-height: .95; letter-spacing: -.03em; margin: 0; }
@@ -315,6 +321,25 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
 }
 .toast { font-size: 14px; color: var(--glow); min-height: 21px; }
+.show {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(8, 12, 18, .9); text-align: center;
+  animation: showIn .5s var(--ease) both;
+}
+.show.out { animation: showOut .8s var(--ease) both; }
+@keyframes showIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes showOut { from { opacity: 1; } to { opacity: 0; } }
+.show-text { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.show-text strong {
+  font-family: var(--f-display); font-weight: 700; font-size: clamp(44px, 14vw, 96px); line-height: .95;
+  letter-spacing: -.03em; text-wrap: balance; max-width: 10ch;
+  animation: slam .7s cubic-bezier(.3, 1.5, .5, 1) .15s both;
+}
+@keyframes slam { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.show-text span:last-child { color: var(--fg-2); font-size: 17px; }
+.show .btn { pointer-events: auto; position: absolute; bottom: max(24px, env(safe-area-inset-bottom, 0px)); background: rgba(20, 30, 41, .8); }
 .btn.primary.saved { background: var(--green); border-color: var(--green); color: var(--fg); }
 .btn.primary:disabled { opacity: .6; cursor: progress; }
 .g-count { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -394,6 +419,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
           <div class="shine"></div>
           <div class="stamp" id="stamp">Dabei</div>
           <div class="t-main">
+            <div class="t-dress"><small>Dresscode</small><b id="t-dress"></b></div>
             <div class="t-head"><span>Eintrittskarte</span><span>Nr. 009</span></div>
             <div class="t-title">Einweihungs&shy;party<br><em>Flurweg 9</em></div>
             <div class="t-grid">
@@ -414,7 +440,9 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
           </div>
         </div>
       </div>
-      <span class="ticket-hint">Dein Ticket. Füll es unten aus</span>
+      <button class="btn primary" id="ticketSave" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Ticket aufs Handy speichern</button>
+      <span class="ticket-hint" id="ticketHint">Dein Ticket. Füll es unten aus</span>
     </section>
 
     <section class="block">
@@ -477,16 +505,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
             <button id="plus" aria-label="Eine Person mehr">+</button>
           </div>
         </div>
-        <button class="btn primary" id="send" hidden>
+        <button class="btn primary" id="send">
           <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sendLabel">Zusage abschicken</span></button>
-        <div class="field" id="previewField">
-          <span class="lbl">Deine Nachricht an Tobias</span>
-          <div class="preview" id="preview"></div>
-        </div>
-        <a class="btn primary" id="wa" target="_blank" rel="noopener" href="#">
-          <svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8Z"/></svg><span id="waLabel">Per WhatsApp zusagen</span></a>
-        <button class="btn" id="copy">
-          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Text kopieren</button>
         <div class="toast" id="toast" aria-live="polite"></div>
       </div>
     </section>
@@ -500,9 +520,18 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     </section>
 
     <hr class="hairline">
-    <p class="foot">Flurweg 9 · 9583 Faak am See · Tobias +43 664 1334560</p>
+    <p class="foot">Flurweg 9 · 9583 Faak am See</p>
   </div>
 </main>
+
+<div class="show" id="show" hidden>
+  <div class="show-text">
+    <span class="eyebrow">Zusage gespeichert</span>
+    <strong id="show-title">Du bist dabei</strong>
+    <span id="show-sub">Samstag, 19.12. ab 18:00 am Flurweg 9</span>
+  </div>
+  <button class="btn" id="show-stop">Musik aus</button>
+</div>
 
 <script>
 (() => {
@@ -533,15 +562,54 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     }
     if (!fxOn) { fxOn = true; requestAnimationFrame(fxLoop); }
   }
+  // Feuerwerk: Raketen steigen auf und zerplatzen in Funken
+  let rockets = [], sparks = [];
+  const FW = ['#f2c983', '#ffd27a', '#ffffff', '#9fc2d8', '#ff8a6b', '#b8e0a8', '#ffb3d1'];
+  function rocket(x) {
+    if (reduce) return;
+    rockets.push({ x: x ?? innerWidth * (.12 + Math.random() * .76), y: innerHeight + 8, vx: (Math.random() - .5) * 1.6,
+      vy: -(Math.sqrt(innerHeight) * .42 + 4 + Math.random() * 2.5), c: FW[Math.floor(Math.random() * FW.length)] });
+    if (!fxOn) { fxOn = true; requestAnimationFrame(fxLoop); }
+  }
+  function explode(r) {
+    const n = 80 + Math.floor(Math.random() * 60), c2 = FW[Math.floor(Math.random() * FW.length)];
+    const ring = Math.random() < .3;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * .1, s = ring ? 4.6 : 1 + Math.random() * 5;
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 55 + Math.random() * 45, max: 100, c: i % 3 ? r.c : c2 });
+    }
+    boom();
+  }
   function fxLoop() {
-    fctx.clearRect(0, 0, innerWidth, innerHeight);
-    bits = bits.filter((b) => b.life > 0 && b.y < innerHeight + 20);
+    const W2 = innerWidth, H2 = innerHeight;
+    if (rockets.length || sparks.length) {
+      fctx.globalCompositeOperation = 'destination-out';
+      fctx.fillStyle = 'rgba(0,0,0,.24)'; fctx.fillRect(0, 0, W2, H2);
+    } else fctx.clearRect(0, 0, W2, H2);
+    fctx.globalCompositeOperation = 'lighter';
+    rockets = rockets.filter((r) => {
+      r.vy += .14; r.x += r.vx; r.y += r.vy;
+      fctx.fillStyle = r.c; fctx.globalAlpha = 1;
+      fctx.beginPath(); fctx.arc(r.x, r.y, 2.4, 0, 6.283); fctx.fill();
+      if (r.vy > -1.2) { explode(r); return false; }
+      return true;
+    });
+    sparks = sparks.filter((p) => {
+      p.vx *= .965; p.vy = p.vy * .965 + .055; p.x += p.vx; p.y += p.vy; p.life--;
+      fctx.globalAlpha = Math.max(0, p.life / 70); fctx.fillStyle = p.c;
+      fctx.beginPath(); fctx.arc(p.x, p.y, 1.9, 0, 6.283); fctx.fill();
+      return p.life > 0;
+    });
+    fctx.globalCompositeOperation = 'source-over';
+    bits = bits.filter((b) => b.life > 0 && b.y < H2 + 20);
     for (const b of bits) {
       b.vy += .18; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
       fctx.save(); fctx.translate(b.x, b.y); fctx.rotate(b.r); fctx.globalAlpha = Math.min(1, b.life / 30);
       fctx.fillStyle = b.c; fctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); fctx.restore();
     }
-    if (bits.length) requestAnimationFrame(fxLoop); else { fxOn = false; fctx.clearRect(0, 0, innerWidth, innerHeight); }
+    fctx.globalAlpha = 1;
+    if (bits.length || rockets.length || sparks.length) requestAnimationFrame(fxLoop);
+    else { fxOn = false; fctx.clearRect(0, 0, W2, H2); }
   }
   function burstAt(el, n, spread) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n, spread); }
   function rain() { for (let i = 0; i < 6; i++) setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * .35, 26, 2.4), i * 120); }
@@ -562,11 +630,58 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       tone(784, 0, 1.4, .25); tone(622, .42, 1.4, .25);
     } catch (e) {}
   }
-  function chime() {
+  function unlockAudio() {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  }
+  let noiseBuf = null;
+  function noise() {
+    if (!noiseBuf) {
+      noiseBuf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = audio.createBufferSource(); s.buffer = noiseBuf; return s;
+  }
+  function env(g, t, peak, dur) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+  let music = null;
+  function boom() {
+    if (!audio || !music) return;
     try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .6, .12));
+      const t = audio.currentTime, s = noise(), f = audio.createBiquadFilter(), g = audio.createGain();
+      f.type = 'lowpass'; f.frequency.value = 380 + Math.random() * 300;
+      env(g, t, .55, .9); s.connect(f).connect(g).connect(music.out); s.start(t); s.stop(t + 1);
     } catch (e) {}
+  }
+  // Selbst erzeugter Party-Beat (124 BPM, House), keine fremde Musik
+  function partyMusic() {
+    if (!audio) return null;
+    const ac = audio, out = ac.createGain(), comp = ac.createDynamicsCompressor();
+    out.gain.value = .9; out.connect(comp).connect(ac.destination);
+    const t0 = ac.currentTime + .08, s16 = 60 / 124 / 4;
+    const prog = [[110, [220, 261.63, 329.63]], [87.31, [174.61, 220, 261.63]], [130.81, [261.63, 329.63, 392]], [98, [196, 246.94, 293.66]]];
+    const kick = (t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + .13); env(g, t, .95, .38); o.connect(g).connect(out); o.start(t); o.stop(t + .4); };
+    const clap = (t) => { const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; env(g, t, .5, .17); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .2); };
+    const hat = (t, v) => { const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = 7500; env(g, t, v, .05); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .07); };
+    const bass = (t, fr, d) => { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = fr; f.type = 'lowpass'; f.frequency.value = 520; env(g, t, .32, d); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + d + .02); };
+    const stab = (t, ch, cut) => { const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = cut; env(g, t, .16, .24); f.connect(g).connect(out);
+      ch.forEach((fr) => [-6, 6].forEach((dt) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr * 2; o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + .26); })); };
+    const BARS = 8;
+    for (let bar = 0; bar < BARS; bar++) {
+      const [root, ch] = prog[bar % 4];
+      for (let st = 0; st < 16; st++) {
+        const t = t0 + (bar * 16 + st) * s16;
+        if (st % 4 === 0) kick(t);
+        if (bar >= 1 && st % 8 === 4) clap(t);
+        if (st % 4 === 2) hat(t, .22); else if (bar >= 2 && st % 2 === 1) hat(t, .07);
+        if (st % 4 === 2) bass(t, root, s16 * 1.7);
+        if (bar >= 2 && (st === 3 || st === 6 || st === 11 || st === 14)) stab(t, ch, 900 + bar * 260);
+      }
+    }
+    const end = t0 + BARS * 16 * s16;
+    out.gain.setValueAtTime(.9, end - .6); out.gain.linearRampToValueAtTime(.0001, end + .4);
+    return { out, end, stop() { try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(.0001, ac.currentTime, .08); } catch (e) {} } };
+  }
+  function chime() {
+    try { unlockAudio(); [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .6, .12)); } catch (e) {}
   }
   const ticket = $('ticket');
   let dealt = false;
@@ -655,16 +770,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     render();
   });
 
-  function message() {
-    const name = $('name').value.trim();
-    const hi = 'Hey Tobias, ' + (name ? 'hier ist ' + name + '. ' : '');
-    if (state.status === 'no') return hi + 'Am 19.12. schaff ich es leider nicht zu deiner Einweihungsparty. Alles Gute für die neue Wohnung und feiert schön.';
-    const who = state.people === 1 ? 'Ich' : 'Wir sind zu ' + state.people + ' und';
-    let txt = hi + who + ' ' + (state.people === 1 ? 'komme' : 'kommen') + ' am 19.12. um 18:00 zu deiner Einweihungsparty.';
-    const b = state.bring.filter((x) => x !== 'Nur mich selbst');
-    if (b.length) txt += '\n' + (state.people === 1 ? 'Ich bring' : 'Wir bringen') + ' mit: ' + b.join(', ') + '.';
-    return txt;
-  }
+  const DRESSCODE = 'Schick mit einem Hauch Gold';
   let lastStamp = '';
   function render() {
     const name = $('name').value.trim();
@@ -684,16 +790,11 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     stamp.classList.toggle('on', !!st);
     if (st && st !== lastStamp && st === 'yes') burstAt(stamp, 24, 2);
     lastStamp = st;
-    $('waLabel').textContent = yes ? 'Per WhatsApp zusagen' : 'Per WhatsApp absagen';
-    const m = message();
-    $('preview').textContent = m;
-    $('wa').href = 'https://wa.me/436641334560?text=' + encodeURIComponent(m);
   }
+  $('t-dress').textContent = DRESSCODE;
   render();
 
-  $('wa').addEventListener('click', () => { if (state.status === 'yes') { chime(); rain(); } });
-
-  // Gästeliste über die Schnittstelle (nur wenn eine hinterlegt ist)
+  // Zusage und Gästeliste über die Google-Tabelle
   const API = '';
   const hasApi = /^(https:\/\/|http:\/\/localhost:)/.test(API);
   let myId = '', sent = false;
@@ -708,6 +809,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   function sendLabel() {
     const yes = state.status === 'yes';
     $('sendLabel').textContent = sent ? (yes ? 'Zusage aktualisieren' : 'Absage aktualisieren') : (yes ? 'Zusage abschicken' : 'Absage abschicken');
+    $('ticketSave').hidden = !(sent && yes);
+    if (sent && yes && /Füll es/.test($('ticketHint').textContent)) $('ticketHint').textContent = 'Dein Ticket ist fertig. Zeig es am Samstag an der Tür';
   }
   function renderGuests(data) {
     const list = (data && Array.isArray(data.guests)) ? data.guests : [];
@@ -730,6 +833,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     $('guestTitle').textContent = total ? 'Wer schon dabei ist' : 'Sei die erste Zusage';
   }
   async function loadGuests() {
+    if (!hasApi) return;
     try {
       const r = await fetch(API + '?list=1&me=' + encodeURIComponent(myId), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
@@ -737,44 +841,138 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       $('guests').hidden = false;
     } catch (e) { $('guests').hidden = true; }
   }
+
+  // Die große Show nach der Zusage
+  let showTimers = [];
+  function endShow() {
+    showTimers.forEach(clearTimeout); showTimers = [];
+    if (music) { music.stop(); music = null; }
+    const sh = $('show');
+    if (sh.hidden) return;
+    sh.classList.add('out');
+    setTimeout(() => { sh.hidden = true; sh.classList.remove('out'); }, 800);
+    $('ticket').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }
+  function showParty(name) {
+    $('show-title').textContent = name ? name + ', du bist dabei' : 'Du bist dabei';
+    $('show').hidden = false;
+    if (audio) { music = partyMusic(); }
+    $('show-stop').textContent = music ? 'Musik aus' : 'Schließen';
+    rain();
+    const dur = reduce ? 2500 : 15500;
+    if (!reduce) {
+      for (let i = 0; i < 26; i++) showTimers.push(setTimeout(() => rocket(), 300 + i * 480 + Math.random() * 200));
+      showTimers.push(setTimeout(() => { for (let i = 0; i < 9; i++) rocket(innerWidth * (.08 + i * .105)); }, 13000));
+    }
+    showTimers.push(setTimeout(endShow, dur));
+  }
+  $('show-stop').addEventListener('click', endShow);
+
   async function send() {
     const name = $('name').value.trim();
     if (!name) { $('toast').textContent = 'Trag zuerst deinen Namen ein'; $('name').focus(); return; }
+    unlockAudio(); // Ton muss direkt aus dem Tippen starten
     const btn = $('send'); btn.disabled = true; $('sendLabel').textContent = 'Wird gespeichert';
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: state.bring }) });
-      const d = await r.json();
-      if (!d.ok) throw new Error(d.error || 'fehler');
+      if (hasApi) {
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: state.bring }) });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'fehler');
+      }
       sent = true;
       try { localStorage.setItem('einweihung-sent', '1'); localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
       btn.classList.add('saved');
-      $('toast').textContent = state.status === 'yes' ? 'Gespeichert. Tobias sieht deine Zusage, bis Samstag' : 'Gespeichert. Tobias weiß Bescheid';
-      if (state.status === 'yes') { chime(); rain(); }
+      if (state.status === 'yes') {
+        $('toast').textContent = 'Gespeichert. Dein Ticket liegt oben bereit';
+        showParty(name);
+      } else {
+        $('toast').textContent = 'Gespeichert. Tobias weiß Bescheid';
+      }
       loadGuests();
     } catch (e) {
       $('toast').textContent = 'Hat nicht geklappt. Prüf deine Verbindung und tipp nochmal';
     } finally { btn.disabled = false; sendLabel(); }
   }
-  if (hasApi) {
-    $('send').hidden = false;
-    ['previewField', 'wa', 'copy'].forEach((id) => { $(id).hidden = true; });
-    $('send').addEventListener('click', send);
-    document.querySelectorAll('#seg button, #chips .chip, #plus, #minus').forEach((b) => b.addEventListener('click', () => { $('send').classList.remove('saved'); sendLabel(); }));
-    $('name').addEventListener('input', () => $('send').classList.remove('saved'));
-    syncControls(); render(); sendLabel();
-    if (sent) $('send').classList.add('saved');
-    loadGuests(); setInterval(loadGuests, 30000);
+  $('send').addEventListener('click', send);
+  document.querySelectorAll('#seg button, #chips .chip, #plus, #minus').forEach((b) => b.addEventListener('click', () => { $('send').classList.remove('saved'); sendLabel(); }));
+  $('name').addEventListener('input', () => $('send').classList.remove('saved'));
+  syncControls(); render(); sendLabel();
+  if (sent) $('send').classList.add('saved');
+  loadGuests(); if (hasApi) setInterval(loadGuests, 30000);
+
+  // Eintrittskarte als Bild fürs Handy (1080 × 1920)
+  async function ticketImage() {
+    try { await document.fonts.ready; } catch (e) {}
+    const W3 = 1080, H3 = 1920, c = document.createElement('canvas'); c.width = W3; c.height = H3;
+    const g = c.getContext('2d');
+    const D = '"Bricolage Grotesque", "Avenir Next", sans-serif', B = '"Instrument Sans", "Helvetica Neue", sans-serif', M = '"JetBrains Mono", Menlo, monospace';
+    const bg = g.createLinearGradient(0, 0, 0, H3); bg.addColorStop(0, '#1b2836'); bg.addColorStop(1, '#0f1720');
+    g.fillStyle = bg; g.fillRect(0, 0, W3, H3);
+    const lamp = g.createRadialGradient(W3 / 2, 260, 0, W3 / 2, 260, 700); lamp.addColorStop(0, 'rgba(242,201,131,.28)'); lamp.addColorStop(1, 'rgba(242,201,131,0)');
+    g.fillStyle = lamp; g.fillRect(0, 0, W3, H3);
+    g.fillStyle = 'rgba(235,240,245,.55)';
+    for (let i = 0; i < 120; i++) { g.beginPath(); g.arc((i * 397) % W3, (i * 733) % H3, 1.5 + (i % 3), 0, 6.283); g.fill(); }
+    g.textAlign = 'center';
+    g.fillStyle = '#f2c983'; g.font = '500 34px ' + M; g.fillText('DRESSCODE', W3 / 2, 210);
+    g.fillStyle = '#eef1f3'; g.font = '600 64px ' + D; g.fillText(DRESSCODE, W3 / 2, 290);
+    const x = 110, y = 400, w = W3 - 220, h = 1220, rr = 48;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 80; g.shadowOffsetY = 40;
+    g.fillStyle = '#f5f4ef'; g.beginPath(); g.roundRect(x, y, w, h, rr); g.fill(); g.restore();
+    const perfY = y + 960;
+    g.fillStyle = '#141e29'; [x, x + w].forEach((cx) => { g.beginPath(); g.arc(cx, perfY, 40, 0, 6.283); g.fill(); });
+    g.strokeStyle = 'rgba(27,34,41,.25)'; g.lineWidth = 4; g.setLineDash([18, 14]);
+    g.beginPath(); g.moveTo(x + 60, perfY); g.lineTo(x + w - 60, perfY); g.stroke(); g.setLineDash([]);
+    g.textAlign = 'left';
+    const L = x + 70;
+    g.fillStyle = '#7a838b'; g.font = '500 30px ' + M; g.fillText('EINTRITTSKARTE', L, y + 100);
+    g.textAlign = 'right'; g.fillText('NR. 009', x + w - 70, y + 100); g.textAlign = 'left';
+    g.fillStyle = '#1b2229'; g.font = '700 104px ' + D; g.fillText('Einweihungs-', L, y + 230); g.fillText('party', L, y + 330);
+    g.fillStyle = '#3f6b55'; g.fillText('Flurweg 9', L, y + 430);
+    const cols = [['DATUM', '19.12.26'], ['EINLASS', '18:00'], ['PERSONEN', String(state.people)]];
+    cols.forEach(([k, v], i) => {
+      const cx = L + i * 270;
+      g.fillStyle = '#7a838b'; g.font = '500 26px ' + M; g.fillText(k, cx, y + 540);
+      g.fillStyle = '#1b2229'; g.font = '600 50px ' + B; g.fillText(v, cx, y + 600);
+    });
+    g.strokeStyle = 'rgba(27,34,41,.2)'; g.lineWidth = 3; g.setLineDash([10, 10]);
+    g.beginPath(); g.moveTo(L, y + 660); g.lineTo(x + w - 70, y + 660); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#7a838b'; g.font = '500 26px ' + M; g.fillText('GAST', L, y + 730);
+    let nm = $('name').value.trim() || 'Gast'; g.fillStyle = '#1b2229'; let fs = 84;
+    do { g.font = '600 ' + fs + 'px ' + D; fs -= 4; } while (g.measureText(nm).width > w - 420 && fs > 40);
+    g.fillText(nm, L, y + 820);
+    const items = state.bring.filter((b) => b !== 'Nur mich selbst');
+    if (items.length) { g.fillStyle = '#4a545d'; g.font = '500 32px ' + B; g.fillText('Bringt mit: ' + items.join(', ').slice(0, 44), L, y + 890); }
+    g.save(); g.translate(x + w - 200, y + 790); g.rotate(-.24);
+    g.strokeStyle = '#3f6b55'; g.fillStyle = '#3f6b55'; g.lineWidth = 8; g.globalAlpha = .9;
+    g.beginPath(); g.roundRect(-140, -60, 280, 110, 22); g.stroke();
+    g.font = '700 70px ' + D; g.textAlign = 'center'; g.fillText('Dabei', 0, 22); g.restore();
+    g.fillStyle = '#1b2229'; let bx = L;
+    const pat = [3, 2, 1, 2, 3, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 3];
+    for (let i = 0; bx < x + w - 330; i++) { const bw = pat[i % pat.length] * 5; if (i % 2 === 0) g.fillRect(bx, perfY + 70, bw, 150); bx += bw + 4; }
+    g.fillStyle = '#7a838b'; g.font = '500 30px ' + M; g.textAlign = 'right';
+    g.fillText('9583 FAAK', x + w - 70, perfY + 130); g.fillText('AM SEE', x + w - 70, perfY + 175);
+    g.textAlign = 'center'; g.fillStyle = '#aab4bd'; g.font = '500 38px ' + B;
+    g.fillText('Samstag, 19. Dezember 2026 · ab 18:00 Uhr', W3 / 2, 1720);
+    g.fillText('Flurweg 9, 9583 Faak am See', W3 / 2, 1780);
+    return new Promise((res) => c.toBlob(res, 'image/png'));
   }
-  $('copy').addEventListener('click', () => {
-    const m = message();
-    const done = () => { $('toast').textContent = 'Kopiert. Jetzt an Tobias schicken: +43 664 1334560'; };
-    const fallback = () => {
-      const r = document.createRange(); r.selectNodeContents($('preview'));
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      $('toast').textContent = 'Text ist markiert. Kopieren und an Tobias schicken';
-    };
-    try { navigator.clipboard.writeText(m).then(done, fallback); } catch (e) { fallback(); }
+  if (/^localhost/.test(location.host)) window.__ticketImage = ticketImage; // nur für lokale Tests
+  $('ticketSave').addEventListener('click', async () => {
+    const btn = $('ticketSave'); btn.disabled = true;
+    try {
+      const blob = await ticketImage();
+      const file = new File([blob], 'Ticket-Einweihung-Flurweg-9.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Mein Ticket zur Einweihungsparty' });
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      $('ticketHint').textContent = 'Am iPhone: Bild sichern, dann liegt es in deinen Fotos';
+    } catch (e) {
+      if (e && e.name !== 'AbortError') $('ticketHint').textContent = 'Speichern ging nicht. Mach alternativ einen Screenshot vom Ticket';
+    } finally { btn.disabled = false; }
   });
 
   // Leiser Schneefall
