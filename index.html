@@ -1339,6 +1339,10 @@ body[data-page] .nav.scrolled{box-shadow:none}
  linear-gradient(var(--k),var(--k)) 100% 100%/var(--c) var(--t),linear-gradient(var(--k),var(--k)) 100% 100%/var(--t) var(--c);background-repeat:no-repeat}
 .rot-f.pull::before{transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){.rot-f::before{transition:none}}
+
+/* Hero-Knöpfe am Handy mittig und gleich breit */
+.sr-text .cta{justify-content:center!important;align-items:center}
+@media (max-width:640px){.sr-text .cta{flex-direction:column;align-items:center!important;gap:12px}.sr-text .cta .btn{width:min(100%,300px);justify-content:center}}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
