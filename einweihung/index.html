@@ -366,6 +366,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .cam-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 4px var(--red); pointer-events: none; }
 .cam .btn.primary { width: auto; min-width: 180px; }
 #photo:focus-visible + * , .photo-actions .btn:focus-within { outline: 2px solid var(--glow); }
+.field-err { margin: 4px 0 0 !important; color: #ffb4a6 !important; font-size: 14px; font-weight: 500; max-width: none !important; text-align: center; }
 .invalid-btn { border-color: #ff8f7e !important; box-shadow: 0 0 0 2px rgba(255, 143, 126, .35); }
 .linkbtn { background: none; border: 0; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; font: 400 13px var(--f-body); cursor: pointer; padding: 4px 0; }
 .t-namerow { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -600,8 +601,8 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
               <button class="linkbtn" id="photoDel" hidden>Foto entfernen</button>
             </div>
           </div>
-          <input type="file" id="photo" accept="image/*" class="visually-hidden">
-          <input type="file" id="photoCam" accept="image/*" capture="user" class="visually-hidden">
+          <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+          <input type="file" id="photoCam" accept="image/jpeg,image/png,image/webp" capture="user" class="visually-hidden">
           <label class="lbl" for="insta">Dein Instagram-Name (freiwillig)</label>
           <input type="text" id="insta" maxlength="31" placeholder="@deinname" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
@@ -928,7 +929,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   // Vor- und Nachname (zwei Wörter) oder Instagram-Name mit @
   function validName(v) {
     v = String(v || '').trim();
-    return /^@[A-Za-z0-9._]{2,30}$/.test(v) || /^[^\s@]{2,}(\s+[^\s@]{2,})+$/.test(v);
+    return /^@[A-Za-z0-9._]{2,30}$/.test(v) || /^[^\s@]{2,}(\s+[^\s@.]+\.?)+$/.test(v);
   }
   function companionsNow() { return Array.from({ length: Math.max(0, state.people - 1) }, (_, i) => String((state.companions || [])[i] || '').trim()); }
   function renderCompanions() {
@@ -949,26 +950,41 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   function bringAll() { return [...state.bring, String(state.other || '').trim()].filter(Boolean); }
   try { const n = localStorage.getItem('einweihung-name'); if (n) $('name').value = n; } catch (e) {}
 
-  function shrinkPhoto(file) {
+  function photoToData(src, w, h) {
+    const c = document.createElement('canvas'), S = 192; c.width = S; c.height = S;
+    const k = Math.min(w, h), sx = (w - k) / 2, sy = (h - k) / 2;
+    c.getContext('2d').drawImage(src, sx, sy, k, k, 0, 0, S, S);
+    let q = .8, out = c.toDataURL('image/jpeg', q);
+    while (out.length > 40000 && q > .3) { q -= .1; out = c.toDataURL('image/jpeg', q); }
+    return out;
+  }
+  async function shrinkPhoto(file) {
+    if (window.createImageBitmap) {
+      try { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); const out = photoToData(bm, bm.width, bm.height); if (bm.close) bm.close(); if (PHOTO_OK.test(out)) return out; } catch (e) {}
+    }
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => {
-        const c = document.createElement('canvas'), S = 192; c.width = S; c.height = S;
-        const k = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - k) / 2, sy = (img.naturalHeight - k) / 2;
-        const g2 = c.getContext('2d'); g2.drawImage(img, sx, sy, k, k, 0, 0, S, S); URL.revokeObjectURL(url);
-        let q = .8, out = c.toDataURL('image/jpeg', q);
-        while (out.length > 40000 && q > .3) { q -= .1; out = c.toDataURL('image/jpeg', q); }
-        res(out);
-      };
+      img.onload = () => { try { const out = photoToData(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); res(out); } catch (e) { rej(e); } };
       img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bild')); };
       img.src = url;
     });
   }
-  function photoChosen() { render(); $('send').classList.remove('saved'); $('toast').textContent = sent ? 'Foto gewählt. Tipp auf Zusage aktualisieren' : ''; }
+  // Fehlermeldung direkt beim betroffenen Feld zeigen, nicht nur unten beim Knopf
+  function showErr(field, msg) {
+    document.querySelectorAll('.field-err').forEach((e) => e.remove());
+    $('toast').textContent = msg;
+    if (!field) return;
+    const box = field.closest('.field') || field;
+    const p = document.createElement('p'); p.className = 'field-err'; p.textContent = msg; p.setAttribute('role', 'alert');
+    box.appendChild(p);
+    box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }
+  function clearErr() { document.querySelectorAll('.field-err').forEach((e) => e.remove()); }
+  function photoChosen() { clearErr(); render(); $('send').classList.remove('saved'); $('toast').textContent = sent ? 'Foto gewählt. Tipp auf Zusage aktualisieren' : ''; }
   async function photoFromInput(inp) {
     const f = inp.files && inp.files[0]; if (!f) return;
     try { state.photo = await shrinkPhoto(f); photoChosen(); }
-    catch (e) { $('toast').textContent = 'Das Foto ließ sich nicht öffnen. Probier ein anderes'; }
+    catch (e) { showErr($('photoTxt'), 'Dieses Foto lässt sich hier nicht öffnen. Tipp auf „Foto machen“ oder nimm ein anderes Bild, zum Beispiel einen Screenshot'); }
     inp.value = '';
   }
   $('photo').addEventListener('change', () => photoFromInput($('photo')));
@@ -1190,33 +1206,36 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   }
   $('show-stop').addEventListener('click', endShow);
 
+  // Gastgeber testet die Seite: alles läuft, aber er landet nicht in der Gästeliste
+  function isHost(n) {
+    const v = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    return /^tob(ias|i|iasz)? ?sereinig$/.test(v) || v === 'tobias' || v === '@tobias.sereinig';
+  }
   async function send() {
     const name = $('name').value.trim();
     if (!validName(name)) {
-      $('toast').textContent = 'Bitte Vor- und Nachname eintragen, oder deinen Instagram-Namen mit @';
-      $('name').classList.add('invalid'); $('name').focus(); return;
+      $('name').classList.add('invalid'); showErr($('name'), 'Bitte Vor- und Nachname eintragen, zum Beispiel „Lisa Huber“, oder deinen Instagram-Namen mit @'); return;
     }
-    $('name').classList.remove('invalid');
-    if (String(state.insta || '').trim() && !instaClean(state.insta)) { $('toast').textContent = 'Der Instagram-Name passt so nicht. Nur Buchstaben, Zahlen, Punkt und Unterstrich'; $('insta').classList.add('invalid'); $('insta').focus(); return; }
+    $('name').classList.remove('invalid'); clearErr();
+    if (String(state.insta || '').trim() && !instaClean(state.insta)) { $('insta').classList.add('invalid'); showErr($('insta'), 'Der Instagram-Name passt so nicht. Nur Buchstaben, Zahlen, Punkt und Unterstrich, oder lass das Feld leer'); return; }
     if (state.status === 'yes' && !PHOTO_OK.test(state.photo || '')) {
-      $('toast').textContent = 'Bitte noch ein Foto von dir machen oder auswählen';
-      $('photoTxt').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      $('photoTxt').classList.add('invalid-btn'); setTimeout(() => $('photoTxt').classList.remove('invalid-btn'), 2400);
+      showErr($('photoTxt'), 'Fast fertig: Bitte noch ein Foto von dir machen oder auswählen');
+      $('photoTxt').classList.add('invalid-btn'); $('camBtn').classList.add('invalid-btn'); setTimeout(() => $('camBtn').classList.remove('invalid-btn'), 2400); setTimeout(() => $('photoTxt').classList.remove('invalid-btn'), 2400);
       return;
     }
     if (state.status === 'yes') {
       const comp = companionsNow();
       const bad = comp.findIndex((c) => !validName(c));
       if (bad >= 0) {
-        $('toast').textContent = 'Bitte für jede Begleitung Vor- und Nachname eintragen, oder den Instagram-Namen mit @';
-        const el = $('comp-' + bad); if (el) { el.classList.add('invalid'); el.focus(); } return;
+        const el = $('comp-' + bad); if (el) el.classList.add('invalid');
+        showErr(el || $('people'), 'Bitte für jede Begleitung Vor- und Nachname eintragen, oder den Instagram-Namen mit @'); return;
       }
     }
     unlockAudio(); // Ton muss direkt aus dem Tippen starten
     if (state.status === 'yes' && !state.dress) state.dress = pickDress();
     const btn = $('send'); btn.disabled = true; $('sendLabel').textContent = 'Wird gespeichert';
     try {
-      if (hasApi) {
+      if (hasApi && !isHost(name)) {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song || '', companions: state.status === 'yes' ? companionsNow() : [], photo: PHOTO_OK.test(state.photo || '') ? state.photo : '', insta: instaClean(state.insta) }) });
         const d = await r.json();
@@ -1226,7 +1245,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
       try { localStorage.setItem('einweihung-sent', '1'); localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
       btn.classList.add('saved');
       if (state.status === 'yes') {
-        $('toast').textContent = 'Gespeichert. Dein Skipass liegt oben bereit';
+        $('toast').textContent = isHost(name) ? 'Du bist der Gastgeber. Du wirst nicht als Gast gespeichert' : 'Gespeichert. Dein Skipass liegt oben bereit';
         showParty(name);
       } else {
         $('toast').textContent = 'Gespeichert. Tobias weiß Bescheid';
@@ -1254,7 +1273,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     try { localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
     const btn = $('songSend'); btn.disabled = true;
     try {
-      if (sent && hasApi) {
+      if (sent && hasApi && !isHost($('name').value.trim())) {
         const name = $('name').value.trim();
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song, companions: state.status === 'yes' ? companionsNow() : [], photo: PHOTO_OK.test(state.photo || '') ? state.photo : '', insta: instaClean(state.insta) }) });
@@ -1276,7 +1295,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   $('name').addEventListener('input', () => $('send').classList.remove('saved'));
   syncControls(); render(); sendLabel();
   if (sent) $('send').classList.add('saved');
-  loadGuests(); if (hasApi) setInterval(loadGuests, 30000);
+  loadGuests(); if (hasApi) setInterval(() => { if (!document.hidden) loadGuests(); }, 60000);
 
   // Eintrittskarte als Bild fürs Handy (1080 × 1920)
   function wrapCenter(g, text, x, y, maxW, lh) {
