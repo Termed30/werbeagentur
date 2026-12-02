@@ -1343,6 +1343,25 @@ body[data-page] .nav.scrolled{box-shadow:none}
 /* Hero-Knöpfe am Handy mittig und gleich breit */
 .sr-text .cta{justify-content:center!important;align-items:center}
 @media (max-width:640px){.sr-text .cta{flex-direction:column;align-items:center!important;gap:12px}.sr-text .cta .btn{width:min(100%,300px);justify-content:center}}
+
+/* Handy: Feinschliff */
+@media (max-width:640px){
+  main > section:not(#showreel){padding-top:68px!important;padding-bottom:68px!important}
+  #statement{padding-top:84px!important;padding-bottom:76px!important}
+  footer.afoot{padding:40px 20px 28px!important}
+  .af-cols{grid-template-columns:1fr 1fr!important;gap:24px 20px!important}
+  .af-cols a{display:flex!important;align-items:center;min-height:44px;margin:0!important}
+  .vids:not(.vids3){grid-template-columns:repeat(2,72%)!important;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .vids:not(.vids3) .vid{scroll-snap-align:start}
+  .vids{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+  .vids::-webkit-scrollbar{display:none}
+  .vid .t{font-size:1rem!important;line-height:1.2}
+  .fan-dots{gap:0!important}
+  .fan-dots button{position:relative;margin:0 5px}
+  .fan-dots button::after{content:"";position:absolute;inset:-17px -6px}
+  .st-dots button{height:40px!important;padding:0 14px!important}
+  .scam{display:none}
+}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1603,7 +1622,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 <footer class="wrap afoot">
   <div class="af-cols">
     <div><h4>Seiten</h4><a href="index.html">Start</a><a href="arbeiten.html">Arbeiten</a><a href="ablauf.html">Ablauf</a><a href="leistungen.html">Leistungen</a><a href="ueber-mich.html">Über mich</a></div>
-    <div><h4>Kontakt</h4><a href="https://wa.me/436641334560">WhatsApp</a><a href="tel:+436641334560">0664 1334560</a><a href="mailto:tobias.sereinig@gmail.com">tobias.sereinig@gmail.com</a></div>
+    <div><h4>Kontakt</h4><a href="https://wa.me/436641334560">WhatsApp</a><a href="#anfrage">Anfrage schicken</a></div>
     <div><h4>Rechtliches</h4><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
   </div>
   <p class="af-legal">© 2026 Tobias Sereinig, BSc · Werbeagentur · Lessach 32, 9183 Rosenbach</p>
