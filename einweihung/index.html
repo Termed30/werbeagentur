@@ -534,7 +534,6 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
         <button class="chip" aria-pressed="false">Getränke</button>
         <button class="chip" aria-pressed="false">Snacks</button>
         <button class="chip" aria-pressed="false">Kuchen oder Dessert</button>
-        <button class="chip" aria-pressed="false">Musik-Wunsch</button>
         <button class="chip" aria-pressed="false">Jagatee oder Glühwein</button>
         <button class="chip" aria-pressed="false">Nur mich selbst</button>
       </div>
@@ -914,6 +913,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   try { myId = localStorage.getItem('einweihung-id') || ''; sent = localStorage.getItem('einweihung-sent') === '1'; } catch (e) {}
   if (!myId) { myId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); try { localStorage.setItem('einweihung-id', myId); } catch (e) {} }
   try { const s = JSON.parse(localStorage.getItem('einweihung-state') || 'null'); if (s) { Object.assign(state, s); } } catch (e) {}
+  state.bring = (state.bring || []).filter((x) => x !== 'Musik-Wunsch');
 
   function syncControls() {
     document.querySelectorAll('#seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === state.status));
