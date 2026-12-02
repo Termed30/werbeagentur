@@ -1360,8 +1360,21 @@ body[data-page] .nav.scrolled{box-shadow:none}
   .fan-dots button{position:relative;margin:0 5px}
   .fan-dots button::after{content:"";position:absolute;inset:-17px -6px}
   .st-dots button{height:40px!important;padding:0 14px!important}
-  .scam{display:none}
 }
+
+/* Website-Vorschau mit echten Screenshots */
+.browser.br-real{display:block;text-decoration:none;color:inherit;overflow:visible;min-height:0}
+.br-real .br-bar{align-items:center}
+.br-url{margin-left:10px;flex:1;max-width:220px;padding:3px 10px;border-radius:7px;background:var(--bg-2);font:500 .72rem/1.2 var(--body);color:var(--tx-2);text-align:center}
+.br-shot{display:block;width:100%;height:auto;border-radius:0 0 16px 16px}
+.br-real .br-ph{width:96px;padding:0;overflow:hidden;border-width:4px;border-radius:16px;display:block;bottom:-22px}
+.br-real .br-ph img{display:block;width:100%;height:auto}
+.br-cap{margin:30px 0 0;text-align:center;font-size:.9rem;color:var(--tx-2)}
+@media (max-width:640px){.br-real{margin-right:34px}.br-real .br-ph{width:78px;right:-30px}}
+/* Reels-Balken antippbar */
+.dots8 i{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dots8 i:active{transform:scale(.92)}
+.dots8 i:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Unterseiten */
 .sub-hero{display:none}
 body[data-page] main>*{display:none}
@@ -1549,9 +1562,9 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
     <div class="bento">
       <article class="bt bt-reels reveal"><div class="bt-txt"><p class="eyebrow">Reels jeden Monat</p><h3>Themen, Dreh bei dir vor Ort und fertiger Schnitt.</h3><p>Untertitel, Logo, Musik und ein Textvorschlag zu jedem Reel.</p></div><div class="bt-phone"><video muted loop playsinline preload="none" poster="media/miscanthus.jpg" src="media/miscanthus.mp4"></video></div></article>
       <article class="bt bt-num reveal"><b><span class="cnt" data-to="60">60</span></b><span>Sekunden pro Reel. Länger geht auch, das rechne ich extra ab.</span></article>
-      <article class="bt bt-plans reveal"><div class="dots8" id="dots8" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3><span id="plN">4</span> Reels pro Monat</h3><div class="mini-seg" role="group" aria-label="Reels pro Monat"><button type="button" data-n="2">2</button><button type="button" data-n="4" class="on">4</button><button type="button" data-n="8">8</button></div></article>
+      <article class="bt bt-plans reveal"><div class="dots8" id="dots8" role="group" aria-label="Reels pro Monat wählen"><i role="button" tabindex="0" aria-label="1 Reels"></i><i role="button" tabindex="0" aria-label="2 Reels"></i><i role="button" tabindex="0" aria-label="3 Reels"></i><i role="button" tabindex="0" aria-label="4 Reels"></i><i role="button" tabindex="0" aria-label="5 Reels"></i><i role="button" tabindex="0" aria-label="6 Reels"></i><i role="button" tabindex="0" aria-label="7 Reels"></i><i role="button" tabindex="0" aria-label="8 Reels"></i></div><h3><span id="plN">4</span> Reels pro Monat</h3><div class="mini-seg" role="group" aria-label="Reels pro Monat"><button type="button" data-n="2">2</button><button type="button" data-n="4" class="on">4</button><button type="button" data-n="8">8</button></div></article>
       <article class="bt bt-video reveal"><img src="media/biomassekraftwerk.jpg" alt="" loading="lazy"><div class="bt-txt"><h3>Videos und Posts</h3><p>Werbe- und Imagevideos im Hoch- oder Querformat, Recruiting- und Willkommensvideos, Instagram-Posts und Story-Grafiken.</p></div></article>
-      <article class="bt bt-web reveal"><div class="bt-txt"><h3>Websites</h3><p>Moderne Website, am Handy genauso gut wie am Laptop. Mit deinen Videos, Fotos und einer einfachen Anfrage.</p></div><div class="browser" aria-hidden="true"><span class="br-bar"><i></i><i></i><i></i></span><span class="br-body"><span class="br-hero"></span><span class="br-l w1"></span><span class="br-l w2"></span><span class="br-btn"></span></span><span class="br-ph"><span class="br-hero"></span><span class="br-l w1"></span><span class="br-btn"></span></span></div></article>
+      <article class="bt bt-web reveal"><div class="bt-txt"><h3>Websites</h3><p>Moderne Website, am Handy genauso gut wie am Laptop. Mit deinen Videos, Fotos und einer einfachen Anfrage.</p></div><a class="browser br-real" href="https://termed.digital/" aria-label="Beispiel: meine eigene Website termed.digital"><span class="br-bar"><i></i><i></i><i></i><span class="br-url">termed.digital</span></span><img class="br-shot" src="media/web-desk.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="br-ph"><img src="media/web-mob.jpg" alt="" width="312" height="600" loading="lazy" decoding="async"></span></a><p class="br-cap">Zum Beispiel diese Seite hier, gebaut von mir.</p></article>
     </div>
     <div class="reveal" style="margin-top:40px;text-align:center"><a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a></div>
   </section>
@@ -1894,12 +1907,14 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
   if(ph && steps.length){
     steps[0].classList.add("on");
     let sRaf=0;
-    const stUpd=()=>{ sRaf=0; const y=innerHeight*(innerWidth<=860?.7:.5); let act=0, best=1e9;
-      steps.forEach((st,i)=>{ const r=st.getBoundingClientRect(), d=Math.abs((r.top+r.bottom)/2-y); if(d<best){ best=d; act=i; } });
+    const stUpd=()=>{ sRaf=0; let act=0, best=1e9;
+      if(innerWidth<=860){ const sg=document.querySelector(".story-stage"); const sb=sg?sg.getBoundingClientRect().bottom:innerHeight*.6; const line=sb+(innerHeight-sb)*.6;
+        steps.forEach((st,i)=>{ const h=(st.querySelector("h3")||st).getBoundingClientRect(); if(h.top<=line) act=i; }); }
+      else { const y=innerHeight*.5; steps.forEach((st,i)=>{ const r=st.getBoundingClientRect(), d=Math.abs((r.top+r.bottom)/2-y); if(d<best){ best=d; act=i; } }); }
       steps.forEach((x,i)=>x.classList.toggle("on",i===act)); if(ph.dataset.step!==String(act)){ ph.dataset.step=String(act); if(window.sfx) sfx("soft"); }
       document.querySelectorAll(".st-dots button").forEach((b,i)=>b.classList.toggle("on",i===act));
       if(!reduce){ const sec=$("ablauf").getBoundingClientRect(); const pr=Math.max(0,Math.min(1,(innerHeight*.5-sec.top)/sec.height)); ph.style.setProperty("--sy",((pr-.5)*-16).toFixed(2)+"deg"); } };
-    document.querySelectorAll(".st-dots button").forEach(b=>b.addEventListener("click",()=>{ const st=steps[+b.dataset.go]; const r=st.getBoundingClientRect(); const tgt=innerWidth<=860?.7:.5; scrollTo({top:r.top+scrollY+r.height/2-innerHeight*tgt,behavior:reduce?"auto":"smooth"}); }));
+    document.querySelectorAll(".st-dots button").forEach(b=>b.addEventListener("click",()=>{ const st=steps[+b.dataset.go]; const r=st.getBoundingClientRect(); let top; if(innerWidth<=860){ const stage=document.querySelector(".story-stage"); const sb=stage?stage.offsetHeight+parseFloat(getComputedStyle(stage).top||0):innerHeight*.6; const h=st.querySelector("h3")||st; const hr=h.getBoundingClientRect(); top=hr.top+scrollY-sb-16; } else top=r.top+scrollY+r.height/2-innerHeight*.5; scrollTo({top,behavior:reduce?"auto":"smooth"}); }));
     if(matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce){ ph.addEventListener("pointermove",e=>{ const r=ph.getBoundingClientRect(); ph.style.setProperty("--sx",(((e.clientY-r.top)/r.height-.5)*-10).toFixed(2)+"deg"); }); ph.addEventListener("pointerleave",()=>ph.style.setProperty("--sx","0deg")); }
     const words=["Stress","im","Job?","Das","hilft","dir."]; let wi=0, f0=performance.now();
     const cv=$("camVid");
@@ -1920,6 +1935,7 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
   dots.forEach((d,k)=>d.style.setProperty("--k",k));
   const setN=n=>{ dots.forEach((d,k)=>d.classList.toggle("on",k<n)); seg.forEach(b=>b.classList.toggle("on",+b.dataset.n===n)); $("plN").textContent=n; };
   seg.forEach(b=>b.addEventListener("click",()=>setN(+b.dataset.n))); setN(4);
+  dots.forEach((d,k)=>{ d.addEventListener("click",()=>setN(k+1)); d.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setN(k+1); } }); });
   /* Navigation: aktiver Abschnitt mit gleitendem Balken */
   const ind=$("navInd"), links=[...document.querySelectorAll('#navMenu a[data-sec]')];
   const secs=links.map(a=>document.getElementById(a.dataset.sec));
