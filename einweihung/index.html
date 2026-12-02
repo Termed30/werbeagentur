@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Einweihung mit Motto Après-Ski: Samstag, 19. Dezember 2026, ab 18:00 Uhr am Flurweg 9 in Faak am See. Komm im Skigewand.">
+<meta name="description" content="Einweihung mit Motto Après-Ski: Samstag, 19. Dezember 2026, ab 18:00 Uhr am Flurweg 9, Top 1 (Erdgeschoss), in Faak am See. Komm im Skigewand.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_AT">
 <meta property="og:url" content="https://termed.digital/einweihung/">
 <meta property="og:title" content="Après-Ski-Hütte bei Tobias">
-<meta property="og:description" content="Einweihung mit Motto Après-Ski: Samstag, 19. Dezember 2026, ab 18:00 Uhr am Flurweg 9 in Faak am See. Komm im Skigewand.">
+<meta property="og:description" content="Einweihung mit Motto Après-Ski: Samstag, 19. Dezember 2026, ab 18:00 Uhr am Flurweg 9, Top 1 (Erdgeschoss), in Faak am See. Komm im Skigewand.">
 <meta property="og:image" content="https://termed.digital/einweihung/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -351,6 +351,25 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .show-when { color: var(--fg-2); font-size: 16px; margin-top: 8px; }
 .show .btn { pointer-events: auto; position: absolute; bottom: max(24px, env(safe-area-inset-bottom, 0px)); background: rgba(20, 30, 41, .8); }
 .other { width: 100%; max-width: 360px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.photo-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.photo-pick { width: 72px; height: 72px; border-radius: 36px; background: var(--night-2); border: 1px dashed rgba(238, 241, 243, .3); display: grid; place-items: center; overflow: hidden; cursor: pointer; flex: none; }
+.photo-pick img { width: 100%; height: 100%; object-fit: cover; }
+.photo-pick svg { width: 26px; height: 26px; stroke: var(--fg-2); fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.photo-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.photo-actions .btn { min-height: 44px; }
+#photo:focus-visible + * , .photo-actions .btn:focus-within { outline: 2px solid var(--glow); }
+.linkbtn { background: none; border: 0; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; font: 400 13px var(--f-body); cursor: pointer; padding: 4px 0; }
+.t-namerow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.t-photo { width: 44px; height: 44px; border-radius: 22px; object-fit: cover; flex: none; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
+.g-row { position: relative; }
+.g-row.has-photo, .g-row.no-photo { padding-left: 72px; min-height: 64px; }
+.g-ava { position: absolute; left: 12px; top: 12px; width: 46px; height: 46px; border-radius: 23px; object-fit: cover; background: var(--night-3); display: grid; place-items: center; font-family: var(--f-display); font-weight: 600; color: var(--glow); font-size: 17px; }
+.companions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.companions input { font-size: 16px; }
+input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126, .35); }
+.spots { font-family: var(--f-mono); font-size: 13px; color: var(--glow) !important; }
+.spots.full { color: #ff8f7e !important; }
 .slope { position: relative; width: 100%; max-width: 420px; height: 460px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
 #ski { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 #ski.playing { touch-action: none; }
@@ -380,6 +399,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .g-top b { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .g-row.me .g-top b { color: var(--glow); }
 .g-top span { font-family: var(--f-mono); font-size: 13px; color: var(--fg-3); }
+.g-ig { color: var(--glow); font-size: 13px; text-decoration: none; align-self: flex-start; }
+.g-ig:hover { text-decoration: underline; }
 .g-row small { color: var(--fg-2); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .foot { text-align: center; font-family: var(--f-mono); font-size: 12px; color: var(--fg-3); }
 .hairline { width: 48px; height: 1px; background: var(--hair); border: 0; margin: 0; }
@@ -439,7 +460,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       <p class="motto">Das Motto ist <b>Après-Ski</b>. Komm im Skigewand, mit Mütze, Stirnband oder Skibrille. Deinen eigenen Dresscode bekommst du nach der Zusage.</p>
       <div class="big-date">
         <strong>Samstag, 19. Dezember 2026<br>ab 18:00 Uhr</strong>
-        <span>Flurweg 9, 9583 Faak am See</span>
+        <span>Flurweg 9, Top 1 (Erdgeschoss), 9583 Faak am See</span>
       </div>
     </section>
 
@@ -459,15 +480,16 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
             </div>
             <div class="t-guest">
               <small>Gast</small>
-              <b id="t-name" class="empty">Dein Name</b>
+              <div class="t-namerow"><img class="t-photo" id="t-photo" alt="" hidden><b id="t-name" class="empty">Dein Name</b></div>
               <div class="t-bring" id="t-bring"></div>
+              <small class="t-song" id="t-with" hidden></small>
               <small class="t-song" id="t-song" hidden></small>
             </div>
           </div>
           <div class="perf"></div>
           <div class="t-stub">
             <div class="barcode"></div>
-            <span>9583 Faak<br>am See</span>
+            <span>Top 1 · EG<br>Faak am See</span>
           </div>
         </div>
       </div>
@@ -517,7 +539,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 
     <section class="block">
       <span class="eyebrow">Anfahrt</span>
-      <h3>Flurweg 9, Faak am See</h3>
+      <h3>Flurweg 9, Top 1</h3>
+      <p>Top 1 ist im Erdgeschoss. 9583 Faak am See</p>
       <div class="btns">
         <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Flurweg%209%2C%209583%20Faak%20am%20See">
           <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Google Maps</a>
@@ -546,10 +569,27 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     <section class="block">
       <span class="eyebrow">Zusage</span>
       <h3>Bist du dabei?</h3>
+      <p class="spots" id="spots">Platz für maximal 30 Leute in der Hütte</p>
       <div class="form">
         <div class="field">
-          <label class="lbl" for="name">Dein Name fürs Ticket</label>
-          <input type="text" id="name" autocomplete="given-name" placeholder="z. B. Lisa" maxlength="40">
+          <label class="lbl" for="name">Dein Vor- und Nachname oder Instagram-Name</label>
+          <input type="text" id="name" autocomplete="name" placeholder="z. B. Lisa Huber oder @lisa.huber" maxlength="40">
+        </div>
+        <div class="field">
+          <span class="lbl">Foto für Skipass und Gästeliste (freiwillig)</span>
+          <div class="photo-row">
+            <label class="photo-pick" for="photo">
+              <img id="photoPrev" alt="Dein Foto" hidden>
+              <svg viewBox="0 0 24 24" id="photoIcon"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </label>
+            <div class="photo-actions">
+              <label class="btn" for="photo" id="photoTxt">Foto wählen oder machen</label>
+              <button class="linkbtn" id="photoDel" hidden>Foto entfernen</button>
+            </div>
+          </div>
+          <input type="file" id="photo" accept="image/*" class="visually-hidden">
+          <label class="lbl" for="insta">Oder dein Instagram-Name (freiwillig)</label>
+          <input type="text" id="insta" maxlength="31" placeholder="@deinname" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
         <div class="seg" id="seg" role="group" aria-label="Antwort">
           <button aria-pressed="true" data-v="yes">Ich komme</button>
@@ -562,6 +602,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
             <output id="people" aria-live="polite">1</output>
             <button id="plus" aria-label="Eine Person mehr">+</button>
           </div>
+          <div class="companions" id="companions"></div>
         </div>
         <button class="btn primary" id="send">
           <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sendLabel">Zusage abschicken</span></button>
@@ -579,7 +620,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     </section>
 
     <hr class="hairline">
-    <p class="foot">Flurweg 9 · 9583 Faak am See</p>
+    <p class="foot">Flurweg 9 · Top 1 (Erdgeschoss) · 9583 Faak am See</p>
   </div>
 </main>
 
@@ -589,7 +630,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     <strong id="show-title">Du bist dabei</strong>
     <span class="show-dress-label" id="show-sub">Dein Dresscode</span>
     <b class="show-dress" id="show-dress"></b>
-    <span class="show-when">Samstag, 19.12. ab 18:00 am Flurweg 9</span>
+    <span class="show-when">Samstag, 19.12. ab 18:00 · Flurweg 9, Top 1</span>
   </div>
   <button class="btn" id="show-stop">Musik aus</button>
 </div>
@@ -605,7 +646,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   cal.searchParams.set('action', 'TEMPLATE');
   cal.searchParams.set('text', 'Einweihungsparty bei Tobias');
   cal.searchParams.set('dates', '20261219T170000Z/20261219T230000Z');
-  cal.searchParams.set('location', 'Flurweg 9, 9583 Faak am See');
+  cal.searchParams.set('location', 'Flurweg 9, Top 1 (Erdgeschoss), 9583 Faak am See');
   cal.searchParams.set('details', 'Einweihungsparty in der neuen Wohnung, ab 18:00 Uhr.');
   $('cal').href = cal.toString();
 
@@ -819,11 +860,59 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   tick(); setInterval(tick, 1000);
 
   // Antwort und Ticket
-  const state = { status: 'yes', people: 1, bring: [], other: '', song: '' };
+  const state = { status: 'yes', people: 1, bring: [], other: '', song: '', companions: [], photo: '', insta: '' };
+  function instaClean(v) { const m = String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, ''); return /^[A-Za-z0-9._]{1,30}$/.test(m) ? m : ''; }
+  const PHOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+  const MAX_GAESTE = 30;
+  // Vor- und Nachname (zwei Wörter) oder Instagram-Name mit @
+  function validName(v) {
+    v = String(v || '').trim();
+    return /^@[A-Za-z0-9._]{2,30}$/.test(v) || /^[^\s@]{2,}(\s+[^\s@]{2,})+$/.test(v);
+  }
+  function companionsNow() { return Array.from({ length: Math.max(0, state.people - 1) }, (_, i) => String((state.companions || [])[i] || '').trim()); }
+  function renderCompanions() {
+    const box = $('companions'), need = state.status === 'yes' ? state.people - 1 : 0;
+    if (box.children.length === need) return;
+    while (box.children.length > need) box.lastChild.remove();
+    while (box.children.length < need) {
+      const i = box.children.length, inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 40; inp.id = 'comp-' + i; inp.autocomplete = 'off';
+      inp.placeholder = 'Begleitung ' + (i + 1) + ': Name oder @insta';
+      inp.setAttribute('aria-label', 'Begleitung ' + (i + 1) + ': Vor- und Nachname oder Instagram-Name');
+      inp.value = (state.companions || [])[i] || '';
+      inp.addEventListener('input', () => { state.companions[i] = inp.value.slice(0, 40); inp.classList.remove('invalid'); render(); $('send').classList.remove('saved'); });
+      box.appendChild(inp);
+    }
+  }
   // Vorschläge plus eigener Text
   function bringAll() { return [...state.bring, String(state.other || '').trim()].filter(Boolean); }
   try { const n = localStorage.getItem('einweihung-name'); if (n) $('name').value = n; } catch (e) {}
 
+  function shrinkPhoto(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const c = document.createElement('canvas'), S = 192; c.width = S; c.height = S;
+        const k = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - k) / 2, sy = (img.naturalHeight - k) / 2;
+        const g2 = c.getContext('2d'); g2.drawImage(img, sx, sy, k, k, 0, 0, S, S); URL.revokeObjectURL(url);
+        let q = .8, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 40000 && q > .3) { q -= .1; out = c.toDataURL('image/jpeg', q); }
+        res(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bild')); };
+      img.src = url;
+    });
+  }
+  $('photo').addEventListener('change', async () => {
+    const f = $('photo').files && $('photo').files[0]; if (!f) return;
+    try {
+      state.photo = await shrinkPhoto(f); render(); $('send').classList.remove('saved');
+      $('toast').textContent = sent ? 'Foto gewählt. Tipp auf Zusage aktualisieren' : '';
+    } catch (e) { $('toast').textContent = 'Das Foto ließ sich nicht öffnen. Probier ein anderes'; }
+    $('photo').value = '';
+  });
+  $('insta').addEventListener('input', () => { state.insta = $('insta').value.slice(0, 31); $('insta').classList.remove('invalid'); $('send').classList.remove('saved'); });
+  $('photoDel').addEventListener('click', () => { state.photo = ''; render(); $('send').classList.remove('saved'); });
   $('other').addEventListener('input', () => { state.other = $('other').value.slice(0, 40); render(); $('send').classList.remove('saved'); });
   document.querySelectorAll('#chips .chip').forEach((c) => c.addEventListener('click', () => {
     const on = c.getAttribute('aria-pressed') !== 'true';
@@ -838,7 +927,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     render();
   }));
   $('minus').addEventListener('click', () => { state.people = Math.max(1, state.people - 1); render(); });
-  $('plus').addEventListener('click', () => { state.people = Math.min(9, state.people + 1); render(); if (state.people > 1) burstAt($('plus'), 10, 1.2); });
+  $('plus').addEventListener('click', () => { state.people = Math.min(9, state.people + 1); render(); if (state.people > 1) { burstAt($('plus'), 10, 1.2); const last = $('comp-' + (state.people - 2)); if (last) last.focus(); } });
   $('name').addEventListener('input', () => {
     try { localStorage.setItem('einweihung-name', $('name').value); } catch (e) {}
     render();
@@ -901,6 +990,16 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     if (st && st !== lastStamp && st === 'yes') burstAt(stamp, 24, 2);
     lastStamp = st;
     $('t-dress').textContent = yes ? dressText() : '–';
+    renderCompanions();
+    const ph = PHOTO_OK.test(state.photo || '') ? state.photo : '';
+    $('t-photo').hidden = !ph; if (ph) $('t-photo').src = ph;
+    $('photoPrev').hidden = !ph; if (ph) $('photoPrev').src = ph;
+    $('photoIcon').style.display = ph ? 'none' : '';
+    $('photoDel').hidden = !ph;
+    $('photoTxt').textContent = ph ? 'Anderes Foto' : 'Foto wählen oder machen';
+    const comp = companionsNow().filter(Boolean);
+    $('t-with').hidden = !(yes && comp.length);
+    $('t-with').textContent = 'Mit: ' + comp.join(', ');
     $('t-song').hidden = !(yes && state.song);
     $('t-song').textContent = 'Musikwunsch: ' + (state.song || '');
   }
@@ -919,6 +1018,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     document.querySelectorAll('#seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === state.status));
     document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', state.bring.includes(c.textContent)));
     $('other').value = state.other || '';
+    $('insta').value = state.insta || '';
   }
   function sendLabel() {
     const yes = state.status === 'yes';
@@ -934,11 +1034,17 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     const box = $('g-names'); box.textContent = '';
     list.forEach((g) => {
       const row = document.createElement('div'); row.className = 'g-row' + (g.me ? ' me' : '');
+      const pic = typeof g.photo === 'string' && PHOTO_OK.test(g.photo) ? g.photo : '';
+      if (pic) { const im = document.createElement('img'); im.className = 'g-ava'; im.alt = ''; im.src = pic; row.appendChild(im); row.classList.add('has-photo'); }
+      else { const av = document.createElement('div'); av.className = 'g-ava'; av.textContent = String(g.name || '?').replace(/^@/, '').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(); row.appendChild(av); row.classList.add('no-photo'); }
       const top = document.createElement('div'); top.className = 'g-top';
       const nm = document.createElement('b'); nm.textContent = String(g.name || '').slice(0, 40) + (g.me ? ' (du)' : '');
       top.appendChild(nm);
       if (Number(g.people) > 1) { const sm = document.createElement('span'); sm.textContent = '+' + (Number(g.people) - 1); top.appendChild(sm); }
       row.appendChild(top);
+      const ig = instaClean(g.insta) || (/^@/.test(String(g.name || '')) ? instaClean(g.name) : '');
+      if (ig) { const a = document.createElement('a'); a.href = 'https://www.instagram.com/' + ig + '/'; a.target = '_blank'; a.rel = 'noopener'; a.className = 'g-ig'; a.textContent = '@' + ig; row.appendChild(a); }
+      if (g.with) { const d = document.createElement('small'); d.textContent = 'Mit: ' + String(g.with).slice(0, 160); row.appendChild(d); }
       if (g.dress) { const d = document.createElement('small'); d.textContent = 'Dresscode: ' + String(g.dress).slice(0, 80); row.appendChild(d); }
       const br = String(g.bring || '').split(', ').filter((x) => x && x !== 'Nur mich selbst');
       if (br.length) { const d = document.createElement('small'); d.textContent = 'Bringt mit: ' + br.join(', ').slice(0, 120); row.appendChild(d); }
@@ -959,6 +1065,11 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       usedDress = Array.isArray(d.used) ? d.used : [];
+      if (typeof d.frei === 'number') {
+        const f = Math.max(0, d.frei);
+        $('spots').textContent = f > 0 ? 'Platz für maximal ' + MAX_GAESTE + ' Leute in der Hütte. Noch ' + f + (f === 1 ? ' Platz' : ' Plätze') + ' frei' : 'Die Hütte ist voll. Absagen gehen natürlich noch';
+        $('spots').classList.toggle('full', f === 0);
+      }
       const canSee = sent && state.status === 'yes' && Array.isArray(d.guests);
       if (canSee) renderGuests(d.guests);
       $('guests').hidden = !canSee;
@@ -995,16 +1106,29 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 
   async function send() {
     const name = $('name').value.trim();
-    if (!name) { $('toast').textContent = 'Trag zuerst deinen Namen ein'; $('name').focus(); return; }
+    if (!validName(name)) {
+      $('toast').textContent = 'Bitte Vor- und Nachname eintragen, oder deinen Instagram-Namen mit @';
+      $('name').classList.add('invalid'); $('name').focus(); return;
+    }
+    $('name').classList.remove('invalid');
+    if (String(state.insta || '').trim() && !instaClean(state.insta)) { $('toast').textContent = 'Der Instagram-Name passt so nicht. Nur Buchstaben, Zahlen, Punkt und Unterstrich'; $('insta').classList.add('invalid'); $('insta').focus(); return; }
+    if (state.status === 'yes') {
+      const comp = companionsNow();
+      const bad = comp.findIndex((c) => !validName(c));
+      if (bad >= 0) {
+        $('toast').textContent = 'Bitte für jede Begleitung Vor- und Nachname eintragen, oder den Instagram-Namen mit @';
+        const el = $('comp-' + bad); if (el) { el.classList.add('invalid'); el.focus(); } return;
+      }
+    }
     unlockAudio(); // Ton muss direkt aus dem Tippen starten
     if (state.status === 'yes' && !state.dress) state.dress = pickDress();
     const btn = $('send'); btn.disabled = true; $('sendLabel').textContent = 'Wird gespeichert';
     try {
       if (hasApi) {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song || '' }) });
+          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song || '', companions: state.status === 'yes' ? companionsNow() : [], photo: PHOTO_OK.test(state.photo || '') ? state.photo : '', insta: instaClean(state.insta) }) });
         const d = await r.json();
-        if (!d.ok) throw new Error(d.error || 'fehler');
+        if (!d.ok) { const er = new Error(d.error || 'fehler'); er.frei = d.frei; throw er; }
       }
       sent = true;
       try { localStorage.setItem('einweihung-sent', '1'); localStorage.setItem('einweihung-state', JSON.stringify(state)); } catch (e) {}
@@ -1017,7 +1141,16 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       }
       loadGuests();
     } catch (e) {
-      $('toast').textContent = 'Hat nicht geklappt. Prüf deine Verbindung und tipp nochmal';
+      if (e && e.message === 'voll') {
+        const f = Number(e.frei) || 0;
+        $('toast').textContent = f > 0 ? 'Die Hütte ist fast voll. Es sind nur noch ' + f + (f === 1 ? ' Platz' : ' Plätze') + ' frei' : 'Die Hütte ist leider schon voll';
+        if (state.status === 'yes' && !sent) state.dress = '';
+        loadGuests();
+      } else if (e && e.message === 'name') {
+        $('toast').textContent = 'Bitte Vor- und Nachname eintragen, oder deinen Instagram-Namen mit @';
+      } else {
+        $('toast').textContent = 'Hat nicht geklappt. Prüf deine Verbindung und tipp nochmal';
+      }
     } finally { btn.disabled = false; sendLabel(); }
   }
   $('send').addEventListener('click', send);
@@ -1032,7 +1165,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
       if (sent && hasApi) {
         const name = $('name').value.trim();
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song }) });
+          body: JSON.stringify({ id: myId, name, status: state.status, people: state.people, bring: bringAll(), dress: state.status === 'yes' ? state.dress : '', song: state.song, companions: state.status === 'yes' ? companionsNow() : [], photo: PHOTO_OK.test(state.photo || '') ? state.photo : '', insta: instaClean(state.insta) }) });
         const d = await r.json(); if (!d.ok) throw new Error('fehler');
         $('skiSub').textContent = 'Wunsch gespeichert. Tobias spielt ihn auf der Party';
         loadGuests();
@@ -1099,10 +1232,18 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     g.fillStyle = '#7a838b'; g.font = '500 26px ' + M; g.fillText('GAST', L, y + 730);
     let nm = $('name').value.trim() || 'Gast'; g.fillStyle = '#1b2229'; let fs = 84;
     do { g.font = '600 ' + fs + 'px ' + D; fs -= 4; } while (g.measureText(nm).width > w - 420 && fs > 40);
-    g.fillText(nm, L, y + 820);
+    let nx = L;
+    if (PHOTO_OK.test(state.photo || '')) {
+      const im = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = state.photo; });
+      if (im) { g.save(); g.beginPath(); g.arc(L + 50, y + 790, 50, 0, 6.283); g.clip(); g.drawImage(im, L, y + 740, 100, 100); g.restore(); nx = L + 124; }
+    }
+    g.fillText(nm, nx, y + 820);
     const items = bringAll().filter((b) => b !== 'Nur mich selbst');
     if (items.length) { g.fillStyle = '#4a545d'; g.font = '500 32px ' + B; g.fillText('Bringt mit: ' + items.join(', ').slice(0, 44), L, y + 880); }
-    if (state.song) { g.fillStyle = '#4a545d'; g.font = '500 30px ' + B; g.fillText('Musikwunsch: ' + state.song.slice(0, 40), L, y + (items.length ? 928 : 880)); }
+    let ly = y + (items.length ? 928 : 880);
+    const comp = companionsNow().filter(Boolean);
+    if (comp.length) { g.fillStyle = '#4a545d'; g.font = '500 30px ' + B; if (!items.length) ly = y + 880; g.fillText('Mit: ' + comp.join(', ').slice(0, 44), L, ly); ly += 44; }
+    if (state.song) { g.fillStyle = '#4a545d'; g.font = '500 30px ' + B; g.fillText('Musikwunsch: ' + state.song.slice(0, 40), L, ly); }
     g.save(); g.translate(x + w - 200, y + 790); g.rotate(-.24);
     g.strokeStyle = '#3f6b55'; g.fillStyle = '#3f6b55'; g.lineWidth = 8; g.globalAlpha = .9;
     g.beginPath(); g.roundRect(-140, -60, 280, 110, 22); g.stroke();
@@ -1111,10 +1252,10 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     const pat = [3, 2, 1, 2, 3, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 3];
     for (let i = 0; bx < x + w - 330; i++) { const bw = pat[i % pat.length] * 5; if (i % 2 === 0) g.fillRect(bx, perfY + 70, bw, 150); bx += bw + 4; }
     g.fillStyle = '#7a838b'; g.font = '500 30px ' + M; g.textAlign = 'right';
-    g.fillText('9583 FAAK', x + w - 70, perfY + 130); g.fillText('AM SEE', x + w - 70, perfY + 175);
+    g.fillText('TOP 1 · EG', x + w - 70, perfY + 130); g.fillText('FAAK AM SEE', x + w - 70, perfY + 175);
     g.textAlign = 'center'; g.fillStyle = '#aab4bd'; g.font = '500 38px ' + B;
     g.fillText('Samstag, 19. Dezember 2026 · ab 18:00 Uhr', W3 / 2, 1720);
-    g.fillText('Flurweg 9, 9583 Faak am See', W3 / 2, 1780);
+    g.fillText('Flurweg 9, Top 1 (Erdgeschoss), 9583 Faak am See', W3 / 2, 1780);
     return new Promise((res) => c.toBlob(res, 'image/png'));
   }
   if (/^localhost/.test(location.host)) { window.__ticketImage = ticketImage; window.__ticketPdf = () => ticketPdf(); } // nur für lokale Tests
@@ -1176,7 +1317,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     if (!game || !game.run) drawSki();
   }
   function newGame() {
-    const objs = [], total = 24, gw = Math.max(72, SW * .24);
+    const objs = [], total = 24, gw = Math.max(84, SW * .3);
     let y = SH * .75;
     for (let i = 0; i < total; i++) {
       y += 150 + Math.random() * 50;
@@ -1189,7 +1330,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
         objs.push({ t: 'tree', x: tx, y: y + 50 + Math.random() * 70, r: 13 + Math.random() * 7 });
       }
     }
-    return { objs, x: SW / 2, tx: SW / 2, vx: 0, speed: 2.6, dist: 0, end: y + 260, gates: 0, total, crash: 0, run: true, trail: [] };
+    return { objs, x: SW / 2, tx: SW / 2, vx: 0, speed: 1.7, dist: 0, end: y + 260, gates: 0, total, crash: 0, run: true, trail: [] };
   }
   function drawTree(x, y, r) {
     sctx.fillStyle = '#6b4a2c'; sctx.fillRect(x - 2.5, y + r * .55, 5, r * .5);
@@ -1236,7 +1377,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
     sctx.strokeStyle = 'rgba(120,150,180,.13)'; sctx.lineWidth = 1;
     for (let i = -1; i < SH / 60 + 2; i++) { const yy = i * 60 - (off % 60); sctx.beginPath(); sctx.moveTo(0, yy); sctx.quadraticCurveTo(SW / 2, yy + 18, SW, yy); sctx.stroke(); }
     if (!g) {
-      drawGate({ x: SW * .5, w: Math.max(72, SW * .24), c: '#c23a2b' }, SH * .62);
+      drawGate({ x: SW * .5, w: Math.max(84, SW * .3), c: '#c23a2b' }, SH * .62);
       drawTree(SW * .18, SH * .45, 18); drawTree(SW * .82, SH * .7, 16); drawTree(SW * .75, SH * .3, 14);
       drawSkier(SW / 2, SH * .28, 0, false);
       return;
@@ -1257,8 +1398,8 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
   }
   function skiStep() {
     const g = game; if (!g || !g.run) return;
-    const sp = g.crash > 0 ? 1.1 : g.speed; if (g.crash > 0) g.crash--;
-    g.speed = Math.min(6.4, g.speed + .003);
+    const sp = g.crash > 0 ? .8 : g.speed; if (g.crash > 0) g.crash--;
+    g.speed = Math.min(3.8, g.speed + .0012);
     g.vx += (g.tx - g.x) * .03; g.vx *= .8; g.x = Math.max(12, Math.min(SW - 12, g.x + g.vx));
     const prev = g.dist; g.dist += sp;
     const py = SH * .28;
@@ -1270,7 +1411,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
         else o.miss = true;
       }
       if (o.t === 'tree' && g.crash <= 0 && Math.abs(oy - py) < o.r * .8 && Math.abs(o.x - g.x) < o.r * .75) {
-        g.crash = 45; g.speed = Math.max(2.4, g.speed - 1.6); try { tone(150, 0, .3, .12); } catch (e) {}
+        g.crash = 40; g.speed = Math.max(1.6, g.speed - 1); try { tone(150, 0, .3, .12); } catch (e) {}
       }
     }
     g.trail.push([g.x, g.dist + py]); if (g.trail.length > 90) g.trail.shift();
