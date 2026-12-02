@@ -8,7 +8,7 @@ PAGES = {
   "leistungen": ("Leistungen", "Reels jeden Monat, Videos und Posts sowie Websites für dein Unternehmen."),
   "ueber-mich": ("Über mich", "Tobias Sereinig, Jungunternehmer aus St. Jakob im Rosental."),
 }
-base = "https://termed30.github.io/werbeagentur/"
+base = "https://termed.digital/"
 for slug, (name, desc) in PAGES.items():
     h = src
     h = re.sub(r"<title>.*?</title>", f"<title>{name} · Tobias Sereinig · Werbeagentur</title>", h, count=1)
