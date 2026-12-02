@@ -315,6 +315,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .seg button {
   min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--fg-2);
   font: 500 15px var(--f-body); cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease);
+  line-height: 1.2; padding: 6px 8px; text-wrap: balance;
 }
 .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 .stepper { display: flex; align-items: center; justify-content: center; gap: 20px; }
@@ -359,6 +360,7 @@ input[type="text"]::placeholder { color: var(--fg-3); font-weight: 400; }
 .photo-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .photo-actions .btn { min-height: 44px; }
 #photo:focus-visible + * , .photo-actions .btn:focus-within { outline: 2px solid var(--glow); }
+.invalid-btn { border-color: #ff8f7e !important; box-shadow: 0 0 0 2px rgba(255, 143, 126, .35); }
 .linkbtn { background: none; border: 0; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; font: 400 13px var(--f-body); cursor: pointer; padding: 4px 0; }
 .t-namerow { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .t-photo { width: 44px; height: 44px; border-radius: 22px; object-fit: cover; flex: none; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
@@ -513,7 +515,9 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
       </div>
       <div class="btns">
         <a class="btn" target="_blank" rel="noopener" id="cal" href="#">
-          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>In den Kalender</a>
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Google Kalender</a>
+        <a class="btn" href="https://termed.digital/einweihung/einweihung.ics">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Apple / iCloud Kalender</a>
       </div>
     </section>
 
@@ -575,25 +579,25 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
           <label class="lbl" for="name">Dein Vor- und Nachname oder Instagram-Name</label>
           <input type="text" id="name" autocomplete="name" placeholder="z. B. Lisa Huber oder @lisa.huber" maxlength="40">
         </div>
-        <div class="field">
-          <span class="lbl">Foto für Skipass und Gästeliste (freiwillig)</span>
+        <div class="field" id="photoField">
+          <span class="lbl">Dein Foto für Skipass und Gästeliste</span>
           <div class="photo-row">
             <label class="photo-pick" for="photo">
               <img id="photoPrev" alt="Dein Foto" hidden>
               <svg viewBox="0 0 24 24" id="photoIcon"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>
             </label>
             <div class="photo-actions">
-              <label class="btn" for="photo" id="photoTxt">Foto wählen oder machen</label>
+              <label class="btn" for="photo" id="photoTxt">Foto machen oder auswählen</label>
               <button class="linkbtn" id="photoDel" hidden>Foto entfernen</button>
             </div>
           </div>
           <input type="file" id="photo" accept="image/*" class="visually-hidden">
-          <label class="lbl" for="insta">Oder dein Instagram-Name (freiwillig)</label>
+          <label class="lbl" for="insta">Dein Instagram-Name (freiwillig)</label>
           <input type="text" id="insta" maxlength="31" placeholder="@deinname" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
         <div class="seg" id="seg" role="group" aria-label="Antwort">
           <button aria-pressed="true" data-v="yes">Ich komme</button>
-          <button aria-pressed="false" data-v="no">Leider nicht</button>
+          <button aria-pressed="false" data-v="no">Leider nicht (bin langweilig)</button>
         </div>
         <div class="field" id="peopleField">
           <span class="lbl">Wie viele Personen?</span>
@@ -644,7 +648,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   // Kalender-Link
   const cal = new URL('https://calendar.google.com/calendar/render');
   cal.searchParams.set('action', 'TEMPLATE');
-  cal.searchParams.set('text', 'Einweihungsparty bei Tobias');
+  cal.searchParams.set('text', 'Après-Ski-Einweihung bei Tobias');
   cal.searchParams.set('dates', '20261219T170000Z/20261219T230000Z');
   cal.searchParams.set('location', 'Flurweg 9, Top 1 (Erdgeschoss), 9583 Faak am See');
   cal.searchParams.set('details', 'Einweihungsparty in der neuen Wohnung, ab 18:00 Uhr.');
@@ -977,6 +981,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     $('people').textContent = state.people;
     $('minus').disabled = state.people <= 1;
     $('peopleField').hidden = !yes;
+    $('photoField').hidden = !yes;
     $('t-name').textContent = name || 'Dein Name';
     $('t-name').classList.toggle('empty', !name);
     $('t-people').textContent = yes ? state.people : '–';
@@ -996,7 +1001,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     $('photoPrev').hidden = !ph; if (ph) $('photoPrev').src = ph;
     $('photoIcon').style.display = ph ? 'none' : '';
     $('photoDel').hidden = !ph;
-    $('photoTxt').textContent = ph ? 'Anderes Foto' : 'Foto wählen oder machen';
+    $('photoTxt').textContent = ph ? 'Anderes Foto' : 'Foto machen oder auswählen';
     const comp = companionsNow().filter(Boolean);
     $('t-with').hidden = !(yes && comp.length);
     $('t-with').textContent = 'Mit: ' + comp.join(', ');
@@ -1006,7 +1011,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   render();
 
   // Zusage und Gästeliste über die Google-Tabelle
-  const API = '';
+  const API = 'https://script.google.com/macros/s/AKfycbwNXt-zQ1i6R1cV_qzMsipnFkIp_TcIv-OcBzqtGSJEiSaZ9wvrRJfKgqz874BVJlXQZw/exec';
   const hasApi = /^(https:\/\/|http:\/\/localhost:)/.test(API);
   let myId = '', sent = false;
   try { myId = localStorage.getItem('einweihung-id') || ''; sent = localStorage.getItem('einweihung-sent') === '1'; } catch (e) {}
@@ -1112,6 +1117,12 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     }
     $('name').classList.remove('invalid');
     if (String(state.insta || '').trim() && !instaClean(state.insta)) { $('toast').textContent = 'Der Instagram-Name passt so nicht. Nur Buchstaben, Zahlen, Punkt und Unterstrich'; $('insta').classList.add('invalid'); $('insta').focus(); return; }
+    if (state.status === 'yes' && !PHOTO_OK.test(state.photo || '')) {
+      $('toast').textContent = 'Bitte noch ein Foto von dir machen oder auswählen';
+      $('photoTxt').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      $('photoTxt').classList.add('invalid-btn'); setTimeout(() => $('photoTxt').classList.remove('invalid-btn'), 2400);
+      return;
+    }
     if (state.status === 'yes') {
       const comp = companionsNow();
       const bad = comp.findIndex((c) => !validName(c));

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//termed.digital//Einweihung//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:einweihung-flurweg9-20261219@termed.digital
+DTSTAMP:20261202T130000Z
+DTSTART:20261219T170000Z
+DTEND:20261219T230000Z
+SUMMARY:Après-Ski-Einweihung bei Tobias
+LOCATION:Flurweg 9\, Top 1 (Erdgeschoss)\, 9583 Faak am See
+DESCRIPTION:Motto Après-Ski. Komm im Skigewand. Dein Skipass: https://termed.digital/einweihung/
+URL:https://termed.digital/einweihung/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Morgen ist Après-Ski bei Tobias
+END:VALARM
+END:VEVENT
+END:VCALENDAR
