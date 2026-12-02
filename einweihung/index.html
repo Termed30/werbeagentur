@@ -523,7 +523,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
       <div class="btns">
         <a class="btn" target="_blank" rel="noopener" id="cal" href="#">
           <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Google Kalender</a>
-        <a class="btn" href="https://termed.digital/einweihung/einweihung.ics">
+        <a class="btn" href="einweihung.ics">
           <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Apple / iCloud Kalender</a>
       </div>
     </section>
@@ -686,6 +686,49 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     fxW = innerWidth; fxH = Math.max(innerHeight, fxH); const dpr = Math.min(1.5, devicePixelRatio || 1);
     fx.width = Math.round(fxW * dpr); fx.height = Math.round(fxH * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  // Für Diana: rosa Pfingstrosen, Gartenrosen, Ranunkeln und Hortensien (Link mit #diana oder Name Diana)
+  let flowerMode = false;
+  function isDiana() {
+    const n = String(($('name') && $('name').value) || '').trim().toLowerCase();
+    return /diana/.test(location.hash.toLowerCase()) || /^diana(\s|$)/.test(n);
+  }
+  const FLOWERS = (() => {
+    const mk = (fn) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); fn(g); return c; };
+    const ring = (g, n, rx, ry, dist, c1, c2, rot) => {
+      for (let i = 0; i < n; i++) {
+        g.save(); g.rotate(rot + i * Math.PI * 2 / n);
+        const gr = g.createRadialGradient(0, -dist, 1, 0, -dist, ry * 1.3); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+        g.fillStyle = gr; g.beginPath(); g.ellipse(0, -dist, rx, ry, 0, 0, 6.283); g.fill(); g.restore();
+      }
+    };
+    const peony = mk((g) => { ring(g, 9, 10, 14, 14, '#ffd6e1', '#ef86a6', 0); ring(g, 7, 8, 11, 9, '#ffe4ec', '#f297b2', .4); ring(g, 5, 6, 8, 4, '#fff2f6', '#f6abc2', .9); g.fillStyle = '#fde8ee'; g.beginPath(); g.arc(0, 0, 4, 0, 6.283); g.fill(); });
+    const rose = mk((g) => { g.fillStyle = '#e8628e'; g.beginPath(); g.arc(0, 0, 22, 0, 6.283); g.fill(); g.strokeStyle = '#ffb6ca'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(0, 0, 4 + i * 4, i, i + 4.2); g.stroke(); } });
+    const ranunculus = mk((g) => { for (let i = 6; i > 0; i--) { g.fillStyle = i % 2 ? '#f6a5bc' : '#ffd2de'; g.beginPath(); g.arc(0, 0, i * 3.8, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(200,70,110,.25)'; g.lineWidth = 1; g.stroke(); } });
+    const hydrangea = mk((g) => {
+      [[0, 0], [-11, -6], [11, -6], [-11, 8], [11, 8], [0, -14], [0, 14], [-18, 1], [18, 1]].forEach(([x, y], k) => {
+        g.save(); g.translate(x, y); g.rotate(k); g.fillStyle = k % 2 ? '#f5b6d4' : '#e9a1ce';
+        for (let j = 0; j < 4; j++) { g.rotate(Math.PI / 2); g.beginPath(); g.ellipse(0, -3.5, 3, 4, 0, 0, 6.283); g.fill(); }
+        g.fillStyle = '#fff3f8'; g.beginPath(); g.arc(0, 0, 1.2, 0, 6.283); g.fill(); g.restore();
+      });
+    });
+    const leaf = mk((g) => { g.fillStyle = '#86b27f'; g.beginPath(); g.ellipse(0, 0, 8, 18, .6, 0, 6.283); g.fill(); });
+    return [peony, rose, ranunculus, hydrangea, peony, rose, leaf];
+  })();
+  function flowerBurst(x, y, n) {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, sp = 3 + Math.random() * 6;
+      bits.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * 6.28, vr: (Math.random() - .5) * .12,
+        img: FLOWERS[i % FLOWERS.length], size: 22 + Math.random() * 22, life: 150 + Math.random() * 60 });
+    }
+    if (!fxOn) { fxOn = true; requestAnimationFrame(fxLoop); }
+  }
+  function flowerRain() { for (let i = 0; i < 8; i++) setTimeout(() => flowerBurst(innerWidth * (.1 + Math.random() * .8), innerHeight * .3, 10), i * 160); }
+  function updateFlowerMode() {
+    flowerMode = isDiana();
+    const b = document.querySelector('.bubble');
+    if (b) b.textContent = flowerMode ? 'Servus Diana, schön dass du da bist. Für dich gibt’s Blumen' : 'Servus, schön dass du da bist. Rein in die Hütte';
+  }
   function burst(x, y, n, spread) {
     if (reduce) return;
     for (let i = 0; i < n; i++) {
@@ -736,9 +779,11 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     fctx.globalCompositeOperation = 'source-over';
     bits = bits.filter((b) => b.life > 0 && b.y < H2 + 20);
     for (const b of bits) {
-      b.vy += .18; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
+      b.vy += b.img ? .085 : .18; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life--;
       fctx.save(); fctx.translate(b.x, b.y); fctx.rotate(b.r); fctx.globalAlpha = Math.min(1, b.life / 30);
-      fctx.fillStyle = b.c; fctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); fctx.restore();
+      if (b.img) fctx.drawImage(b.img, -b.size / 2, -b.size / 2, b.size, b.size);
+      else { fctx.fillStyle = b.c; fctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); }
+      fctx.restore();
     }
     fctx.globalAlpha = 1;
     if (bits.length || rockets.length || sparks.length) requestAnimationFrame(fxLoop);
@@ -864,7 +909,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     $('bell').setAttribute('aria-label', 'Nochmal klingeln');
     if (!sound) { goParty(); return; }
     if (first) {
-      setTimeout(() => burstAt($('facade'), 70, 2.2), reduce ? 0 : 1500);
+      setTimeout(() => { if (flowerMode) { const r = $('facade').getBoundingClientRect(); flowerBurst(r.left + r.width / 2, r.top + r.height / 2, 40); } else burstAt($('facade'), 70, 2.2); }, reduce ? 0 : 1500);
       setTimeout(goParty, reduce ? 1500 : 4200);
     }
   }
@@ -1014,6 +1059,8 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   $('camClose').addEventListener('click', camStop);
   $('insta').addEventListener('input', () => { state.insta = $('insta').value.slice(0, 31); $('insta').classList.remove('invalid'); $('send').classList.remove('saved'); });
   $('photoDel').addEventListener('click', () => { state.photo = ''; render(); $('send').classList.remove('saved'); });
+  updateFlowerMode(); addEventListener('hashchange', updateFlowerMode);
+  $('name').addEventListener('input', updateFlowerMode);
   $('other').addEventListener('input', () => { state.other = $('other').value.slice(0, 40); render(); $('send').classList.remove('saved'); });
   document.querySelectorAll('#chips .chip').forEach((c) => c.addEventListener('click', () => {
     const on = c.getAttribute('aria-pressed') !== 'true';
@@ -1197,6 +1244,7 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
     if (audio) { music = partyMusic(); }
     $('show-stop').textContent = music ? 'Musik aus' : 'Schließen';
     rain();
+    if (isDiana()) { flowerRain(); setTimeout(flowerRain, 5000); setTimeout(flowerRain, 10000); }
     const dur = reduce ? 2500 : 15500;
     if (!reduce) {
       for (let i = 0; i < 26; i++) showTimers.push(setTimeout(() => rocket(), 300 + i * 480 + Math.random() * 200));
@@ -1585,8 +1633,10 @@ input.invalid { border-color: #ff8f7e; box-shadow: 0 0 0 2px rgba(255, 143, 126,
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(235, 240, 245, .7)';
-    for (const f of flakes) {
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    for (let fi = 0; fi < flakes.length; fi++) {
+      const f = flakes[fi];
+      if (flowerMode && fi % 3 === 0) { const sz = 10 + f.r * 7; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.p); ctx.drawImage(FLOWERS[fi % 4], -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
       if (!reduce) {
         f.y += f.v; f.p += .01; f.x += Math.sin(f.p) * .3;
         if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
