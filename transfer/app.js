@@ -8,6 +8,10 @@ const MAX_MB = 25, INLINE_TEXT = 4000, POLL_MS = 20000, IDLE_LOCK_MS = 30 * 60 *
 const K = {vault: "tt-vault", token: "tt-token"};
 const $ = (id) => document.getElementById(id);
 
+const RAW_SHARE = (() => {
+  const p = new URLSearchParams(location.search).get("api");
+  return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && p && /^http:\/\/127\.0\.0\.1:\d+$/.test(p) ? p + "/raw" : "https://raw.githubusercontent.com/Termed30/termed-transfer-share/main";
+})();
 const API = (() => {
   const p = new URLSearchParams(location.search).get("api");
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -20,7 +24,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
 };
 
-let TOKEN = null, REMEMBER = false;
+let TOKEN = null, REMEMBER = false, ROLE = "owner", GUEST = null, ENTRIES = [];
 let items = [], indexSha = null, filter = "all", query = "";
 let seen = new Set(), fresh = new Set();
 const blobs = new Map();
@@ -53,16 +57,35 @@ async function keyFrom(pw, salt, iter) {
 async function seal(token, pw) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
   const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, await keyFrom(pw, salt, iter), enc(token));
-  return {v: 1, iter, salt: b64(salt), iv: b64(iv), ct: b64(ct)};
+  return {iter, salt: b64(salt), iv: b64(iv), ct: b64(ct)};
 }
 async function open_(vault, pw) {
   const key = await keyFrom(pw, unb64(vault.salt), vault.iter);
   const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(vault.iv)}, key, unb64(vault.ct));
   return new TextDecoder().decode(pt);
 }
+const entriesOf = (v) => !v ? [] : v.v === 2 ? v.entries : [{role: "owner", name: "Tobias", ...v}];
 async function loadVault() {
-  try { const r = await fetch("vault.json", {cache: "no-store"}); if (r.ok) return await r.json(); } catch {}
-  const l = store.get(K.vault); return l ? JSON.parse(l) : null;
+  // 1. Online im öffentlichen Teilen-Repo (ohne Anmeldung lesbar), 2. Datei neben der Seite, 3. dieses Gerät
+  try {
+    const r = await fetch(`${API}/repos/${OWNER}/${SHARE_REPO}/contents/vault.json`, {cache: "no-store", headers: {Accept: "application/vnd.github.raw+json"}});
+    if (r.ok) return entriesOf(await r.json());
+  } catch {}
+  try { const r = await fetch(RAW_SHARE + "/vault.json", {cache: "no-store"}); if (r.ok) return entriesOf(await r.json()); } catch {}
+  try { const r = await fetch("vault.json", {cache: "no-store"}); if (r.ok) return entriesOf(await r.json()); } catch {}
+  const l = store.get(K.vault); return l ? entriesOf(JSON.parse(l)) : [];
+}
+async function saveVault(entries) {
+  const body = {v: 2, entries};
+  store.set(K.vault, JSON.stringify(body));
+  let sha; try { sha = (await gh(cpath("vault.json"), {repo: SHARE_REPO})).sha; } catch (e) { if (e.status !== 404) throw e; }
+  await gh(cpath("vault.json"), {method: "PUT", repo: SHARE_REPO, body: {message: "Zugänge aktualisiert", content: b64(enc(JSON.stringify(body))), ...(sha ? {sha} : {})}});
+  ENTRIES = entries;
+}
+async function unlockWith(pw) {
+  const list = await loadVault(); if (!list.length) return null;
+  for (const e of list) { try { return {token: await open_(e, pw), role: e.role, name: e.name, list}; } catch {} }
+  throw Object.assign(new Error("Passwort"), {name: "OperationError"});
 }
 
 /* ---------- GitHub ---------- */
@@ -145,6 +168,11 @@ function waTitle(name) {
 const filterOf = (it) => it.type === "link" ? "link" : it.type === "text" ? "text" : it.kind === "audio" ? "audio" : it.kind === "image" ? "image" : "file";
 
 /* ---------- Hochladen ---------- */
+// Wem gehört ein neuer Eintrag: Gäste legen in ihren Bereich, Tobias wahlweise für einen Gast
+function owner() {
+  if (ROLE === "guest") return {from: GUEST + " · " + device(), by: GUEST, guest: GUEST};
+  const g = $("for")?.value; return {from: device(), by: "owner", ...(g ? {guest: g} : {})};
+}
 async function uploadFiles(files) {
   for (const f of files) {
     const row = queueRow(f.name);
@@ -157,7 +185,7 @@ async function uploadFiles(files) {
       const r = await putFile(path, base, (p) => row.progress(p * 0.9));
       const kind = kindOf(f.name, f.type);
       const wa = kind === "audio" ? waTitle(f.name) : null;
-      const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), from: device()};
+      const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner()};
       await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
       seen.add(id); row.done();
     } catch (e) { row.fail(e.message); }
@@ -168,8 +196,8 @@ async function addEntry(raw) {
   const isUrl = /^(https?:\/\/|www\.)\S+$/i.test(v);
   const now = new Date(), id = uid();
   if (!isUrl && v.length > INLINE_TEXT) return uploadFiles([new File([v], `Text ${now.toLocaleDateString("de-AT")}.txt`, {type: "text/plain"})]);
-  const it = isUrl ? {id, type: "link", url: /^www\./i.test(v) ? "https://" + v : v, at: now.toISOString(), from: device()}
-                   : {id, type: "text", text: v, at: now.toISOString(), from: device()};
+  const it = isUrl ? {id, type: "link", url: /^www\./i.test(v) ? "https://" + v : v, at: now.toISOString(), ...owner()}
+                   : {id, type: "text", text: v, at: now.toISOString(), ...owner()};
   seen.add(id);
   await mutateIndex((l) => [it, ...l], isUrl ? "Link" : "Text");
 }
@@ -326,33 +354,37 @@ function dayLabel(d) {
 function btn(cls, icon, title) { return `<button class="icon-btn ${cls}" type="button" title="${title}" aria-label="${title}">${icon}</button>`; }
 function itemHtml(it) {
   const d = new Date(it.at), meta = [time(d), it.from].filter(Boolean);
+  const tag = ROLE === "owner" && it.guest ? `<span class="tag">${it.by === it.guest ? "von " : "für "}${esc(it.guest)}</span>` : ROLE === "guest" && it.by !== GUEST ? `<span class="tag">von Tobias</span>` : "";
   let ico, body, acts;
   if (it.type === "link") {
     let host = it.url; try { const u = new URL(it.url); host = u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname : ""); } catch {}
     ico = `<div class="ico link">${I.link}</div>`;
-    body = `<div class="title"><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="${esc(it.url)}">${esc(host)}</a></div><div class="meta">${esc(meta.join(" · "))}</div>`;
+    body = `<div class="title"><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="${esc(it.url)}">${esc(host)}</a></div><div class="meta">${tag}${esc(meta.join(" · "))}</div>`;
     acts = btn("copy", I.copy, "Link kopieren") + `<a class="icon-btn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="Öffnen" aria-label="Öffnen">${I.open}</a>`;
   } else if (it.type === "text") {
     ico = `<div class="ico">${I.text}</div>`;
-    body = `<div class="text" title="Klicken zum Aufklappen">${esc(it.text)}</div><div class="meta">${esc(meta.join(" · "))}</div>`;
+    body = `<div class="text" title="Klicken zum Aufklappen">${esc(it.text)}</div><div class="meta">${tag}${esc(meta.join(" · "))}</div>`;
     acts = btn("copy", I.copy, "Text kopieren");
   } else {
     const k = it.kind;
     ico = k === "image" ? `<div class="ico thumb">${I.image}</div>` : k === "audio" ? `<div class="ico audio">${I.audio}</div>` : k === "video" ? `<div class="ico">${I.video}</div>`
         : BADGE[k] ? `<div class="ico ${k}">${BADGE[k]}</div>` : `<div class="ico">${I.file}</div>`;
     const title = it.title || it.name;
-    body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}${it.share ? ` · <span class="shared">geteilt bis ${esc(fmtDate(it.share.expires))}</span>` : ""}</div>`;
-    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen") + btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)");
+    body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${tag}${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}${it.share ? ` · <span class="shared">geteilt bis ${esc(fmtDate(it.share.expires))}</span>` : ""}</div>`;
+    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen") + (ROLE === "owner" ? btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)") : "");
   }
-  acts += btn("del", I.del, "Löschen");
+  if (ROLE === "owner" || it.by === GUEST) acts += btn("del", I.del, "Löschen");
   return `<article class="item${fresh.has(it.id) ? " fresh" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
 }
+const mine = () => ROLE === "guest" ? items.filter((it) => it.guest === GUEST) : items;
 function render() {
-  const counts = {all: items.length, link: 0, text: 0, audio: 0, image: 0, file: 0};
-  items.forEach((it) => counts[filterOf(it)]++);
+  const all = mine();
+  const counts = {all: all.length, link: 0, text: 0, audio: 0, image: 0, file: 0, guest: 0};
+  all.forEach((it) => { counts[filterOf(it)]++; if (it.guest) counts.guest++; });
+  $("f-guest").hidden = ROLE !== "owner" || !counts.guest;
   document.querySelectorAll("#filters button").forEach((b) => { b.querySelector("i").textContent = counts[b.dataset.f] || ""; b.classList.toggle("on", b.dataset.f === filter); });
   const q = query.toLowerCase();
-  const shown = items.filter((it) => (filter === "all" || filterOf(it) === filter) && (!q || [it.name, it.title, it.text, it.url, it.from, it.note].join(" ").toLowerCase().includes(q)));
+  const shown = all.filter((it) => (filter === "all" || (filter === "guest" ? !!it.guest : filterOf(it) === filter)) && (!q || [it.name, it.title, it.text, it.url, it.from, it.note, it.guest].join(" ").toLowerCase().includes(q)));
   let html = "", last = "";
   for (const it of shown) {
     const day = dayLabel(it.at);
@@ -361,7 +393,7 @@ function render() {
   }
   $("list").innerHTML = html + (last ? "</div>" : "");
   $("empty").hidden = shown.length > 0;
-  $("empty").textContent = items.length ? "Nichts gefunden." : "Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.";
+  $("empty").textContent = all.length ? "Nichts gefunden." : ROLE === "guest" ? "Noch nichts hier. Zieh eine Datei rein, Tobias sieht sie sofort." : "Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.";
   document.querySelectorAll(".ico.thumb").forEach((el) => thumbObs.observe(el));
 }
 const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
@@ -373,7 +405,7 @@ const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
 
 $("list").addEventListener("click", async (ev) => {
   const art = ev.target.closest(".item"); if (!art) return;
-  const it = items.find((x) => x.id === art.dataset.id); if (!it) return;
+  const it = mine().find((x) => x.id === art.dataset.id); if (!it) return;
   const b = ev.target.closest("button");
   if (!b) { if (ev.target.classList.contains("text")) ev.target.classList.toggle("open"); if (ev.target.closest(".ico.thumb")) openFile(it); return; }
   if (b.classList.contains("copy")) copy(it.url || it.text);
@@ -401,7 +433,7 @@ async function refresh(manual) {
       list.forEach((it) => seen.add(it.id));
       items = list; indexSha = sha; render();
     }
-    syncText("aktuell · " + time(new Date())); cleanExpired();
+    syncText("aktuell · " + time(new Date())); if (ROLE === "owner") cleanExpired();
   } catch (e) { if (e.status !== 401) syncText("offline"); }
   $("refresh").classList.remove("spin");
 }
@@ -411,7 +443,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 /* ---------- Sperren / Entsperren ---------- */
 function show(which) { ["lock", "setup", "app"].forEach((id) => ($(id).hidden = id !== which)); }
 function lock() {
-  TOKEN = null; cleaned = false; $("share-dlg").open && $("share-dlg").close(); store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
+  TOKEN = null; ROLE = "owner"; GUEST = null; document.body.classList.remove("is-guest"); $("guests-dlg").open && $("guests-dlg").close(); cleaned = false; $("share-dlg").open && $("share-dlg").close(); store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
   blobs.forEach((u) => URL.revokeObjectURL(u)); blobs.clear(); $("list").innerHTML = "";
   show("lock"); $("pw").value = ""; setTimeout(() => $("pw").focus(), 50);
 }
@@ -419,17 +451,33 @@ function onAuthFail() {
   lock(); unlockMsg("Der GitHub-Schlüssel gilt nicht mehr (abgelaufen oder gelöscht). Bitte „Neu einrichten“.");
 }
 function unlockMsg(t, ok) { const m = $("unlock-msg"); m.textContent = t || ""; m.hidden = !t; m.classList.toggle("ok", !!ok); }
-async function enter(token, remember) {
-  TOKEN = token; REMEMBER = remember;
-  remember ? store.set(K.token, token) : store.set(K.token, token, sessionStorage);
+async function enter(token, remember, role = "owner", name = null, list = null) {
+  TOKEN = token; REMEMBER = remember; ROLE = role; GUEST = role === "guest" ? name : null;
+  const saved = JSON.stringify({t: token, r: role, n: name});
+  remember ? store.set(K.token, saved) : store.set(K.token, saved, sessionStorage);
+  document.body.classList.toggle("is-guest", role === "guest");
+  $("who").textContent = role === "guest" ? name : "";
+  $("input").placeholder = role === "guest" ? "Link oder Text für Tobias, oder Dateien hier reinziehen" : "Link oder Text einfügen, oder Dateien hier reinziehen";
+  ENTRIES = list || (role === "owner" ? await loadVault() : []);
+  if (role === "owner" && ENTRIES.length) {
+    // Zugang liegt nur auf diesem Gerät (alte Einrichtung)? Dann einmal online ablegen.
+    try { await gh(cpath("vault.json"), {repo: SHARE_REPO}); } catch (e) { if (e.status === 404) saveVault(ENTRIES).then(() => toast("Zugang gespeichert, jetzt auf allen Geräten nur mit Passwort")).catch(() => {}); }
+  }
+  fillGuests();
   show("app"); syncText("lädt …"); await refresh(); $("input").focus();
+}
+function fillGuests() {
+  const names = ENTRIES.filter((e) => e.role === "guest").map((e) => e.name);
+  $("for-wrap").hidden = ROLE !== "owner" || !names.length;
+  const cur = $("for").value;
+  $("for").innerHTML = `<option value="">Nur ich</option>` + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (names.includes(cur)) $("for").value = cur;
 }
 $("unlock-form").addEventListener("submit", async (ev) => {
   ev.preventDefault(); unlockMsg(""); const b = $("unlock-btn"); b.disabled = true; b.textContent = "Prüfe …";
   try {
-    const v = await loadVault(); if (!v) { show("setup"); return; }
-    const t = await open_(v, $("pw").value);
-    await enter(t, $("remember").checked);
+    const u = await unlockWith($("pw").value); if (!u) { show("setup"); return; }
+    await enter(u.token, $("remember").checked, u.role, u.name, u.list);
   } catch (e) { unlockMsg(e?.name === "OperationError" ? "Passwort stimmt nicht." : "Keine Verbindung zu GitHub. Internet prüfen und nochmal versuchen."); $("pw").select(); }
   finally { b.disabled = false; b.textContent = "Entsperren"; }
 });
@@ -447,18 +495,56 @@ $("setup-form").addEventListener("submit", async (ev) => {
   const b = $("setup-btn"); b.disabled = true; b.textContent = "Prüfe …";
   try {
     await gh(cpath("items.json"), {token: tok});
-    const v = await seal(tok, p1);
-    store.set(K.vault, JSON.stringify(v));
-    $("vault-text").value = JSON.stringify(v);
-    $("setup-form").hidden = true; $("vault-out").hidden = false; $("to-lock").hidden = true; document.querySelector(".steps").hidden = true;
+    const prev = (await loadVault()).filter((e) => e.role === "guest");
+    const list = [{role: "owner", name: "Tobias", ...(await seal(tok, p1))}];
     TOKEN = tok;
+    try {
+      await saveVault(list); // Gäste-Zugänge hängen am alten Schlüssel und werden neu angelegt
+      $("setup-form").reset(); await enter(tok, false, "owner", null, list);
+      if (prev.length) toast("Gäste bitte unter „Gäste“ neu anlegen");
+    } catch (e) {
+      store.set(K.vault, JSON.stringify({v: 2, entries: list}));
+      $("vault-text").value = JSON.stringify({v: 2, entries: list});
+      $("setup-form").hidden = true; $("vault-out").hidden = false; $("to-lock").hidden = true; document.querySelector(".steps").hidden = true;
+      setupMsg(e.status === 404 || e.status === 403 ? "Online speichern ging nicht: Der Schlüssel darf termed-transfer-share nicht beschreiben." : "");
+    }
   } catch (e) {
     setupMsg(e.status === 404 || e.status === 403 ? "Der Schlüssel darf das Repo nicht sehen. Bei GitHub „Only select repositories → termed-transfer-data“ und „Contents: Read and write“ einstellen."
            : e.status === 401 ? "GitHub kennt diesen Schlüssel nicht." : "Prüfen ging nicht: " + e.message);
   } finally { b.disabled = false; b.textContent = "Prüfen und speichern"; }
 });
 $("vault-copy").addEventListener("click", () => copy($("vault-text").value));
-$("vault-done").addEventListener("click", () => { $("setup-form").hidden = false; $("vault-out").hidden = true; $("setup-form").reset(); enter(TOKEN, false); });
+$("vault-done").addEventListener("click", () => { $("setup-form").hidden = false; $("vault-out").hidden = true; $("setup-form").reset(); enter(TOKEN, false, "owner"); });
+
+/* ---------- Gäste verwalten ---------- */
+function renderGuests(msg) {
+  const g = ENTRIES.filter((e) => e.role === "guest");
+  $("guest-list").innerHTML = g.length ? g.map((e) => `<li><span>${esc(e.name)}</span><button class="link-btn danger" type="button" data-name="${esc(e.name)}">Entfernen</button></li>`).join("") : `<li class="none">Noch kein Gast</li>`;
+  const m = $("guest-msg"); m.textContent = msg || ""; m.hidden = !msg;
+}
+$("g-close").addEventListener("click", () => $("guests-dlg").close());
+$("guests-btn").addEventListener("click", () => { renderGuests(); $("guests-dlg").showModal(); $("g-name").focus(); });
+$("guest-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const name = $("g-name").value.trim().replace(/\s+/g, " "), pw = $("g-pw").value;
+  if (!/^[\p{L}\p{N} .'-]{2,30}$/u.test(name)) return renderGuests("Name bitte 2 bis 30 Buchstaben.");
+  if (pw.length < 10) return renderGuests("Passwort bitte mindestens 10 Zeichen.");
+  const b = $("g-add"); b.disabled = true; b.textContent = "Speichere …";
+  try {
+    const list = (await loadVault()).filter((e) => !(e.role === "guest" && e.name.toLowerCase() === name.toLowerCase()));
+    for (const e of list) { try { await open_(e, pw); throw new Error("Dieses Passwort ist schon vergeben."); } catch (x) { if (x.name !== "OperationError") throw x; } }
+    list.push({role: "guest", name, ...(await seal(TOKEN, pw))});
+    await saveVault(list); fillGuests(); $("guest-form").reset();
+    renderGuests(`${name} kann sich jetzt mit dem Passwort anmelden (auf neuen Geräten nach bis zu 1 Minute).`);
+    $("guest-msg").classList.add("ok");
+  } catch (e) { renderGuests("Speichern ging nicht: " + e.message); }
+  finally { b.disabled = false; b.textContent = "Gast anlegen"; }
+});
+$("guest-list").addEventListener("click", async (ev) => {
+  const n = ev.target.dataset?.name; if (!n || !confirm(`Zugang für ${n} entfernen? Die Sachen im Bereich bleiben erhalten.`)) return;
+  try { await saveVault((await loadVault()).filter((e) => !(e.role === "guest" && e.name === n))); fillGuests(); renderGuests(`${n} ist entfernt.`); }
+  catch (e) { renderGuests("Entfernen ging nicht: " + e.message); }
+});
 
 let idle = Date.now();
 ["pointerdown", "keydown", "scroll"].forEach((e) => addEventListener(e, () => (idle = Date.now()), {passive: true}));
@@ -500,7 +586,11 @@ addEventListener("paste", (e) => {
 /* ---------- Start ---------- */
 (async () => {
   const t = store.get(K.token) || store.get(K.token, sessionStorage);
-  if (t) { REMEMBER = !!store.get(K.token); return enter(t, REMEMBER); }
+  if (t) {
+    REMEMBER = !!store.get(K.token);
+    let s; try { s = JSON.parse(t); } catch { s = {t, r: "owner"}; }
+    return enter(s.t, REMEMBER, s.r || "owner", s.n || null);
+  }
   const v = await loadVault();
-  if (v) { show("lock"); $("pw").focus(); } else show("setup");
+  if (v.length) { show("lock"); $("pw").focus(); } else show("setup");
 })();
