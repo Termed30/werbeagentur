@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' blob: https://api.github.com http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Transfer · Termed</title>
@@ -34,7 +35,7 @@
     <h1>Transfer einrichten</h1>
     <p class="sub">Einmalig. Danach reicht auf jedem Gerät das Passwort.</p>
     <ol class="steps">
-      <li>Auf GitHub einen Schlüssel anlegen: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained Token</a>, Repository <b>termed-transfer-data</b>, Recht <b>Contents: Read and write</b>, Ablauf nach Wunsch.</li>
+      <li>Auf GitHub einen Schlüssel anlegen: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained Token</a>, Repositories <b>termed-transfer-data</b> und <b>termed-transfer-share</b>, Recht <b>Contents: Read and write</b>, Ablauf nach Wunsch.</li>
       <li>Schlüssel unten einfügen und ein Passwort wählen (mind. 10 Zeichen).</li>
     </ol>
     <form id="setup-form" autocomplete="off">
@@ -70,7 +71,7 @@
       <div class="composer-bar">
         <label class="btn" for="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>Dateien</label>
         <input id="file" type="file" multiple hidden>
-        <span class="hint">PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 45 MB · Strg+V geht auch</span>
+        <span class="hint">PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch</span>
         <button class="btn primary" id="send" type="submit">Speichern</button>
       </div>
       <ul class="queue" id="queue"></ul>
@@ -92,6 +93,8 @@
     <p id="empty" class="empty" hidden>Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.</p>
   </main>
 </div>
+
+<dialog id="share-dlg" class="dlg"><form method="dialog" id="share-body"></form></dialog>
 
 <div id="drop" class="drop" hidden><div>Loslassen zum Hochladen</div></div>
 <div id="toast" class="toast" hidden></div>

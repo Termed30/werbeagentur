@@ -3,8 +3,8 @@
    Speicher: privates GitHub-Repo, Zugriff über einen Fine-grained-Token,
    der nur verschlüsselt (Passwort, PBKDF2 + AES-GCM) in vault.json liegt. */
 
-const OWNER = "Termed30", REPO = "termed-transfer-data";
-const MAX_MB = 45, INLINE_TEXT = 20000, POLL_MS = 20000, IDLE_LOCK_MS = 30 * 60 * 1000;
+const OWNER = "Termed30", REPO = "termed-transfer-data", SHARE_REPO = "termed-transfer-share";
+const MAX_MB = 25, INLINE_TEXT = 4000, POLL_MS = 20000, IDLE_LOCK_MS = 30 * 60 * 1000;
 const K = {vault: "tt-vault", token: "tt-token"};
 const $ = (id) => document.getElementById(id);
 
@@ -67,13 +67,13 @@ async function loadVault() {
 
 /* ---------- GitHub ---------- */
 class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
-async function gh(path, {method = "GET", body, raw, token = TOKEN} = {}) {
-  const r = await fetch(`${API}/repos/${OWNER}/${REPO}${path}`, {
+async function gh(path, {method = "GET", body, raw, token = TOKEN, repo = REPO} = {}) {
+  const r = await fetch(`${API}/repos/${OWNER}/${repo}${path}`, {
     method, cache: "no-store",
     headers: {Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", ...(body ? {"Content-Type": "application/json"} : {})},
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (r.status === 401) { onAuthFail(); throw new ApiError(401, "Schlüssel ungültig"); }
+  if (r.status === 401) { if (TOKEN && token === TOKEN) onAuthFail(); throw new ApiError(401, "Schlüssel ungültig"); }
   if (!r.ok) throw new ApiError(r.status, `GitHub ${r.status}`);
   return raw ? r.blob() : r.status === 204 ? null : r.json();
 }
@@ -81,7 +81,8 @@ const cpath = (p) => "/contents/" + p.split("/").map(encodeURIComponent).join("/
 
 async function readIndex() {
   const j = await gh(cpath("items.json"));
-  const data = JSON.parse(new TextDecoder().decode(unb64(j.content)));
+  const txt = j.content ? new TextDecoder().decode(unb64(j.content)) : await (await gh(cpath("items.json"), {raw: true})).text();
+  const data = JSON.parse(txt);
   return {list: data.items || [], sha: j.sha};
 }
 async function mutateIndex(fn, msg) {
@@ -96,10 +97,16 @@ async function mutateIndex(fn, msg) {
   throw new Error("Verzeichnis konnte nicht gespeichert werden");
 }
 
-function putFile(path, base64, onProgress) {
+async function putFile(path, base64, onProgress, repo = REPO) {
+  for (let i = 0; ; i++) {
+    try { return await putOnce(path, base64, onProgress, repo); }
+    catch (e) { if (i >= 3 || ![409, 422, 502, 503].includes(e.status)) throw e; await new Promise((r) => setTimeout(r, 800 * (i + 1))); }
+  }
+}
+function putOnce(path, base64, onProgress, repo) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open("PUT", `${API}/repos/${OWNER}/${REPO}${cpath(path)}`);
+    x.open("PUT", `${API}/repos/${OWNER}/${repo}${cpath(path)}`);
     x.setRequestHeader("Authorization", `Bearer ${TOKEN}`);
     x.setRequestHeader("Accept", "application/vnd.github+json");
     x.setRequestHeader("Content-Type", "application/json");
@@ -145,12 +152,12 @@ async function uploadFiles(files) {
     try {
       const base = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f); });
       const now = new Date(), id = uid();
-      const safe = f.name.replace(/[^\w.\- äöüÄÖÜß()]+/g, "_").slice(-90) || "datei";
+      const safe = f.name.normalize("NFC").replace(/[^\w.\- äöüÄÖÜß()]+/g, "_").slice(-90) || "datei";
       const path = `files/${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}/${id}-${safe}`;
       const r = await putFile(path, base, (p) => row.progress(p * 0.9));
       const kind = kindOf(f.name, f.type);
       const wa = kind === "audio" ? waTitle(f.name) : null;
-      const it = {id, type: "file", kind, name: f.name, title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), from: device()};
+      const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), from: device()};
       await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
       seen.add(id); row.done();
     } catch (e) { row.fail(e.message); }
@@ -179,14 +186,16 @@ function queueRow(name) {
 }
 
 /* ---------- Dateien öffnen ---------- */
+const SAFE = /^(application\/pdf|image\/(png|jpeg|gif|webp|avif)|audio\/[\w.+-]+|video\/(mp4|webm|quicktime)|text\/plain)$/;
+const safeType = (it) => { const t = it.mime || MIME[ext(it.name)] || ""; return SAFE.test(t) && ext(it.name) !== "svg" ? t : "application/octet-stream"; };
 async function getBlob(it) {
   if (blobs.has(it.id)) return blobs.get(it.id);
   const b = await gh(cpath(it.path), {raw: true});
-  const url = URL.createObjectURL(new Blob([b], {type: it.mime || MIME[ext(it.name)] || "application/octet-stream"}));
+  const url = URL.createObjectURL(new Blob([b], {type: safeType(it)}));
   blobs.set(it.id, url); return url;
 }
 async function openFile(it) {
-  const viewable = ["pdf", "image", "video", "audio"].includes(it.kind) || /^text\//.test(it.mime);
+  const viewable = safeType(it) !== "application/octet-stream";
   if (!viewable) return download(it);
   const w = window.open("", "_blank");
   try { const u = await getBlob(it); if (w) w.location = u; else location.assign(u); } catch (e) { w?.close(); toast("Öffnen ging nicht: " + e.message); }
@@ -199,6 +208,7 @@ async function remove(it) {
   const what = it.type === "file" ? `„${it.name}“` : it.type === "link" ? "diesen Link" : "diesen Text";
   if (!confirm(`${what} endgültig löschen?`)) return;
   try {
+    if (it.share) await removeShare(it, true);
     if (it.type === "file") {
       try { await gh(cpath(it.path), {method: "DELETE", body: {message: "Gelöscht: " + it.name, sha: it.sha}}); }
       catch (e) { if (e.status !== 404) throw e; }
@@ -207,6 +217,86 @@ async function remove(it) {
     toast("Gelöscht");
   } catch (e) { toast("Löschen ging nicht: " + e.message); }
 }
+
+/* ---------- Teilen (wie WeTransfer, Ende-zu-Ende verschlüsselt) ---------- */
+const b64u = (buf) => b64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function shareUrl(sid, keyRaw) {
+  const u = new URL("d/", location.href);
+  if (API !== "https://api.github.com") u.search = "?api=" + encodeURIComponent(API);
+  u.hash = sid + "." + b64u(keyRaw);
+  return u.href;
+}
+async function createShare(it, days, onProgress) {
+  const raw = new Uint8Array(await (await fetch(await getBlob(it))).arrayBuffer());
+  const expires = new Date(Date.now() + days * 864e5).toISOString();
+  const meta = enc(JSON.stringify({n: it.name, t: it.mime || MIME[ext(it.name)] || "", s: it.size, e: expires, k: it.kind, ti: it.title || ""}));
+  const plain = new Uint8Array(4 + meta.length + raw.length);
+  new DataView(plain.buffer).setUint32(0, meta.length); plain.set(meta, 4); plain.set(raw, 4 + meta.length);
+  const keyRaw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey("raw", keyRaw, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, key, plain));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  const sid = b64u(crypto.getRandomValues(new Uint8Array(12)));
+  const r = await putFile(`s/${sid}.bin`, b64(out), onProgress, SHARE_REPO);
+  const share = {id: sid, sha: r.content.sha, expires, url: shareUrl(sid, keyRaw)};
+  await mutateIndex((l) => l.map((x) => (x.id === it.id ? {...x, share} : x)), "Geteilt: " + it.name);
+  return share;
+}
+async function removeShare(it, quiet) {
+  if (!it.share) return;
+  try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); }
+  catch (e) { if (e.status !== 404) { if (!quiet) throw e; return; } }
+  await mutateIndex((l) => l.map((x) => { if (x.id !== it.id) return x; const {share, ...rest} = x; return rest; }), "Link gelöscht: " + it.name);
+}
+let cleaned = false;
+async function cleanExpired() {
+  if (cleaned) return; cleaned = true;
+  for (const it of items.filter((x) => x.share && new Date(x.share.expires) < new Date())) { try { await removeShare(it, true); } catch {} }
+}
+const fmtDate = (d) => new Date(d).toLocaleDateString("de-AT", {day: "numeric", month: "long"});
+
+function openShare(it) {
+  const dlg = $("share-dlg"), box = $("share-body");
+  const name = esc(it.title || it.name);
+  if (!it.share) {
+    box.innerHTML = `<h2>${name} teilen</h2>
+      <p class="sub">Die Datei wird verschlüsselt. Öffnen kann sie nur, wer den Link hat.</p>
+      <label class="field">Gültig <select id="share-days"><option value="1">1 Tag</option><option value="7" selected>7 Tage</option><option value="30">30 Tage</option></select></label>
+      <p class="msg" id="share-msg" hidden></p>
+      <div class="row"><button class="btn" value="close" type="submit">Abbrechen</button><button class="btn primary" id="share-make" type="button">Link erstellen</button></div>`;
+    $("share-make").onclick = async () => {
+      const b = $("share-make"); b.disabled = true; b.textContent = "Verschlüssle …";
+      try {
+        await createShare(it, +$("share-days").value, (p) => (b.textContent = `Lädt hoch … ${Math.round(p * 100)} %`));
+        openShare(items.find((x) => x.id === it.id) || it);
+      } catch (e) {
+        const m = $("share-msg"); m.hidden = false;
+        m.textContent = e.status === 404 || e.status === 403 ? "Der GitHub-Schlüssel darf das Teilen-Repo (termed-transfer-share) noch nicht beschreiben." : "Teilen ging nicht: " + e.message;
+        b.disabled = false; b.textContent = "Link erstellen";
+      }
+    };
+  } else {
+    const url = it.share.url, text = `${it.title || it.name}: ${url}`;
+    box.innerHTML = `<h2>${name}</h2>
+      <p class="sub">Link gültig bis ${esc(fmtDate(it.share.expires))}</p>
+      <div class="linkbox"><input id="share-url" readonly value="${esc(url)}"><button class="btn primary" id="share-copy" type="button">Kopieren</button></div>
+      <div class="share-to">
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" href="mailto:?subject=${encodeURIComponent("Datei: " + (it.title || it.name))}&body=${encodeURIComponent("Hallo,\n\nhier zum Herunterladen:\n" + url + "\n\nDer Link gilt bis " + fmtDate(it.share.expires) + ".\n\nLG Tobias")}">E-Mail</a>
+        ${navigator.share ? '<button class="btn" id="share-native" type="button">Mehr …</button>' : ""}
+      </div>
+      <div class="row spread"><button class="link-btn danger" id="share-del" type="button">Link löschen</button><button class="btn" value="close" type="submit">Fertig</button></div>`;
+    $("share-copy").onclick = () => copy(url);
+    $("share-url").onfocus = (e) => e.target.select();
+    if ($("share-native")) $("share-native").onclick = () => navigator.share({title: it.title || it.name, text: it.title || it.name, url}).catch(() => {});
+    $("share-del").onclick = async () => {
+      if (!confirm("Link löschen? Wer ihn schon hat, kann die Datei dann nicht mehr laden.")) return;
+      try { await removeShare(it); dlg.close(); toast("Link gelöscht"); } catch (e) { toast("Löschen ging nicht: " + e.message); }
+    };
+  }
+  if (!dlg.open) dlg.showModal();
+}
+
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Kopiert"); } catch { toast("Kopieren nicht erlaubt"); } }
 
 /* ---------- Anzeige ---------- */
@@ -221,6 +311,7 @@ const I = {
   open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
   dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
 };
 const BADGE = {pdf: "PDF", doc: "DOC", sheet: "XLS", slides: "PPT", zip: "ZIP"};
@@ -250,8 +341,8 @@ function itemHtml(it) {
     ico = k === "image" ? `<div class="ico thumb">${I.image}</div>` : k === "audio" ? `<div class="ico audio">${I.audio}</div>` : k === "video" ? `<div class="ico">${I.video}</div>`
         : BADGE[k] ? `<div class="ico ${k}">${BADGE[k]}</div>` : `<div class="ico">${I.file}</div>`;
     const title = it.title || it.name;
-    body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}</div>`;
-    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen");
+    body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}${it.share ? ` · <span class="shared">geteilt bis ${esc(fmtDate(it.share.expires))}</span>` : ""}</div>`;
+    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen") + btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)");
   }
   acts += btn("del", I.del, "Löschen");
   return `<article class="item${fresh.has(it.id) ? " fresh" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
@@ -276,7 +367,7 @@ function render() {
 const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
   if (!e.isIntersecting) return; thumbObs.unobserve(e.target);
   const it = items.find((x) => x.id === e.target.closest(".item")?.dataset.id);
-  if (!it || it.size > 8 * 1048576 || /heic|heif/i.test(ext(it.name))) return;
+  if (!it || it.size > 8 * 1048576 || safeType(it) === "application/octet-stream") return;
   try { e.target.innerHTML = `<img alt="" src="${await getBlob(it)}">`; } catch {}
 }), {rootMargin: "200px"});
 
@@ -288,6 +379,7 @@ $("list").addEventListener("click", async (ev) => {
   if (b.classList.contains("copy")) copy(it.url || it.text);
   else if (b.classList.contains("open")) openFile(it);
   else if (b.classList.contains("dl")) download(it);
+  else if (b.classList.contains("share")) openShare(it);
   else if (b.classList.contains("del")) remove(it);
   else if (b.classList.contains("play")) {
     const old = art.querySelector("audio"); if (old) return old.paused ? old.play() : old.pause();
@@ -309,7 +401,7 @@ async function refresh(manual) {
       list.forEach((it) => seen.add(it.id));
       items = list; indexSha = sha; render();
     }
-    syncText("aktuell · " + time(new Date()));
+    syncText("aktuell · " + time(new Date())); cleanExpired();
   } catch (e) { if (e.status !== 401) syncText("offline"); }
   $("refresh").classList.remove("spin");
 }
@@ -319,7 +411,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 /* ---------- Sperren / Entsperren ---------- */
 function show(which) { ["lock", "setup", "app"].forEach((id) => ($(id).hidden = id !== which)); }
 function lock() {
-  TOKEN = null; store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
+  TOKEN = null; cleaned = false; $("share-dlg").open && $("share-dlg").close(); store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
   blobs.forEach((u) => URL.revokeObjectURL(u)); blobs.clear(); $("list").innerHTML = "";
   show("lock"); $("pw").value = ""; setTimeout(() => $("pw").focus(), 50);
 }
@@ -338,7 +430,7 @@ $("unlock-form").addEventListener("submit", async (ev) => {
     const v = await loadVault(); if (!v) { show("setup"); return; }
     const t = await open_(v, $("pw").value);
     await enter(t, $("remember").checked);
-  } catch { unlockMsg("Passwort stimmt nicht."); $("pw").select(); }
+  } catch (e) { unlockMsg(e?.name === "OperationError" ? "Passwort stimmt nicht." : "Keine Verbindung zu GitHub. Internet prüfen und nochmal versuchen."); $("pw").select(); }
   finally { b.disabled = false; b.textContent = "Entsperren"; }
 });
 $("lock-btn").addEventListener("click", lock);

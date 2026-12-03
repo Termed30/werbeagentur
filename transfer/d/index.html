@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' blob: https://raw.githubusercontent.com http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Datei für dich · Termed</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d1d1f'/%3E%3Cpath d='M12 16h14l-4-4M28 24H14l4 4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='10' r='2.4' fill='%232997ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<section class="gate">
+  <div class="gate-card dl-card">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9"/><path d="M12 16h14l-4-4M28 24H14l4 4"/></svg></div>
+    <div id="state">
+      <h1>Datei wird geladen</h1>
+      <p class="sub" id="progress">0 %</p>
+    </div>
+    <div id="file" hidden>
+      <p class="from">Tobias hat dir eine Datei geschickt</p>
+      <h1 id="name"></h1>
+      <p class="sub" id="info"></p>
+      <div id="preview"></div>
+      <a class="btn primary big" id="dl" download>Herunterladen</a>
+    </div>
+  </div>
+  <p class="foot"><a href="/">termed.digital</a> · Ende-zu-Ende verschlüsselt</p>
+</section>
+<script src="dl.js"></script>
+</body>
+</html>
