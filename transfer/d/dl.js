@@ -34,7 +34,37 @@ async function fetchWithProgress(url) {
   return out;
 }
 
+// Große Dateien vom Speicher-Server (Hostinger): direkter Download, kein Laden in den Browser
+const FILES = (() => {
+  const o = new URLSearchParams(location.search).get("files");
+  return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && o && /^http:\/\/127\.0\.0\.1:\d+\//.test(o) ? o : "https://files.termed.digital/api.php";
+})();
+const fmtDate = (sec) => new Date(sec * 1000).toLocaleDateString("de-AT", {day: "numeric", month: "long"});
+async function bigShare(sid) {
+  if (!/^[A-Za-z0-9_-]{20,40}$/.test(sid)) return fail("Link unvollständig", "Bitte den ganzen Link kopieren.");
+  let info;
+  try {
+    const r = await fetch(`${FILES}?s=${sid}&info=1`, {cache: "no-store", referrerPolicy: "no-referrer"});
+    if (r.status === 404) return fail("Link abgelaufen", "Diese Datei wurde gelöscht oder der Link ist nicht mehr gültig.");
+    if (!r.ok) throw new Error();
+    info = await r.json();
+  } catch { return fail("Laden ging nicht", "Keine Verbindung. Bitte später nochmal versuchen."); }
+  document.title = info.name + " · Termed";
+  $("name").textContent = info.title || info.name;
+  $("info").textContent = [info.title ? info.name : null, fmtSize(info.size), "verfügbar bis " + fmtDate(info.exp)].filter(Boolean).join(" · ");
+  $("dl").href = `${FILES}?s=${sid}`; $("dl").removeAttribute("download");
+  const type = SAFE.test(info.mime) && !/\.svg$/i.test(info.name) ? info.mime : "";
+  const src = `${FILES}?s=${sid}&inline=1`, pv = $("preview");
+  if (type.startsWith("image/") && info.size < 20 * 1048576) { const i = new Image(); i.src = src; i.alt = ""; i.className = "pv-img"; pv.append(i); }
+  else if (type.startsWith("audio/")) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src; a.className = "pv-audio"; pv.append(a); }
+  else if (type.startsWith("video/")) { const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = src; v.className = "pv-img"; pv.append(v); }
+  document.querySelector(".foot span").textContent = "Sicher übertragen";
+  $("state").hidden = true; $("file").hidden = false;
+}
+
 (async () => {
+  const h = new URLSearchParams(location.search).get("h");
+  if (h) return bigShare(h);
   const m = location.hash.slice(1).match(/^([\w-]{8,})\.([\w-]{40,})$/);
   if (!m) return fail("Link unvollständig", "Bitte den ganzen Link kopieren, auch den Teil nach dem #.");
   let data;

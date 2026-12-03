@@ -24,6 +24,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
 };
 
+let FILES = null; // {url, key}: Speicher-Server auf Hostinger für große Dateien
 let TOKEN = null, REMEMBER = false, ROLE = "owner", GUEST = null, ENTRIES = [];
 let items = [], indexSha = null, filter = "all", query = "";
 let seen = new Set(), fresh = new Set();
@@ -174,6 +175,55 @@ function waTitle(name) {
 }
 const filterOf = (it) => it.type === "link" ? "link" : it.type === "text" ? "text" : it.kind === "audio" ? "audio" : it.kind === "image" ? "image" : "file";
 
+/* ---------- Speicher-Server (Hostinger) ---------- */
+async function loadFiles() {
+  FILES = null;
+  try {
+    const c = JSON.parse(await (await gh(cpath("config.json"), {raw: true})).text());
+    if (c.files?.url && c.files?.key) FILES = c.files;
+    const o = new URLSearchParams(location.search).get("files");
+    if (FILES && o && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+\//.test(o)) FILES.url = o;
+  } catch {}
+}
+async function fs(params, {method = "GET", body} = {}) {
+  const r = await fetch(`${FILES.url}?${new URLSearchParams(params)}`, {method, cache: "no-store", headers: {"X-Key": FILES.key, ...(body ? {"Content-Type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(r.status, j.error === "speicher voll" ? "Speicher bei Hostinger ist voll" : "Server " + r.status + (j.error ? ` (${j.error})` : ""));
+  return j;
+}
+async function ticketUrl(it, inline) {
+  const {t} = await fs({a: "ticket", id: it.hid});
+  return `${FILES.url}?${new URLSearchParams({a: "dl", id: it.hid, t, ...(inline ? {inline: 1} : {})})}`;
+}
+function putChunk(id, off, blob, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", `${FILES.url}?${new URLSearchParams({a: "chunk", id, off})}`);
+    x.setRequestHeader("X-Key", FILES.key);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded);
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} x.status < 300 ? resolve(j) : reject(Object.assign(new Error("Server " + x.status), {status: x.status, have: j.have})); };
+    x.onerror = () => reject(new Error("Keine Verbindung"));
+    x.send(blob);
+  });
+}
+async function bigUpload(f, row, extra) {
+  const {id, chunk} = await fs({a: "init"}, {method: "POST", body: {name: f.name.normalize("NFC"), size: f.size, mime: f.type || MIME[ext(f.name)] || "", title: extra.title || ""}});
+  let off = 0, tries = 0;
+  while (off < f.size) {
+    try {
+      const r = await putChunk(id, off, f.slice(off, off + chunk), (n) => row.progress((off + n) / f.size * 0.97));
+      off = r.have; tries = 0;
+    } catch (e) {
+      if (e.status === 409 && typeof e.have === "number") { off = e.have; continue; }
+      if (++tries > 5) throw e;
+      row.note(`Verbindung weg, neuer Versuch ${tries} …`);
+      await new Promise((r) => setTimeout(r, 1500 * tries));
+      try { off = (await fs({a: "status", id})).have; } catch {}
+    }
+  }
+  return id;
+}
+
 /* ---------- Hochladen ---------- */
 // Wem gehört ein neuer Eintrag: Gäste legen in ihren Bereich, Tobias wahlweise für einen Gast
 function owner() {
@@ -183,7 +233,18 @@ function owner() {
 async function uploadFiles(files) {
   for (const f of files) {
     const row = queueRow(f.name);
-    if (f.size > MAX_MB * 1048576) { row.fail(`zu groß (${fmtSize(f.size)}, max. ${MAX_MB} MB)`); continue; }
+    const max = FILES ? 4096 : MAX_MB;
+    if (f.size > max * 1048576) { row.fail(`zu groß (${fmtSize(f.size)}, max. ${max >= 1024 ? max / 1024 + " GB" : max + " MB"})`); continue; }
+    if (FILES) {
+      try {
+        const kind = kindOf(f.name, f.type), wa = kind === "audio" ? waTitle(f.name) : null, now = new Date(), id = uid();
+        const hid = await bigUpload(f, row, {title: wa?.title});
+        const it = {id, type: "file", store: "h", hid, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner()};
+        await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
+        seen.add(id); row.done();
+      } catch (e) { row.fail(e.message); }
+      continue;
+    }
     try {
       const base = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f); });
       const now = new Date(), id = uid();
@@ -216,6 +277,7 @@ function queueRow(name) {
   return {
     progress(p) { st.textContent = Math.round(p * 100) + " %"; bar.style.width = p * 100 + "%"; },
     done() { this.progress(1); st.textContent = "fertig"; setTimeout(() => li.remove(), 1500); },
+    note(m) { st.textContent = m; },
     fail(m) { st.textContent = m; st.className = "st err"; li.querySelector(".bar").remove(); setTimeout(() => li.remove(), 8000); },
   };
 }
@@ -225,7 +287,7 @@ const SAFE = /^(application\/pdf|image\/(png|jpeg|gif|webp|avif)|audio\/[\w.+-]+
 const safeType = (it) => { const t = it.mime || MIME[ext(it.name)] || ""; return SAFE.test(t) && ext(it.name) !== "svg" ? t : "application/octet-stream"; };
 async function getBlob(it) {
   if (blobs.has(it.id)) return blobs.get(it.id);
-  const b = await gh(cpath(it.path), {raw: true});
+  const b = it.store === "h" ? await (await fetch(await ticketUrl(it))).blob() : await gh(cpath(it.path), {raw: true});
   const url = URL.createObjectURL(new Blob([b], {type: safeType(it)}));
   blobs.set(it.id, url); return url;
 }
@@ -233,10 +295,14 @@ async function openFile(it) {
   const viewable = safeType(it) !== "application/octet-stream";
   if (!viewable) return download(it);
   const w = window.open("", "_blank");
-  try { const u = await getBlob(it); if (w) w.location = u; else location.assign(u); } catch (e) { w?.close(); toast("Öffnen ging nicht: " + e.message); }
+  try { const u = it.store === "h" ? await ticketUrl(it, true) : await getBlob(it); if (w) w.location = u; else location.assign(u); } catch (e) { w?.close(); toast("Öffnen ging nicht: " + e.message); }
 }
 async function download(it) {
-  try { const a = document.createElement("a"); a.href = await getBlob(it); a.download = it.name; document.body.append(a); a.click(); a.remove(); }
+  try {
+    const a = document.createElement("a");
+    if (it.store === "h") a.href = await ticketUrl(it); else { a.href = await getBlob(it); a.download = it.name; }
+    document.body.append(a); a.click(); a.remove();
+  }
   catch (e) { toast("Download ging nicht: " + e.message); }
 }
 // Ein Klick löscht: Eintrag verschwindet sofort, 5 Sekunden lang lässt er sich zurückholen
@@ -252,10 +318,11 @@ async function reallyRemove(list) {
   if (!list.length) return;
   try {
     for (const it of list) {
-      if (it.share) {
+      if (it.share && !it.share.h) {
         try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); } catch (e) { if (e.status !== 404) throw e; }
       }
-      if (it.type === "file") {
+      if (it.store === "h") { if (FILES) await fs({a: "del", id: it.hid}); }
+      else if (it.type === "file") {
         try { await gh(cpath(it.path), {method: "DELETE", body: {message: "Gelöscht: " + it.name, sha: it.sha}}); }
         catch (e) { if (e.status !== 404) throw e; }
       }
@@ -275,6 +342,14 @@ function shareUrl(sid, keyRaw) {
   return u.href;
 }
 async function createShare(it, days, onProgress) {
+  if (it.store === "h") {
+    const {sid, exp} = await fs({a: "share", id: it.hid, days});
+    const u = new URL("d/", location.href); u.search = "?h=" + sid;
+    const o = new URLSearchParams(location.search).get("files"); if (o && API !== "https://api.github.com") u.search += "&files=" + encodeURIComponent(o);
+    const share = {h: sid, expires: new Date(exp * 1000).toISOString(), url: u.href};
+    await mutateIndex((l) => l.map((x) => (x.id === it.id ? {...x, share} : x)), "Geteilt: " + it.name);
+    return share;
+  }
   const raw = new Uint8Array(await (await fetch(await getBlob(it))).arrayBuffer());
   const expires = new Date(Date.now() + days * 864e5).toISOString();
   const meta = enc(JSON.stringify({n: it.name, t: it.mime || MIME[ext(it.name)] || "", s: it.size, e: expires, k: it.kind, ti: it.title || ""}));
@@ -292,6 +367,11 @@ async function createShare(it, days, onProgress) {
 }
 async function removeShare(it, quiet) {
   if (!it.share) return;
+  if (it.share.h) {
+    try { if (FILES) await fs({a: "unshare", sid: it.share.h}); } catch (e) { if (!quiet) throw e; return; }
+    await mutateIndex((l) => l.map((x) => { if (x.id !== it.id) return x; const {share, ...rest} = x; return rest; }), "Link gelöscht: " + it.name);
+    return;
+  }
   try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); }
   catch (e) { if (e.status !== 404) { if (!quiet) throw e; return; } }
   await mutateIndex((l) => l.map((x) => { if (x.id !== it.id) return x; const {share, ...rest} = x; return rest; }), "Link gelöscht: " + it.name);
@@ -423,6 +503,12 @@ function notesText(list) {
 async function downloadMany(list) {
   const files = list.filter((it) => it.type === "file"), notes = notesText(list);
   if (files.length === 1 && !notes) return download(files[0]);
+  if (files.reduce((a, it) => a + (it.size || 0), 0) > 300 * 1048576) {
+    // Zu groß für ein ZIP im Browser: einzeln laden
+    for (const it of files) { await download(it); await new Promise((r) => setTimeout(r, 800)); }
+    if (notes) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([notes], {type: "text/plain"})); a.download = "Texte und Links.txt"; a.click(); }
+    toast("Große Dateien kommen einzeln"); return;
+  }
   const b = $("sel-dl"); b.disabled = true; b.textContent = "Packe …";
   try {
     const used = new Set(), out = [];
@@ -526,7 +612,7 @@ const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
   if (!e.isIntersecting) return; thumbObs.unobserve(e.target);
   const it = items.find((x) => x.id === e.target.closest(".item")?.dataset.id);
   if (!it || it.size > 8 * 1048576 || safeType(it) === "application/octet-stream") return;
-  try { e.target.innerHTML = `<img alt="" src="${await getBlob(it)}">`; } catch {}
+  try { e.target.innerHTML = `<img alt="" src="${esc(it.store === "h" ? await ticketUrl(it, true) : await getBlob(it))}">`; } catch {}
 }), {rootMargin: "200px"});
 
 $("list").addEventListener("click", async (ev) => {
@@ -547,7 +633,7 @@ $("list").addEventListener("click", async (ev) => {
   else if (b.classList.contains("play")) {
     const old = art.querySelector("audio"); if (old) return old.paused ? old.play() : old.pause();
     b.classList.add("spin");
-    try { const a = document.createElement("audio"); a.className = "player"; a.controls = true; a.src = await getBlob(it); art.append(a); a.play().catch(() => {}); }
+    try { const a = document.createElement("audio"); a.className = "player"; a.controls = true; a.src = it.store === "h" ? await ticketUrl(it, true) : await getBlob(it); art.append(a); a.play().catch(() => {}); }
     catch (e) { toast("Abspielen ging nicht: " + e.message); }
     b.classList.remove("spin");
   }
@@ -591,6 +677,8 @@ async function enter(token, remember, role = "owner", name = null, list = null) 
   $("who").textContent = role === "guest" ? name : "";
   $("input").placeholder = role === "guest" ? "Link oder Text für Tobias, oder Dateien hier reinziehen" : "Link oder Text einfügen, oder Dateien hier reinziehen";
   ENTRIES = list || (role === "owner" ? await loadVault() : []);
+  await loadFiles();
+  $("file-hint").textContent = FILES ? "Alles bis 4 GB: Videos, PDF, Word, Bilder, WhatsApp-Sprachnachrichten · Strg+V geht auch" : "PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch";
   if (role === "owner" && ENTRIES.length) {
     // Zugang liegt nur auf diesem Gerät (alte Einrichtung)? Dann einmal online ablegen.
     try { await gh(cpath("vault.json"), {repo: SHARE_REPO}); } catch (e) { if (e.status === 404) saveVault(ENTRIES).then(() => toast("Zugang gespeichert, jetzt auf allen Geräten nur mit Passwort")).catch(() => {}); }
