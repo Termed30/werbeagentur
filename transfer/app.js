@@ -241,20 +241,29 @@ async function download(it) {
 }
 // Ein Klick löscht: Eintrag verschwindet sofort, 5 Sekunden lang lässt er sich zurückholen
 const pendingDel = new Map();
-function remove(it) {
-  pendingDel.set(it.id, setTimeout(() => { pendingDel.delete(it.id); reallyRemove(it); }, 5000));
+function remove(list) {
+  list = [].concat(list); const key = uid();
+  list.forEach((it) => pendingDel.set(it.id, key));
+  const timer = setTimeout(() => reallyRemove(list.filter((it) => pendingDel.get(it.id) === key)), 5000);
   render();
-  toast("Gelöscht", "Rückgängig", () => { clearTimeout(pendingDel.get(it.id)); pendingDel.delete(it.id); render(); }, 5000);
+  toast(list.length > 1 ? `${list.length} gelöscht` : "Gelöscht", "Rückgängig", () => { clearTimeout(timer); list.forEach((it) => pendingDel.delete(it.id)); render(); }, 5000);
 }
-async function reallyRemove(it) {
+async function reallyRemove(list) {
+  if (!list.length) return;
   try {
-    if (it.share) await removeShare(it, true);
-    if (it.type === "file") {
-      try { await gh(cpath(it.path), {method: "DELETE", body: {message: "Gelöscht: " + it.name, sha: it.sha}}); }
-      catch (e) { if (e.status !== 404) throw e; }
+    for (const it of list) {
+      if (it.share) {
+        try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); } catch (e) { if (e.status !== 404) throw e; }
+      }
+      if (it.type === "file") {
+        try { await gh(cpath(it.path), {method: "DELETE", body: {message: "Gelöscht: " + it.name, sha: it.sha}}); }
+        catch (e) { if (e.status !== 404) throw e; }
+      }
     }
-    await mutateIndex((l) => l.filter((x) => x.id !== it.id), "Eintrag gelöscht");
-  } catch (e) { render(); toast("Löschen ging nicht: " + e.message); }
+    const ids = new Set(list.map((it) => it.id));
+    await mutateIndex((l) => l.filter((x) => !ids.has(x.id)), list.length > 1 ? `${list.length} Einträge gelöscht` : "Eintrag gelöscht");
+  } catch (e) { toast("Löschen ging nicht: " + e.message); }
+  list.forEach((it) => pendingDel.delete(it.id)); render();
 }
 
 /* ---------- Teilen (wie WeTransfer, Ende-zu-Ende verschlüsselt) ---------- */
@@ -338,6 +347,112 @@ function openShare(it) {
 
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Kopiert"); } catch { toast("Kopieren nicht erlaubt"); } }
 
+/* ---------- Kopieren: Text, Links, Bilder, Dateien ---------- */
+// Die Zwischenablage nimmt nur Text und Bilder (PNG). Bilder werden bei Bedarf umgewandelt,
+// andere Dateien gehen als Teilen-Link (Tobias) bzw. als Download (Gäste).
+async function toPng(blobUrl) {
+  const img = new Image(); img.src = blobUrl; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.getContext("2d").drawImage(img, 0, 0);
+  return new Promise((res) => c.toBlob(res, "image/png"));
+}
+async function shareLinkFor(it) {
+  if (it.share && new Date(it.share.expires) > new Date()) return it.share.url;
+  return (await createShare(it, 7, () => {})).url;
+}
+function writeClip(type, promise) {
+  // ClipboardItem mit Promise: funktioniert auch in Safari, wenn der Inhalt erst geladen werden muss
+  if (window.ClipboardItem && navigator.clipboard?.write) return navigator.clipboard.write([new ClipboardItem({[type]: promise})]);
+  return promise.then((b) => (type === "text/plain" ? b.text() : Promise.reject(new Error("nicht unterstützt")))).then((t) => navigator.clipboard.writeText(t));
+}
+const textBlob = (t) => new Blob([t], {type: "text/plain"});
+async function copyItem(it) {
+  try {
+    if (it.type !== "file") { await writeClip("text/plain", Promise.resolve(textBlob(it.url || it.text))); return toast("Kopiert"); }
+    if (it.kind === "image" && safeType(it) !== "application/octet-stream") {
+      await writeClip("image/png", getBlob(it).then(toPng)); return toast("Bild kopiert");
+    }
+    if (/^text\/plain$/.test(safeType(it))) { await writeClip("text/plain", getBlob(it).then((u) => fetch(u)).then((r) => r.blob()).then((b) => textBlob0(b))); return toast("Text kopiert"); }
+    if (ROLE === "owner") { await writeClip("text/plain", shareLinkFor(it).then(textBlob)); return toast("Link zur Datei kopiert, 7 Tage gültig"); }
+    toast("Dateien lassen sich nicht kopieren, sie wird heruntergeladen"); download(it);
+  } catch (e) { toast("Kopieren ging nicht: " + e.message); }
+}
+const textBlob0 = (b) => new Blob([b], {type: "text/plain"});
+
+/* ---------- Mehrere auswählen ---------- */
+const picked = new Set();
+let selecting = false;
+function setSelecting(on) {
+  selecting = on; if (!on) picked.clear();
+  document.body.classList.toggle("selecting", on);
+  $("sel-btn").textContent = on ? "Fertig" : "Auswählen";
+  updateSel(); render();
+}
+function updateSel() {
+  const n = picked.size;
+  $("selbar").hidden = !selecting;
+  $("sel-count").textContent = n === 1 ? "1 ausgewählt" : `${n} ausgewählt`;
+  ["sel-dl", "sel-copy", "sel-del"].forEach((id) => ($(id).disabled = !n));
+}
+const pickedItems = () => mine().filter((it) => picked.has(it.id));
+
+// Kleiner ZIP-Packer (ohne Kompression), damit mehrere Dateien als ein Download kommen
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (d) => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  const parts = [], central = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)), dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate());
+  for (const f of files) {
+    const name = enc(f.name), crc = crc32(f.data), n = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]].forEach(([o, v, l]) => (l === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true)));
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, l]) => (l === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true)));
+    central.push(c.buffer, name);
+    off += 30 + name.length + n;
+  }
+  const size = central.reduce((a, b) => a + b.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, l]) => (l === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true)));
+  return new Blob([...parts, ...central, e.buffer], {type: "application/zip"});
+}
+function notesText(list) {
+  return list.filter((it) => it.type !== "file").map((it) => `${new Date(it.at).toLocaleString("de-AT")}\n${it.url || it.text}`).join("\n\n");
+}
+async function downloadMany(list) {
+  const files = list.filter((it) => it.type === "file"), notes = notesText(list);
+  if (files.length === 1 && !notes) return download(files[0]);
+  const b = $("sel-dl"); b.disabled = true; b.textContent = "Packe …";
+  try {
+    const used = new Set(), out = [];
+    for (const it of files) {
+      let n = it.name, i = 2; while (used.has(n)) n = it.name.replace(/(\.[^.]*)?$/, ` (${i++})$1`); used.add(n);
+      out.push({name: n, data: new Uint8Array(await (await fetch(await getBlob(it))).arrayBuffer())});
+    }
+    if (notes) out.push({name: "Texte und Links.txt", data: enc(notes)});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(zip(out));
+    a.download = `Transfer ${new Date().toLocaleDateString("de-AT")}.zip`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (e) { toast("Download ging nicht: " + e.message); }
+  b.disabled = false; b.textContent = "Herunterladen";
+}
+async function copyMany(list) {
+  if (list.length === 1) return copyItem(list[0]);
+  const files = list.filter((it) => it.type === "file");
+  if (files.length && ROLE !== "owner") {
+    const t = notesText(list); if (t) await writeClip("text/plain", Promise.resolve(textBlob(t))).catch(() => {});
+    toast("Texte kopiert. Dateien bitte mit „Herunterladen“ holen"); return;
+  }
+  const build = (async () => {
+    const lines = [];
+    for (const it of list) lines.push(it.type === "file" ? `${it.title || it.name}: ${await shareLinkFor(it)}` : (it.url || it.text));
+    return textBlob(lines.join("\n\n"));
+  })();
+  try { await writeClip("text/plain", build); toast(files.length ? "Kopiert, Dateien als Links (7 Tage gültig)" : "Kopiert"); }
+  catch (e) { toast("Kopieren ging nicht: " + e.message); }
+}
+
 /* ---------- Anzeige ---------- */
 const I = {
   link: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
@@ -382,10 +497,10 @@ function itemHtml(it) {
         : BADGE[k] ? `<div class="ico ${k}">${BADGE[k]}</div>` : `<div class="ico">${I.file}</div>`;
     const title = it.title || it.name;
     body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${tag}${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}${it.share ? ` · <span class="shared">geteilt bis ${esc(fmtDate(it.share.expires))}</span>` : ""}</div>`;
-    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen") + (ROLE === "owner" ? btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)") : "");
+    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("copy", I.copy, k === "image" ? "Bild kopieren" : "Kopieren") + btn("dl", I.dl, "Herunterladen") + (ROLE === "owner" ? btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)") : "");
   }
   acts += btn("del", I.del, "Löschen");
-  return `<article class="item${fresh.has(it.id) ? " fresh" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
+  return `<article class="item${fresh.has(it.id) ? " fresh" : ""}${picked.has(it.id) ? " picked" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
 }
 const mine = () => (ROLE === "guest" ? items.filter((it) => it.guest === GUEST) : items).filter((it) => !pendingDel.has(it.id));
 function render() {
@@ -417,13 +532,18 @@ const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
 $("list").addEventListener("click", async (ev) => {
   const art = ev.target.closest(".item"); if (!art) return;
   const it = mine().find((x) => x.id === art.dataset.id); if (!it) return;
+  if (selecting) {
+    ev.preventDefault();
+    picked.has(it.id) ? picked.delete(it.id) : picked.add(it.id);
+    art.classList.toggle("picked", picked.has(it.id)); updateSel(); return;
+  }
   const b = ev.target.closest("button");
   if (!b) { if (ev.target.classList.contains("text")) ev.target.classList.toggle("open"); if (ev.target.closest(".ico.thumb")) openFile(it); return; }
-  if (b.classList.contains("copy")) copy(it.url || it.text);
+  if (b.classList.contains("copy")) copyItem(it);
   else if (b.classList.contains("open")) openFile(it);
   else if (b.classList.contains("dl")) download(it);
   else if (b.classList.contains("share")) openShare(it);
-  else if (b.classList.contains("del")) remove(it);
+  else if (b.classList.contains("del")) remove([it]);
   else if (b.classList.contains("play")) {
     const old = art.querySelector("audio"); if (old) return old.paused ? old.play() : old.pause();
     b.classList.add("spin");
@@ -454,6 +574,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 /* ---------- Sperren / Entsperren ---------- */
 function show(which) { ["lock", "setup", "app"].forEach((id) => ($(id).hidden = id !== which)); }
 function lock() {
+  selecting && setSelecting(false);
   TOKEN = null; ROLE = "owner"; GUEST = null; document.body.classList.remove("is-guest"); $("guests-dlg").open && $("guests-dlg").close(); cleaned = false; $("share-dlg").open && $("share-dlg").close(); store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
   blobs.forEach((u) => URL.revokeObjectURL(u)); blobs.clear(); $("list").innerHTML = "";
   show("lock"); $("pw").value = ""; setTimeout(() => $("pw").focus(), 50);
@@ -593,6 +714,17 @@ addEventListener("paste", (e) => {
   if (document.activeElement?.matches("input,textarea")) return;
   const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); $("input").value = t; $("input").focus(); }
 });
+
+$("sel-btn").addEventListener("click", () => setSelecting(!selecting));
+$("sel-all").addEventListener("click", () => {
+  const vis = [...document.querySelectorAll("#list .item")].map((a) => a.dataset.id);
+  const all = vis.every((id) => picked.has(id));
+  vis.forEach((id) => (all ? picked.delete(id) : picked.add(id))); render(); updateSel();
+});
+$("sel-dl").addEventListener("click", () => downloadMany(pickedItems()));
+$("sel-copy").addEventListener("click", () => copyMany(pickedItems()));
+$("sel-del").addEventListener("click", () => { const l = pickedItems(); picked.clear(); setSelecting(false); remove(l); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && selecting && !document.querySelector("dialog[open]")) setSelecting(false); });
 
 /* ---------- Start ---------- */
 (async () => {

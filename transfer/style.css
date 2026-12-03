@@ -117,7 +117,7 @@ main{padding-top:24px;padding-bottom:80px}
   .item{gap:10px;padding:10px 4px 10px 12px}
   .item+.item::before{left:62px}
   .acts .icon-btn{padding:6px}
-  .acts .icon-btn:not(.del):not(.play):nth-child(2){display:none}
+  .acts .dl{display:none}
   .player{grid-column:1/-1}
   .sync{display:none}
   .brand{font-size:17px}
@@ -172,3 +172,18 @@ main{padding-top:24px;padding-bottom:80px}
 @media (max-width:600px){#guests-btn{padding:6px 10px}#guests-btn svg{display:none}.for{font-size:13px}}
 .toast{display:flex;align-items:center;gap:14px}
 .toast button{border:0;background:none;color:inherit;font:600 14px var(--body);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+
+/* Auswahl */
+.selecting .item{cursor:pointer;user-select:none}
+.selecting .item .acts{visibility:hidden}
+.selecting .item .ico{position:relative}
+.selecting .item .ico::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--ln-2);background:color-mix(in srgb,var(--card) 55%,transparent)}
+.selecting .item.picked{background:var(--acc-soft)}
+.selecting .item.picked .ico::after{border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/22px no-repeat}
+.selbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:980px;padding:8px 8px 8px 18px;box-shadow:0 0 0 1px var(--ln),0 12px 40px rgba(0,0,0,.18);width:max-content;max-width:calc(100vw - 32px);font-size:14px;font-variant-numeric:tabular-nums}
+.selbar .sel-sp{width:8px}
+.btn.danger{color:var(--danger)}
+.btn.danger:not(:disabled):hover{border-color:var(--danger)}
+.selecting main{padding-bottom:120px}
+.selecting .toast{bottom:84px}
+@media (max-width:600px){.selbar{left:16px;right:16px;transform:none;width:auto;flex-wrap:wrap;border-radius:var(--r-md);padding:10px 12px;justify-content:space-between}.selbar .sel-sp{display:none}#sel-count{flex-basis:100%}}

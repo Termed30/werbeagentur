@@ -90,6 +90,7 @@
         <button data-f="guest" id="f-guest" role="tab" hidden>Gäste <i></i></button>
       </div>
       <input id="search" type="search" placeholder="Suchen">
+      <button class="btn small" id="sel-btn" type="button">Auswählen</button>
     </div>
 
     <div id="list" class="list"></div>
@@ -110,6 +111,14 @@
 <dialog id="share-dlg" class="dlg"><form method="dialog" id="share-body"></form></dialog>
 
 <div id="drop" class="drop" hidden><div>Loslassen zum Hochladen</div></div>
+<div id="selbar" class="selbar" hidden>
+  <span id="sel-count">0 ausgewählt</span>
+  <button class="btn small" id="sel-all" type="button">Alle</button>
+  <span class="sel-sp"></span>
+  <button class="btn small" id="sel-copy" type="button">Kopieren</button>
+  <button class="btn small primary" id="sel-dl" type="button">Herunterladen</button>
+  <button class="btn small danger" id="sel-del" type="button">Löschen</button>
+</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="app.js"></script>
