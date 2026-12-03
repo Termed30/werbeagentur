@@ -982,6 +982,35 @@ addEventListener("keydown", (e) => {
   if (map[k]) { e.preventDefault(); map[k](); }
 });
 
+/* ---------- Darstellung: Wie mein Gerät / Hell / Dunkel (wie termed.digital) ---------- */
+(() => {
+  const root = document.documentElement, btn = $("themeBtn"), menu = $("themeMenu");
+  const mode = () => root.dataset.theme || "system";
+  const show = () => {
+    btn.dataset.mode = mode();
+    menu.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === mode())));
+    const dark = mode() === "dark" || (mode() === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0a0a0b" : "#f5f5f7"));
+  };
+  const setMode = (m) => {
+    if (m === "system") { delete root.dataset.theme; try { localStorage.removeItem("theme"); } catch {} }
+    else { root.dataset.theme = m; try { localStorage.setItem("theme", m); } catch {} }
+    show();
+  };
+  const open = (on) => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) menu.querySelector('[aria-checked="true"]')?.focus(); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); open(menu.hidden); });
+  menu.addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) { setMode(b.dataset.mode); open(false); btn.focus(); } });
+  menu.addEventListener("keydown", (e) => {
+    const list = [...menu.querySelectorAll("[data-mode]")], i = list.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); list[(i + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length].focus(); }
+    if (e.key === "Escape") { e.stopPropagation(); open(false); btn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".theme-wrap")) open(false); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show);
+  addEventListener("storage", (e) => { if (e.key === "theme") { e.newValue ? (root.dataset.theme = e.newValue) : delete root.dataset.theme; show(); } });
+  show();
+})();
+
 /* ---------- Start ---------- */
 (async () => {
   const t = store.get(K.token) || store.get(K.token, sessionStorage);
