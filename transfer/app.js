@@ -233,7 +233,7 @@ function owner() {
 async function uploadFiles(files) {
   for (const f of files) {
     const row = queueRow(f.name);
-    const max = FILES ? 4096 : MAX_MB;
+    const max = FILES ? 20480 : MAX_MB;
     if (f.size > max * 1048576) { row.fail(`zu groß (${fmtSize(f.size)}, max. ${max >= 1024 ? max / 1024 + " GB" : max + " MB"})`); continue; }
     if (FILES) {
       try {
@@ -678,7 +678,7 @@ async function enter(token, remember, role = "owner", name = null, list = null) 
   $("input").placeholder = role === "guest" ? "Link oder Text für Tobias, oder Dateien hier reinziehen" : "Link oder Text einfügen, oder Dateien hier reinziehen";
   ENTRIES = list || (role === "owner" ? await loadVault() : []);
   await loadFiles();
-  $("file-hint").textContent = FILES ? "Alles bis 4 GB: Videos, PDF, Word, Bilder, WhatsApp-Sprachnachrichten · Strg+V geht auch" : "PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch";
+  $("file-hint").textContent = FILES ? "Alles bis 20 GB: Videos, PDF, Word, Bilder, WhatsApp-Sprachnachrichten · Strg+V geht auch" : "PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch";
   if (role === "owner" && ENTRIES.length) {
     // Zugang liegt nur auf diesem Gerät (alte Einrichtung)? Dann einmal online ablegen.
     try { await gh(cpath("vault.json"), {repo: SHARE_REPO}); } catch (e) { if (e.status === 404) saveVault(ENTRIES).then(() => toast("Zugang gespeichert, jetzt auf allen Geräten nur mit Passwort")).catch(() => {}); }
