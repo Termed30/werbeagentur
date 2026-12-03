@@ -170,3 +170,5 @@ main{padding-top:24px;padding-bottom:80px}
 .guest-list .none{color:var(--muted)}
 .dlg input[type=text]{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:var(--r-sm);padding:12px 14px;outline:none}
 @media (max-width:600px){#guests-btn{padding:6px 10px}#guests-btn svg{display:none}.for{font-size:13px}}
+.toast{display:flex;align-items:center;gap:14px}
+.toast button{border:0;background:none;color:inherit;font:600 14px var(--body);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}

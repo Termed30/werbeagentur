@@ -46,7 +46,14 @@ function device() {
   if (/Macintosh/.test(u)) return "Mac";
   return "Gerät";
 }
-function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2400); }
+function toast(t, action, onAction, ms = 2400) {
+  const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t);
+  if (action) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = action;
+    b.onclick = () => { el.hidden = true; onAction(); }; el.append(b);
+  }
+  toast.t = setTimeout(() => (el.hidden = true), ms);
+}
 function syncText(t) { $("sync").textContent = t || ""; }
 
 /* ---------- Verschlüsselung ---------- */
@@ -232,9 +239,14 @@ async function download(it) {
   try { const a = document.createElement("a"); a.href = await getBlob(it); a.download = it.name; document.body.append(a); a.click(); a.remove(); }
   catch (e) { toast("Download ging nicht: " + e.message); }
 }
-async function remove(it) {
-  const what = it.type === "file" ? `„${it.name}“` : it.type === "link" ? "diesen Link" : "diesen Text";
-  if (!confirm(`${what} endgültig löschen?`)) return;
+// Ein Klick löscht: Eintrag verschwindet sofort, 5 Sekunden lang lässt er sich zurückholen
+const pendingDel = new Map();
+function remove(it) {
+  pendingDel.set(it.id, setTimeout(() => { pendingDel.delete(it.id); reallyRemove(it); }, 5000));
+  render();
+  toast("Gelöscht", "Rückgängig", () => { clearTimeout(pendingDel.get(it.id)); pendingDel.delete(it.id); render(); }, 5000);
+}
+async function reallyRemove(it) {
   try {
     if (it.share) await removeShare(it, true);
     if (it.type === "file") {
@@ -242,8 +254,7 @@ async function remove(it) {
       catch (e) { if (e.status !== 404) throw e; }
     }
     await mutateIndex((l) => l.filter((x) => x.id !== it.id), "Eintrag gelöscht");
-    toast("Gelöscht");
-  } catch (e) { toast("Löschen ging nicht: " + e.message); }
+  } catch (e) { render(); toast("Löschen ging nicht: " + e.message); }
 }
 
 /* ---------- Teilen (wie WeTransfer, Ende-zu-Ende verschlüsselt) ---------- */
@@ -373,10 +384,10 @@ function itemHtml(it) {
     body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${tag}${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}${it.share ? ` · <span class="shared">geteilt bis ${esc(fmtDate(it.share.expires))}</span>` : ""}</div>`;
     acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen") + (ROLE === "owner" ? btn("share" + (it.share ? " on" : ""), I.share, it.share ? "Geteilt, Link anzeigen" : "Teilen (Link erstellen)") : "");
   }
-  if (ROLE === "owner" || it.by === GUEST) acts += btn("del", I.del, "Löschen");
+  acts += btn("del", I.del, "Löschen");
   return `<article class="item${fresh.has(it.id) ? " fresh" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
 }
-const mine = () => ROLE === "guest" ? items.filter((it) => it.guest === GUEST) : items;
+const mine = () => (ROLE === "guest" ? items.filter((it) => it.guest === GUEST) : items).filter((it) => !pendingDel.has(it.id));
 function render() {
   const all = mine();
   const counts = {all: all.length, link: 0, text: 0, audio: 0, image: 0, file: 0, guest: 0};
