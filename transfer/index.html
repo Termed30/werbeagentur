@@ -4,13 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://files.termed.digital http://127.0.0.1:*; media-src blob: https://files.termed.digital http://127.0.0.1:*; connect-src 'self' blob: https://api.github.com https://raw.githubusercontent.com https://files.termed.digital http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://files.termed.digital http://127.0.0.1:*; media-src blob: https://files.termed.digital http://127.0.0.1:*; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://files.termed.digital https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:*; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
-<script src="theme.js?v=202612031455"></script>
+<script src="theme.js?v=202612031510"></script>
 <title>Transfer · Termed</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Transfer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d1d1f'/%3E%3Cpath d='M12 16h14l-4-4M28 24H14l4 4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='10' r='2.4' fill='%232997ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=202612031455">
+<link rel="stylesheet" href="style.css?v=202612031510">
 </head>
 <body>
 
@@ -84,6 +90,7 @@
         <label class="btn" for="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>Dateien</label>
         <input id="file" type="file" multiple hidden>
         <label class="for" id="for-wrap" hidden>Für <select id="for"></select></label>
+        <label class="for" id="proj-wrap" hidden>Projekt <select id="proj"></select></label>
         <span class="hint"><span id="file-hint">PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch</span> · <kbd>?</kbd> Tastenkürzel</span>
         <button class="btn primary" id="send" type="submit">Speichern</button>
       </div>
@@ -98,6 +105,7 @@
         <button data-f="audio" role="tab">Audio <i></i></button>
         <button data-f="image" role="tab">Bilder <i></i></button>
         <button data-f="file" role="tab">Dokumente <i></i></button>
+        <button data-f="pkg" id="f-pkg" role="tab" hidden>Pakete <i></i></button>
         <button data-f="guest" id="f-guest" role="tab" hidden>Gäste <i></i></button>
       </div>
       <div class="tools-r">
@@ -110,6 +118,7 @@
       </div>
     </div>
 
+    <div class="projects" id="projects" hidden></div>
     <div id="list" class="list"></div>
     <p id="empty" class="empty" hidden>Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.</p>
   </main>
@@ -123,7 +132,35 @@
   <input id="g-pw" type="text" placeholder="Passwort für den Gast (mind. 10 Zeichen)" autocomplete="off" spellcheck="false">
   <p class="msg" id="guest-msg" hidden></p>
   <div class="row spread"><button class="btn" type="button" id="g-close">Schließen</button><button class="btn primary" id="g-add" type="submit">Gast anlegen</button></div>
+  <button class="link-btn" type="button" id="sc-btn">iPhone: aus WhatsApp direkt teilen (Kurzbefehl)</button>
 </form></dialog>
+
+<dialog id="pkg-dlg" class="dlg"><form id="pkg-form" autocomplete="off">
+  <h2>Als Paket teilen</h2>
+  <p class="sub" id="pkg-sub"></p>
+  <textarea id="pkg-text" rows="3" placeholder="Nachricht an den Empfänger (optional)"></textarea>
+  <label class="field">Gültig <select id="pkg-days"><option value="1">1 Tag</option><option value="7" selected>7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label>
+  <input id="pkg-pw" type="text" placeholder="Passwort für den Link (optional)" spellcheck="false" autocomplete="off">
+  <p class="msg" id="pkg-msg" hidden></p>
+  <div class="row spread"><button class="btn" type="button" id="pkg-cancel">Abbrechen</button><button class="btn primary" id="pkg-make" type="submit">Link erstellen</button></div>
+</form></dialog>
+
+<dialog id="sc-dlg" class="dlg"><div class="dlg-in">
+  <h2>iPhone-Kurzbefehl „Transfer“</h2>
+  <p class="sub">Damit erscheint „Transfer“ im Teilen-Menü von WhatsApp, Fotos, Safari und Dateien. Einmal einrichten, etwa 2 Minuten:</p>
+  <ol class="steps">
+    <li>App <b>Kurzbefehle</b> öffnen, neuer Kurzbefehl, Name <b>Transfer</b>.</li>
+    <li>Oben auf ⓘ, <b>Im Share-Sheet anzeigen</b> einschalten (Typen: alle).</li>
+    <li>Aktion <b>URL-Inhalt abrufen</b> hinzufügen: URL unten einfügen, Methode <b>PUT</b>, Header <b>X-Key</b> mit dem Schlüssel unten, Haupttext <b>Datei</b> = <b>Kurzbefehl-Eingabe</b>.</li>
+    <li>Fertig. In WhatsApp Sprachnachricht lange drücken, Weiterleiten, Teilen, <b>Transfer</b>. Nach ein paar Sekunden ist sie hier.</li>
+  </ol>
+  <label class="field">URL</label>
+  <div class="linkbox"><input id="sc-url" readonly><button class="btn" type="button" data-copy="sc-url">Kopieren</button></div>
+  <label class="field">Schlüssel (X-Key)</label>
+  <div class="linkbox"><input id="sc-key" readonly><button class="btn" type="button" data-copy="sc-key">Kopieren</button></div>
+  <p class="sub">Den Schlüssel nicht weitergeben: Wer ihn hat, kann hier Dateien ablegen.</p>
+  <div class="row"><button class="btn" type="button" id="sc-close">Schließen</button></div>
+</div></dialog>
 
 <dialog id="share-dlg" class="dlg"><form method="dialog" id="share-body"></form></dialog>
 
@@ -168,12 +205,14 @@
   <span id="sel-count">0 ausgewählt</span>
   <button class="btn small" id="sel-all" type="button">Alle</button>
   <span class="sel-sp"></span>
+  <select class="selsel owner-only" id="sel-proj" aria-label="Projekt zuweisen"></select>
+  <button class="btn small owner-only" id="sel-pkg" type="button">Als Paket teilen</button>
   <button class="btn small" id="sel-copy" type="button">Kopieren</button>
   <button class="btn small primary" id="sel-dl" type="button">Herunterladen</button>
   <button class="btn small danger" id="sel-del" type="button">Löschen</button>
 </div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=202612031455"></script>
+<script src="app.js?v=202612031510"></script>
 </body>
 </html>

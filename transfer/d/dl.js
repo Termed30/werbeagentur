@@ -42,25 +42,70 @@ const FILES = (() => {
 const fmtDate = (sec) => new Date(sec * 1000).toLocaleDateString("de-AT", {day: "numeric", month: "long"});
 async function bigShare(sid) {
   if (!/^[A-Za-z0-9_-]{20,40}$/.test(sid)) return fail("Link unvollständig", "Bitte den ganzen Link kopieren.");
-  let info;
-  try {
-    const r = await fetch(`${FILES}?s=${sid}&info=1`, {cache: "no-store", referrerPolicy: "no-referrer"});
-    if (r.status === 404) return fail("Link abgelaufen", "Diese Datei wurde gelöscht oder der Link ist nicht mehr gültig.");
+  let info, t = "";
+  const get = async () => {
+    const r = await fetch(`${FILES}?s=${sid}&info=1${t ? "&t=" + t : ""}`, {cache: "no-store", referrerPolicy: "no-referrer"});
+    if (r.status === 404) return null;
     if (!r.ok) throw new Error();
-    info = await r.json();
-  } catch { return fail("Laden ging nicht", "Keine Verbindung. Bitte später nochmal versuchen."); }
-  document.title = info.name + " · Termed";
-  $("name").textContent = info.title || info.name;
-  $("info").textContent = [info.title ? info.name : null, fmtSize(info.size), "verfügbar bis " + fmtDate(info.exp)].filter(Boolean).join(" · ");
-  $("dl").href = `${FILES}?s=${sid}`; $("dl").removeAttribute("download");
-  const type = SAFE.test(info.mime) && !/\.svg$/i.test(info.name) ? info.mime : "";
-  const src = `${FILES}?s=${sid}&inline=1`, pv = $("preview");
-  if (type.startsWith("image/") && info.size < 20 * 1048576) { const i = new Image(); i.src = src; i.alt = ""; i.className = "pv-img"; pv.append(i); }
-  else if (type.startsWith("audio/")) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src; a.className = "pv-audio"; pv.append(a); }
-  else if (type.startsWith("video/")) { const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = src; v.className = "pv-img"; pv.append(v); }
+    return r.json();
+  };
+  try { info = await get(); } catch { return fail("Laden ging nicht", "Keine Verbindung. Bitte später nochmal versuchen."); }
+  if (!info) return fail("Link abgelaufen", "Diese Dateien wurden gelöscht oder der Link ist nicht mehr gültig.");
+  document.querySelector(".foot span").textContent = "Sicher übertragen";
+  if (info.locked) {
+    // Passwortgeschützt: erst entsperren, dann Liste zeigen
+    $("state").innerHTML = `<h1>${info.count > 1 ? info.count + " Dateien" : "Datei"} für dich</h1><p class="sub">${info.from ? esc(info.from) + " hat den Link mit einem Passwort geschützt." : "Dieser Link ist mit einem Passwort geschützt."}</p><form id="pwf" class="pwf"><input id="pwi" type="password" placeholder="Passwort" autocomplete="off" required><button class="btn primary big" type="submit">Öffnen</button><p class="msg" id="pwm" hidden></p></form>`;
+    $("pwi").focus();
+    await new Promise((done) => $("pwf").addEventListener("submit", async (e) => {
+      e.preventDefault(); $("pwm").hidden = true;
+      const r = await fetch(`${FILES}?s=${sid}&unlock=1`, {method: "POST", body: JSON.stringify({pw: $("pwi").value})}).catch(() => null);
+      if (!r || !r.ok) { $("pwm").textContent = r && r.status === 403 ? "Passwort stimmt nicht." : "Keine Verbindung."; $("pwm").hidden = false; $("pwi").select(); return; }
+      t = (await r.json()).t; info = await get(); done();
+    }));
+    if (!info) return fail("Link abgelaufen", "Diese Dateien wurden gelöscht oder der Link ist nicht mehr gültig.");
+  }
+  const files = info.files || [{i: 0, name: info.name, size: info.size, mime: info.mime, title: info.title}];
+  const link = (f, inline) => `${FILES}?s=${sid}&f=${f.i}${t ? "&t=" + t : ""}${inline ? "&inline=1" : ""}`;
+  const typeOf = (f) => SAFE.test(f.mime) && !/\.svg$/i.test(f.name) ? f.mime : "";
+  const total = files.reduce((a, f) => a + f.size, 0);
+  $("info").textContent = [files.length > 1 ? files.length + " Dateien" : (files[0].title ? files[0].name : null), fmtSize(total), "verfügbar bis " + fmtDate(info.exp)].filter(Boolean).join(" · ");
+  if (info.from) document.querySelector(".from").textContent = `${info.from} hat dir ${files.length > 1 ? "Dateien" : "eine Datei"} geschickt`;
+  else if (files.length > 1) document.querySelector(".from").textContent = "Tobias hat dir Dateien geschickt";
+  const pv = $("preview");
+  if (info.msg) { const m = document.createElement("p"); m.className = "note"; m.textContent = info.msg; pv.before(m); }
+  if (files.length === 1) {
+    const f = files[0], type = typeOf(f), src = link(f, true);
+    document.title = f.name + " · Termed"; $("name").textContent = f.title || f.name;
+    $("dl").href = link(f); $("dl").removeAttribute("download");
+    if (type.startsWith("image/") && f.size < 20 * 1048576) { const i = new Image(); i.src = src; i.alt = ""; i.className = "pv-img"; pv.append(i); }
+    else if (type.startsWith("audio/")) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src; a.className = "pv-audio"; pv.append(a); }
+    else if (type.startsWith("video/")) { const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = src; v.className = "pv-img"; pv.append(v); }
+  } else {
+    document.title = files.length + " Dateien · Termed"; $("name").textContent = files.length + " Dateien";
+    const ul = document.createElement("ul"); ul.className = "files";
+    for (const f of files) {
+      const li = document.createElement("li"), type = typeOf(f);
+      const th = document.createElement("span"); th.className = "fth";
+      if (type.startsWith("image/") && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; th.append(i); }
+      else th.textContent = (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
+      const tx = document.createElement("span"); tx.className = "ftx";
+      const n = document.createElement("b"); n.textContent = f.title || f.name;
+      const z = document.createElement("small"); z.textContent = fmtSize(f.size);
+      tx.append(n, z);
+      const a = document.createElement("a"); a.className = "btn small"; a.href = link(f); a.textContent = "Laden";
+      li.append(th, tx, a); ul.append(li);
+    }
+    pv.append(ul);
+    $("dl").textContent = `Alle ${files.length} herunterladen`; $("dl").href = "#";
+    $("dl").addEventListener("click", async (e) => {
+      e.preventDefault();
+      for (const f of files) { const a = document.createElement("a"); a.href = link(f); a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); await new Promise((r) => setTimeout(r, 900)); }
+    });
+  }
   document.querySelector(".foot span").textContent = "Sicher übertragen";
   $("state").hidden = true; $("file").hidden = false;
 }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
 (async () => {
   const h = new URLSearchParams(location.search).get("h");
