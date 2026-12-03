@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /transfer/
 Sitemap: https://termed.digital/sitemap.xml

@@ -1,0 +1,414 @@
+"use strict";
+/* Termed Transfer: Links, Texte, Sprachnachrichten und Dateien zwischen Geräten.
+   Speicher: privates GitHub-Repo, Zugriff über einen Fine-grained-Token,
+   der nur verschlüsselt (Passwort, PBKDF2 + AES-GCM) in vault.json liegt. */
+
+const OWNER = "Termed30", REPO = "termed-transfer-data";
+const MAX_MB = 45, INLINE_TEXT = 20000, POLL_MS = 20000, IDLE_LOCK_MS = 30 * 60 * 1000;
+const K = {vault: "tt-vault", token: "tt-token"};
+const $ = (id) => document.getElementById(id);
+
+const API = (() => {
+  const p = new URLSearchParams(location.search).get("api");
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  return local && p && /^http:\/\/127\.0\.0\.1:\d+$/.test(p) ? p : "https://api.github.com";
+})();
+
+const store = {
+  get(k, s = localStorage) { try { return s.getItem(k); } catch { return null; } },
+  set(k, v, s = localStorage) { try { s.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
+};
+
+let TOKEN = null, REMEMBER = false;
+let items = [], indexSha = null, filter = "all", query = "";
+let seen = new Set(), fresh = new Set();
+const blobs = new Map();
+
+/* ---------- Hilfen ---------- */
+const enc = (s) => new TextEncoder().encode(s);
+const b64 = (buf) => { let s = "", a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtSize = (n) => n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1).replace(".", ",") + " MB";
+const time = (d) => d.toLocaleTimeString("de-AT", {hour: "2-digit", minute: "2-digit"});
+function device() {
+  const u = navigator.userAgent;
+  if (/iPhone/.test(u)) return "iPhone";
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "iPad";
+  if (/Android/.test(u)) return "Android";
+  if (/Windows/.test(u)) return "Windows-PC";
+  if (/Macintosh/.test(u)) return "Mac";
+  return "Gerät";
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2400); }
+function syncText(t) { $("sync").textContent = t || ""; }
+
+/* ---------- Verschlüsselung ---------- */
+async function keyFrom(pw, salt, iter) {
+  const base = await crypto.subtle.importKey("raw", enc(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+async function seal(token, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, await keyFrom(pw, salt, iter), enc(token));
+  return {v: 1, iter, salt: b64(salt), iv: b64(iv), ct: b64(ct)};
+}
+async function open_(vault, pw) {
+  const key = await keyFrom(pw, unb64(vault.salt), vault.iter);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(vault.iv)}, key, unb64(vault.ct));
+  return new TextDecoder().decode(pt);
+}
+async function loadVault() {
+  try { const r = await fetch("vault.json", {cache: "no-store"}); if (r.ok) return await r.json(); } catch {}
+  const l = store.get(K.vault); return l ? JSON.parse(l) : null;
+}
+
+/* ---------- GitHub ---------- */
+class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+async function gh(path, {method = "GET", body, raw, token = TOKEN} = {}) {
+  const r = await fetch(`${API}/repos/${OWNER}/${REPO}${path}`, {
+    method, cache: "no-store",
+    headers: {Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", ...(body ? {"Content-Type": "application/json"} : {})},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) { onAuthFail(); throw new ApiError(401, "Schlüssel ungültig"); }
+  if (!r.ok) throw new ApiError(r.status, `GitHub ${r.status}`);
+  return raw ? r.blob() : r.status === 204 ? null : r.json();
+}
+const cpath = (p) => "/contents/" + p.split("/").map(encodeURIComponent).join("/");
+
+async function readIndex() {
+  const j = await gh(cpath("items.json"));
+  const data = JSON.parse(new TextDecoder().decode(unb64(j.content)));
+  return {list: data.items || [], sha: j.sha};
+}
+async function mutateIndex(fn, msg) {
+  for (let i = 0; i < 5; i++) {
+    const {list, sha} = await readIndex();
+    const next = fn(list.slice());
+    try {
+      const r = await gh(cpath("items.json"), {method: "PUT", body: {message: msg, sha, content: b64(enc(JSON.stringify({items: next}, null, 1)))}});
+      items = next; indexSha = r.content.sha; render(); return;
+    } catch (e) { if (e.status !== 409 && e.status !== 422) throw e; await new Promise((r) => setTimeout(r, 300 + i * 400)); }
+  }
+  throw new Error("Verzeichnis konnte nicht gespeichert werden");
+}
+
+function putFile(path, base64, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", `${API}/repos/${OWNER}/${REPO}${cpath(path)}`);
+    x.setRequestHeader("Authorization", `Bearer ${TOKEN}`);
+    x.setRequestHeader("Accept", "application/vnd.github+json");
+    x.setRequestHeader("Content-Type", "application/json");
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => {
+      if (x.status === 401) { onAuthFail(); return reject(new ApiError(401, "Schlüssel ungültig")); }
+      x.status < 300 ? resolve(JSON.parse(x.responseText)) : reject(new ApiError(x.status, `GitHub ${x.status}`));
+    };
+    x.onerror = () => reject(new Error("Keine Verbindung"));
+    x.send(JSON.stringify({message: "Datei: " + path.split("/").pop(), content: base64}));
+  });
+}
+
+/* ---------- Dateitypen ---------- */
+const EXT = {
+  audio: "opus ogg oga m4a mp3 wav aac amr flac weba", image: "jpg jpeg png gif webp heic heif svg avif",
+  video: "mp4 mov m4v webm avi mkv", pdf: "pdf", doc: "doc docx odt rtf pages txt md", sheet: "xls xlsx csv numbers ods", slides: "ppt pptx key odp", zip: "zip rar 7z",
+};
+const MIME = {opus: "audio/ogg", ogg: "audio/ogg", oga: "audio/ogg", m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav", aac: "audio/aac", pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", heic: "image/heic", txt: "text/plain", md: "text/plain", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm"};
+const ext = (n) => (n.match(/\.([a-z0-9]+)$/i)?.[1] || "").toLowerCase();
+function kindOf(name, mime = "") {
+  const e = ext(name);
+  for (const [k, list] of Object.entries(EXT)) if (list.split(" ").includes(e)) return k;
+  if (mime.startsWith("audio/")) return "audio";
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  return "other";
+}
+function waTitle(name) {
+  let m = name.match(/^PTT-(\d{4})(\d{2})(\d{2})-WA/i);
+  if (m) return {title: "WhatsApp-Sprachnachricht", note: `${+m[3]}.${+m[2]}.${m[1]}`};
+  m = name.match(/WhatsApp (?:Audio|Ptt) (\d{4})-(\d{2})-(\d{2}) (?:at|um) (\d{1,2})\.(\d{2})/i);
+  if (m) return {title: "WhatsApp-Sprachnachricht", note: `${+m[3]}.${+m[2]}.${m[1]}, ${m[4]}:${m[5]}`};
+  return null;
+}
+const filterOf = (it) => it.type === "link" ? "link" : it.type === "text" ? "text" : it.kind === "audio" ? "audio" : it.kind === "image" ? "image" : "file";
+
+/* ---------- Hochladen ---------- */
+async function uploadFiles(files) {
+  for (const f of files) {
+    const row = queueRow(f.name);
+    if (f.size > MAX_MB * 1048576) { row.fail(`zu groß (${fmtSize(f.size)}, max. ${MAX_MB} MB)`); continue; }
+    try {
+      const base = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f); });
+      const now = new Date(), id = uid();
+      const safe = f.name.replace(/[^\w.\- äöüÄÖÜß()]+/g, "_").slice(-90) || "datei";
+      const path = `files/${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}/${id}-${safe}`;
+      const r = await putFile(path, base, (p) => row.progress(p * 0.9));
+      const kind = kindOf(f.name, f.type);
+      const wa = kind === "audio" ? waTitle(f.name) : null;
+      const it = {id, type: "file", kind, name: f.name, title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), from: device()};
+      await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
+      seen.add(id); row.done();
+    } catch (e) { row.fail(e.message); }
+  }
+}
+async function addEntry(raw) {
+  const v = raw.trim(); if (!v) return;
+  const isUrl = /^(https?:\/\/|www\.)\S+$/i.test(v);
+  const now = new Date(), id = uid();
+  if (!isUrl && v.length > INLINE_TEXT) return uploadFiles([new File([v], `Text ${now.toLocaleDateString("de-AT")}.txt`, {type: "text/plain"})]);
+  const it = isUrl ? {id, type: "link", url: /^www\./i.test(v) ? "https://" + v : v, at: now.toISOString(), from: device()}
+                   : {id, type: "text", text: v, at: now.toISOString(), from: device()};
+  seen.add(id);
+  await mutateIndex((l) => [it, ...l], isUrl ? "Link" : "Text");
+}
+function queueRow(name) {
+  const li = document.createElement("li");
+  li.innerHTML = `<span>${esc(name)}</span><span class="st">0 %</span><span class="bar"><i></i></span>`;
+  $("queue").prepend(li);
+  const st = li.querySelector(".st"), bar = li.querySelector(".bar i");
+  return {
+    progress(p) { st.textContent = Math.round(p * 100) + " %"; bar.style.width = p * 100 + "%"; },
+    done() { this.progress(1); st.textContent = "fertig"; setTimeout(() => li.remove(), 1500); },
+    fail(m) { st.textContent = m; st.className = "st err"; li.querySelector(".bar").remove(); setTimeout(() => li.remove(), 8000); },
+  };
+}
+
+/* ---------- Dateien öffnen ---------- */
+async function getBlob(it) {
+  if (blobs.has(it.id)) return blobs.get(it.id);
+  const b = await gh(cpath(it.path), {raw: true});
+  const url = URL.createObjectURL(new Blob([b], {type: it.mime || MIME[ext(it.name)] || "application/octet-stream"}));
+  blobs.set(it.id, url); return url;
+}
+async function openFile(it) {
+  const viewable = ["pdf", "image", "video", "audio"].includes(it.kind) || /^text\//.test(it.mime);
+  if (!viewable) return download(it);
+  const w = window.open("", "_blank");
+  try { const u = await getBlob(it); if (w) w.location = u; else location.assign(u); } catch (e) { w?.close(); toast("Öffnen ging nicht: " + e.message); }
+}
+async function download(it) {
+  try { const a = document.createElement("a"); a.href = await getBlob(it); a.download = it.name; document.body.append(a); a.click(); a.remove(); }
+  catch (e) { toast("Download ging nicht: " + e.message); }
+}
+async function remove(it) {
+  const what = it.type === "file" ? `„${it.name}“` : it.type === "link" ? "diesen Link" : "diesen Text";
+  if (!confirm(`${what} endgültig löschen?`)) return;
+  try {
+    if (it.type === "file") {
+      try { await gh(cpath(it.path), {method: "DELETE", body: {message: "Gelöscht: " + it.name, sha: it.sha}}); }
+      catch (e) { if (e.status !== 404) throw e; }
+    }
+    await mutateIndex((l) => l.filter((x) => x.id !== it.id), "Eintrag gelöscht");
+    toast("Gelöscht");
+  } catch (e) { toast("Löschen ging nicht: " + e.message); }
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Kopiert"); } catch { toast("Kopieren nicht erlaubt"); } }
+
+/* ---------- Anzeige ---------- */
+const I = {
+  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9"/></svg>',
+  audio: '<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>',
+  video: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>',
+  file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
+  dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+};
+const BADGE = {pdf: "PDF", doc: "DOC", sheet: "XLS", slides: "PPT", zip: "ZIP"};
+function dayLabel(d) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const diff = Math.round((t - x) / 864e5);
+  if (diff === 0) return "Heute";
+  if (diff === 1) return "Gestern";
+  return x.toLocaleDateString("de-AT", {weekday: "long", day: "numeric", month: "long", ...(x.getFullYear() !== t.getFullYear() ? {year: "numeric"} : {})});
+}
+function btn(cls, icon, title) { return `<button class="icon-btn ${cls}" type="button" title="${title}" aria-label="${title}">${icon}</button>`; }
+function itemHtml(it) {
+  const d = new Date(it.at), meta = [time(d), it.from].filter(Boolean);
+  let ico, body, acts;
+  if (it.type === "link") {
+    let host = it.url; try { const u = new URL(it.url); host = u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname : ""); } catch {}
+    ico = `<div class="ico link">${I.link}</div>`;
+    body = `<div class="title"><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="${esc(it.url)}">${esc(host)}</a></div><div class="meta">${esc(meta.join(" · "))}</div>`;
+    acts = btn("copy", I.copy, "Link kopieren") + `<a class="icon-btn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" title="Öffnen" aria-label="Öffnen">${I.open}</a>`;
+  } else if (it.type === "text") {
+    ico = `<div class="ico">${I.text}</div>`;
+    body = `<div class="text" title="Klicken zum Aufklappen">${esc(it.text)}</div><div class="meta">${esc(meta.join(" · "))}</div>`;
+    acts = btn("copy", I.copy, "Text kopieren");
+  } else {
+    const k = it.kind;
+    ico = k === "image" ? `<div class="ico thumb">${I.image}</div>` : k === "audio" ? `<div class="ico audio">${I.audio}</div>` : k === "video" ? `<div class="ico">${I.video}</div>`
+        : BADGE[k] ? `<div class="ico ${k}">${BADGE[k]}</div>` : `<div class="ico">${I.file}</div>`;
+    const title = it.title || it.name;
+    body = `<div class="title" title="${esc(it.name)}">${esc(title)}</div><div class="meta">${esc([it.note, fmtSize(it.size), ...meta].filter(Boolean).join(" · "))}</div>`;
+    acts = (k === "audio" ? btn("play", I.play, "Abspielen") : btn("open", I.open, "Öffnen")) + btn("dl", I.dl, "Herunterladen");
+  }
+  acts += btn("del", I.del, "Löschen");
+  return `<article class="item${fresh.has(it.id) ? " fresh" : ""}" data-id="${esc(it.id)}">${ico}<div class="body">${body}</div><div class="acts">${acts}</div></article>`;
+}
+function render() {
+  const counts = {all: items.length, link: 0, text: 0, audio: 0, image: 0, file: 0};
+  items.forEach((it) => counts[filterOf(it)]++);
+  document.querySelectorAll("#filters button").forEach((b) => { b.querySelector("i").textContent = counts[b.dataset.f] || ""; b.classList.toggle("on", b.dataset.f === filter); });
+  const q = query.toLowerCase();
+  const shown = items.filter((it) => (filter === "all" || filterOf(it) === filter) && (!q || [it.name, it.title, it.text, it.url, it.from, it.note].join(" ").toLowerCase().includes(q)));
+  let html = "", last = "";
+  for (const it of shown) {
+    const day = dayLabel(it.at);
+    if (day !== last) { html += (last ? "</div>" : "") + `<h2 class="day">${esc(day)}</h2><div class="items">`; last = day; }
+    html += itemHtml(it);
+  }
+  $("list").innerHTML = html + (last ? "</div>" : "");
+  $("empty").hidden = shown.length > 0;
+  $("empty").textContent = items.length ? "Nichts gefunden." : "Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.";
+  document.querySelectorAll(".ico.thumb").forEach((el) => thumbObs.observe(el));
+}
+const thumbObs = new IntersectionObserver((es) => es.forEach(async (e) => {
+  if (!e.isIntersecting) return; thumbObs.unobserve(e.target);
+  const it = items.find((x) => x.id === e.target.closest(".item")?.dataset.id);
+  if (!it || it.size > 8 * 1048576 || /heic|heif/i.test(ext(it.name))) return;
+  try { e.target.innerHTML = `<img alt="" src="${await getBlob(it)}">`; } catch {}
+}), {rootMargin: "200px"});
+
+$("list").addEventListener("click", async (ev) => {
+  const art = ev.target.closest(".item"); if (!art) return;
+  const it = items.find((x) => x.id === art.dataset.id); if (!it) return;
+  const b = ev.target.closest("button");
+  if (!b) { if (ev.target.classList.contains("text")) ev.target.classList.toggle("open"); if (ev.target.closest(".ico.thumb")) openFile(it); return; }
+  if (b.classList.contains("copy")) copy(it.url || it.text);
+  else if (b.classList.contains("open")) openFile(it);
+  else if (b.classList.contains("dl")) download(it);
+  else if (b.classList.contains("del")) remove(it);
+  else if (b.classList.contains("play")) {
+    const old = art.querySelector("audio"); if (old) return old.paused ? old.play() : old.pause();
+    b.classList.add("spin");
+    try { const a = document.createElement("audio"); a.className = "player"; a.controls = true; a.src = await getBlob(it); art.append(a); a.play().catch(() => {}); }
+    catch (e) { toast("Abspielen ging nicht: " + e.message); }
+    b.classList.remove("spin");
+  }
+});
+
+/* ---------- Laden / Abgleich ---------- */
+async function refresh(manual) {
+  if (!TOKEN) return;
+  manual && $("refresh").classList.add("spin");
+  try {
+    const {list, sha} = await readIndex();
+    if (sha !== indexSha) {
+      if (indexSha) list.forEach((it) => { if (!seen.has(it.id)) fresh.add(it.id); });
+      list.forEach((it) => seen.add(it.id));
+      items = list; indexSha = sha; render();
+    }
+    syncText("aktuell · " + time(new Date()));
+  } catch (e) { if (e.status !== 401) syncText("offline"); }
+  $("refresh").classList.remove("spin");
+}
+setInterval(() => { if (TOKEN && !document.hidden) refresh(); }, POLL_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+
+/* ---------- Sperren / Entsperren ---------- */
+function show(which) { ["lock", "setup", "app"].forEach((id) => ($(id).hidden = id !== which)); }
+function lock() {
+  TOKEN = null; store.del(K.token); items = []; indexSha = null; seen.clear(); fresh.clear();
+  blobs.forEach((u) => URL.revokeObjectURL(u)); blobs.clear(); $("list").innerHTML = "";
+  show("lock"); $("pw").value = ""; setTimeout(() => $("pw").focus(), 50);
+}
+function onAuthFail() {
+  lock(); unlockMsg("Der GitHub-Schlüssel gilt nicht mehr (abgelaufen oder gelöscht). Bitte „Neu einrichten“.");
+}
+function unlockMsg(t, ok) { const m = $("unlock-msg"); m.textContent = t || ""; m.hidden = !t; m.classList.toggle("ok", !!ok); }
+async function enter(token, remember) {
+  TOKEN = token; REMEMBER = remember;
+  remember ? store.set(K.token, token) : store.set(K.token, token, sessionStorage);
+  show("app"); syncText("lädt …"); await refresh(); $("input").focus();
+}
+$("unlock-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); unlockMsg(""); const b = $("unlock-btn"); b.disabled = true; b.textContent = "Prüfe …";
+  try {
+    const v = await loadVault(); if (!v) { show("setup"); return; }
+    const t = await open_(v, $("pw").value);
+    await enter(t, $("remember").checked);
+  } catch { unlockMsg("Passwort stimmt nicht."); $("pw").select(); }
+  finally { b.disabled = false; b.textContent = "Entsperren"; }
+});
+$("lock-btn").addEventListener("click", lock);
+$("to-setup").addEventListener("click", () => { show("setup"); $("to-lock").hidden = false; });
+$("to-lock").addEventListener("click", () => show("lock"));
+
+function setupMsg(t) { const m = $("setup-msg"); m.textContent = t || ""; m.hidden = !t; }
+$("setup-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); setupMsg("");
+  const tok = $("token").value.trim().replace(/\s/g, ""), p1 = $("pw1").value, p2 = $("pw2").value;
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) return setupMsg("Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit „github_pat_“).");
+  if (p1.length < 10) return setupMsg("Passwort bitte mindestens 10 Zeichen.");
+  if (p1 !== p2) return setupMsg("Die Passwörter sind nicht gleich.");
+  const b = $("setup-btn"); b.disabled = true; b.textContent = "Prüfe …";
+  try {
+    await gh(cpath("items.json"), {token: tok});
+    const v = await seal(tok, p1);
+    store.set(K.vault, JSON.stringify(v));
+    $("vault-text").value = JSON.stringify(v);
+    $("setup-form").hidden = true; $("vault-out").hidden = false; $("to-lock").hidden = true; document.querySelector(".steps").hidden = true;
+    TOKEN = tok;
+  } catch (e) {
+    setupMsg(e.status === 404 || e.status === 403 ? "Der Schlüssel darf das Repo nicht sehen. Bei GitHub „Only select repositories → termed-transfer-data“ und „Contents: Read and write“ einstellen."
+           : e.status === 401 ? "GitHub kennt diesen Schlüssel nicht." : "Prüfen ging nicht: " + e.message);
+  } finally { b.disabled = false; b.textContent = "Prüfen und speichern"; }
+});
+$("vault-copy").addEventListener("click", () => copy($("vault-text").value));
+$("vault-done").addEventListener("click", () => { $("setup-form").hidden = false; $("vault-out").hidden = true; $("setup-form").reset(); enter(TOKEN, false); });
+
+let idle = Date.now();
+["pointerdown", "keydown", "scroll"].forEach((e) => addEventListener(e, () => (idle = Date.now()), {passive: true}));
+setInterval(() => { if (TOKEN && !REMEMBER && Date.now() - idle > IDLE_LOCK_MS) { lock(); unlockMsg("Nach 30 Minuten ohne Nutzung automatisch gesperrt.", true); } }, 30000);
+
+/* ---------- Eingabe, Ziehen, Einfügen ---------- */
+$("composer").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); const v = $("input").value; if (!v.trim()) return;
+  const b = $("send"); b.disabled = true;
+  try { await addEntry(v); $("input").value = ""; toast("Gespeichert"); } catch (e) { toast("Speichern ging nicht: " + e.message); }
+  b.disabled = false;
+});
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("composer").requestSubmit(); } });
+$("file").addEventListener("change", (e) => { uploadFiles([...e.target.files]); e.target.value = ""; });
+document.querySelectorAll("#filters button").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
+$("search").addEventListener("input", (e) => { query = e.target.value; render(); });
+$("refresh").addEventListener("click", () => refresh(true));
+
+let dragDepth = 0;
+const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragenter", (e) => { if (!TOKEN || !hasFiles(e)) return; e.preventDefault(); dragDepth++; $("drop").hidden = false; $("composer").classList.add("over"); });
+addEventListener("dragover", (e) => { if (TOKEN && hasFiles(e)) e.preventDefault(); });
+addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("drop").hidden = true; $("composer").classList.remove("over"); } });
+addEventListener("drop", (e) => {
+  if (!TOKEN) return; e.preventDefault(); dragDepth = 0; $("drop").hidden = true; $("composer").classList.remove("over");
+  const files = [...(e.dataTransfer?.files || [])];
+  if (files.length) return uploadFiles(files);
+  const t = e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain");
+  if (t) { $("input").value = t; $("input").focus(); }
+});
+addEventListener("paste", (e) => {
+  if (!TOKEN) return;
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); uploadFiles(files); return; }
+  if (document.activeElement?.matches("input,textarea")) return;
+  const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); $("input").value = t; $("input").focus(); }
+});
+
+/* ---------- Start ---------- */
+(async () => {
+  const t = store.get(K.token) || store.get(K.token, sessionStorage);
+  if (t) { REMEMBER = !!store.get(K.token); return enter(t, REMEMBER); }
+  const v = await loadVault();
+  if (v) { show("lock"); $("pw").focus(); } else show("setup");
+})();
