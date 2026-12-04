@@ -216,6 +216,8 @@ async function bigUpload(f, row, extra) {
   while (off < f.size) {
     try {
       const r = await putChunk(id, off, f.slice(off, off + chunk), (n) => row.progress((off + n) / f.size * 0.97));
+      // Nur weitermachen, wenn der Server den Stand wirklich bestätigt (leere Antworten nicht als „fertig“ werten)
+      if (typeof r.have !== "number") throw Object.assign(new Error("Server-Antwort unvollständig"), {status: 502});
       off = r.have; tries = 0;
     } catch (e) {
       if (e.status === 409 && typeof e.have === "number") { off = e.have; continue; }
@@ -225,6 +227,9 @@ async function bigUpload(f, row, extra) {
       try { off = (await fs({a: "status", id})).have; } catch {}
     }
   }
+  // Schlussprüfung: erst ins Verzeichnis, wenn der Server die ganze Datei hat
+  const st = await fs({a: "status", id});
+  if (!st.done || st.have !== f.size) throw new Error(`Upload unvollständig (${fmtSize(st.have)} von ${fmtSize(f.size)}), bitte nochmal hochladen`);
   return id;
 }
 
@@ -1239,7 +1244,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612041115", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612041518", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1288,7 +1293,7 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041115").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041518").catch(() => {});
 
 /* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
 let openFolder = null;

@@ -86,7 +86,21 @@ async function bigShare(sid) {
     const kindOf = (f) => { const t = typeOf(f); return t.startsWith("video/") ? "video" : t.startsWith("image/") ? "image" : t.startsWith("audio/") ? "audio" : t === "text/plain" ? "text" : ""; };
     const extOf = (f) => (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
     let videoThumbs = 0;
+    // Bereiche, z. B. „Fertige Videos“ und „Rohmaterial“ (vom Server mitgeschickt)
+    const secs = Array.isArray(info.sections) ? info.sections : [];
+    let secStart = 0; const secAt = new Map();
+    for (const sct of secs) { secAt.set(secStart, sct); secStart += sct.n; }
     files.forEach((f, idx) => {
+      if (secAt.has(idx)) {
+        const sct = secAt.get(idx), part = files.slice(idx, idx + sct.n);
+        const h = document.createElement("li"); h.className = "fsec";
+        const t = document.createElement("b"); t.textContent = sct.t;
+        const c = document.createElement("small"); c.textContent = `${part.length} ${part.length === 1 ? "Datei" : "Dateien"} · ${fmtSize(part.reduce((a, x) => a + x.size, 0))}`;
+        const all = document.createElement("button"); all.type = "button"; all.className = "btn small"; all.textContent = "Alle laden";
+        all.addEventListener("click", async () => { for (const x of part) { const a = document.createElement("a"); a.href = link(x); a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); await new Promise((r) => setTimeout(r, 900)); } });
+        const tx = document.createElement("span"); tx.className = "ftx"; tx.append(t, c);
+        h.append(tx, all); ul.append(h);
+      }
       const li = document.createElement("li"), kind = kindOf(f);
       const th = document.createElement("span"); th.className = "fth";
       if (kind === "image" && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; i.onerror = () => (th.textContent = extOf(f)); th.append(i); }
