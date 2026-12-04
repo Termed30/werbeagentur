@@ -83,18 +83,73 @@ async function bigShare(sid) {
   } else {
     document.title = (info.ptitle || files.length + " Dateien") + " · Termed"; $("name").textContent = info.ptitle || files.length + " Dateien";
     const ul = document.createElement("ul"); ul.className = "files";
-    for (const f of files) {
-      const li = document.createElement("li"), type = typeOf(f);
+    const kindOf = (f) => { const t = typeOf(f); return t.startsWith("video/") ? "video" : t.startsWith("image/") ? "image" : t.startsWith("audio/") ? "audio" : t === "text/plain" ? "text" : ""; };
+    const extOf = (f) => (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
+    let videoThumbs = 0;
+    files.forEach((f, idx) => {
+      const li = document.createElement("li"), kind = kindOf(f);
       const th = document.createElement("span"); th.className = "fth";
-      if (type.startsWith("image/") && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; i.onerror = () => (th.textContent = (f.name.split(".").pop() || "").toUpperCase().slice(0, 4)); th.append(i); }
-      else th.textContent = (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
+      if (kind === "image" && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; i.onerror = () => (th.textContent = extOf(f)); th.append(i); }
+      else if (kind === "video" && videoThumbs++ < 24) {
+        // Standbild aus dem Video: lädt nur den Dateikopf und ein Bild, nicht die ganze Datei
+        const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "metadata"; v.tabIndex = -1; v.src = link(f, true) + "#t=0.5";
+        v.onerror = () => (th.textContent = extOf(f)); th.classList.add("play"); th.append(v);
+      }
+      else th.textContent = extOf(f);
       const tx = document.createElement("span"); tx.className = "ftx";
       const n = document.createElement("b"); n.textContent = f.title || f.name;
       const z = document.createElement("small"); z.textContent = fmtSize(f.size);
       tx.append(n, z);
+      const open = document.createElement("button"); open.type = "button"; open.className = "fopen";
+      open.setAttribute("aria-label", `Vorschau: ${f.title || f.name}`); open.append(th, tx);
+      open.addEventListener("click", () => quickLook(idx, open));
       const a = document.createElement("a"); a.className = "btn small"; a.href = link(f); a.textContent = "Laden";
-      li.append(th, tx, a); ul.append(li);
+      li.append(open, a); ul.append(li);
+    });
+
+    /* Vorschau wie Quick Look: Datei antippen, ansehen, mit Pfeilen weiterblättern */
+    const ql = document.createElement("dialog"); ql.className = "ql"; ql.setAttribute("aria-label", "Vorschau");
+    ql.innerHTML = `<header class="ql-bar"><button type="button" class="ql-btn ql-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="ql-title"><b></b><small></small></div><a class="btn small ql-dl">Laden</a></header><div class="ql-stage"></div><footer class="ql-nav"><button type="button" class="ql-btn ql-prev" aria-label="Vorherige Datei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ql-count"></span><button type="button" class="ql-btn ql-next" aria-label="Nächste Datei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></footer>`;
+    document.body.append(ql);
+    const stage = ql.querySelector(".ql-stage");
+    let cur = 0, opener = null;
+    const clearStage = () => { stage.querySelectorAll("video,audio").forEach((m) => { m.pause(); m.removeAttribute("src"); m.load(); }); stage.textContent = ""; };
+    const noPreview = (f) => { const d = document.createElement("div"); d.className = "ql-none"; const b = document.createElement("b"); b.textContent = extOf(f) || "Datei"; const p = document.createElement("p"); p.textContent = "Für diese Datei gibt es keine Vorschau"; d.append(b, p); return d; };
+    function show(i) {
+      cur = (i + files.length) % files.length;
+      const f = files[cur], kind = kindOf(f), src = link(f, true);
+      clearStage();
+      ql.querySelector(".ql-title b").textContent = f.title || f.name;
+      ql.querySelector(".ql-title small").textContent = fmtSize(f.size);
+      ql.querySelector(".ql-dl").href = link(f);
+      ql.querySelector(".ql-count").textContent = `${cur + 1} von ${files.length}`;
+      let el;
+      if (kind === "video") { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.preload = "metadata"; el.src = src; el.play().catch(() => {}); }
+      else if (kind === "image" && f.size < 40 * 1048576) { el = new Image(); el.alt = f.title || f.name; el.src = src; }
+      else if (kind === "audio") { el = document.createElement("audio"); el.controls = true; el.src = src; el.play().catch(() => {}); }
+      else if (kind === "text" && f.size < 300 * 1024) {
+        el = document.createElement("pre"); el.textContent = "Lädt …";
+        fetch(src, {referrerPolicy: "no-referrer"}).then((r) => r.ok ? r.text() : Promise.reject()).then((t) => { if (files[cur] === f) el.textContent = t; }).catch(() => { if (files[cur] === f) el.replaceWith(noPreview(f)); });
+      }
+      else el = noPreview(f);
+      if (el.tagName === "VIDEO" || el.tagName === "IMG") el.addEventListener("error", () => { if (files[cur] === f) el.replaceWith(noPreview(f)); });
+      el.classList.add("ql-media"); stage.append(el);
     }
+    function quickLook(i, from) { opener = from; show(i); if (!ql.open) ql.showModal(); ql.querySelector(".ql-x").focus({preventScroll: true}); }
+    ql.querySelector(".ql-x").addEventListener("click", () => ql.close());
+    ql.querySelector(".ql-prev").addEventListener("click", () => show(cur - 1));
+    ql.querySelector(".ql-next").addEventListener("click", () => show(cur + 1));
+    ql.addEventListener("close", () => { clearStage(); opener?.focus({preventScroll: true}); });
+    ql.addEventListener("click", (e) => { if (e.target === ql || e.target === stage) ql.close(); });
+    ql.addEventListener("keydown", (e) => {
+      if (e.target.closest?.("video,audio") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return; // dort spult die Taste
+      if (e.key === "ArrowLeft") { e.preventDefault(); show(cur - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); show(cur + 1); }
+    });
+    let sx = null;
+    stage.addEventListener("pointerdown", (e) => { sx = e.pointerType === "touch" && !e.target.closest("video,audio,pre") ? e.clientX : null; });
+    stage.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 60) show(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+    if (files.length < 2) ql.classList.add("single");
     pv.append(ul);
     $("dl").textContent = `Alle ${files.length} herunterladen`; $("dl").href = "#";
     $("dl").addEventListener("click", async (e) => {
