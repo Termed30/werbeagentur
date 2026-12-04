@@ -83,6 +83,30 @@ async function bigShare(sid) {
   } else {
     document.title = (info.ptitle || files.length + " Dateien") + " · Termed"; $("name").textContent = info.ptitle || files.length + " Dateien";
     const ul = document.createElement("ul"); ul.className = "files";
+    const thumbJobs = new Map(), thumbQ = []; let thumbBusy = 0, viewing = false;
+    const pump = () => { while (thumbBusy < 2 && thumbQ.length && !viewing) { const job = thumbQ.shift(); thumbBusy++; job().finally(() => { thumbBusy--; pump(); }); } };
+    const thumbObs = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; thumbObs.unobserve(e.target); const j = thumbJobs.get(e.target); if (j) { thumbQ.push(j); pump(); } }), {rootMargin: "120px"});
+    function grabFrame(src, th) {
+      return new Promise((done) => {
+        const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+        const end = (ok) => {
+          clearTimeout(to);
+          if (ok) try {
+            const c = document.createElement("canvas"), r = v.videoWidth / v.videoHeight || 1.6;
+            c.width = 176; c.height = Math.round(176 / r);
+            c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+            const i = new Image(); i.alt = ""; i.src = c.toDataURL("image/jpeg", 0.75); th.replaceChildren(i);
+          } catch { th.textContent = th.dataset.ext; }
+          else th.textContent = th.dataset.ext;
+          v.removeAttribute("src"); v.load(); done();
+        };
+        const to = setTimeout(() => end(false), 15000);
+        v.addEventListener("loadeddata", () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); }, {once: true});
+        v.addEventListener("seeked", () => end(true), {once: true});
+        v.addEventListener("error", () => end(false), {once: true});
+        v.src = src;
+      });
+    }
     const kindOf = (f) => { const t = typeOf(f); return t.startsWith("video/") ? "video" : t.startsWith("image/") ? "image" : t.startsWith("audio/") ? "audio" : t === "text/plain" ? "text" : ""; };
     const extOf = (f) => (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
     let videoThumbs = 0;
@@ -104,10 +128,11 @@ async function bigShare(sid) {
       const li = document.createElement("li"), kind = kindOf(f);
       const th = document.createElement("span"); th.className = "fth";
       if (kind === "image" && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; i.onerror = () => (th.textContent = extOf(f)); th.append(i); }
-      else if (kind === "video" && videoThumbs++ < 24) {
-        // Standbild aus dem Video: lädt nur den Dateikopf und ein Bild, nicht die ganze Datei
-        const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "metadata"; v.tabIndex = -1; v.src = link(f, true) + "#t=0.5";
-        v.onerror = () => (th.textContent = extOf(f)); th.classList.add("play"); th.append(v);
+      else if (kind === "video" && videoThumbs++ < 60) {
+        // Standbild: erst wenn sichtbar, höchstens 2 gleichzeitig, danach als Bild gespeichert,
+        // damit der Browser seine wenigen Video-Plätze für das große Video frei hat
+        th.classList.add("play"); th.dataset.ext = extOf(f);
+        thumbObs.observe(th); thumbJobs.set(th, () => grabFrame(link(f, true), th));
       }
       else th.textContent = extOf(f);
       const tx = document.createElement("span"); tx.className = "ftx";
@@ -149,11 +174,11 @@ async function bigShare(sid) {
       if (el.tagName === "VIDEO" || el.tagName === "IMG") el.addEventListener("error", () => { if (files[cur] === f) el.replaceWith(noPreview(f)); });
       el.classList.add("ql-media"); stage.append(el);
     }
-    function quickLook(i, from) { opener = from; show(i); if (!ql.open) ql.showModal(); ql.querySelector(".ql-x").focus({preventScroll: true}); }
+    function quickLook(i, from) { viewing = true; opener = from; show(i); if (!ql.open) ql.showModal(); ql.querySelector(".ql-x").focus({preventScroll: true}); }
     ql.querySelector(".ql-x").addEventListener("click", () => ql.close());
     ql.querySelector(".ql-prev").addEventListener("click", () => show(cur - 1));
     ql.querySelector(".ql-next").addEventListener("click", () => show(cur + 1));
-    ql.addEventListener("close", () => { clearStage(); opener?.focus({preventScroll: true}); });
+    ql.addEventListener("close", () => { clearStage(); viewing = false; pump(); opener?.focus({preventScroll: true}); });
     ql.addEventListener("click", (e) => { if (e.target === ql || e.target === stage) ql.close(); });
     ql.addEventListener("keydown", (e) => {
       if (e.target.closest?.("video,audio") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return; // dort spult die Taste
