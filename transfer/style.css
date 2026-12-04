@@ -443,3 +443,27 @@ pre.ql-media{align-self:stretch;justify-self:center;width:min(760px,100%);margin
 .files li.fsec{position:sticky;top:0;z-index:1;background:var(--bg-3);grid-template-columns:1fr auto;padding:10px 12px}
 .files li.fsec b{font-size:13px;font-weight:600}
 .files{max-height:min(62vh,560px)}
+
+/* Eingabeleiste geordnet: Aktionen oben, ruhige Infozeile darunter */
+.composer-bar{flex-wrap:wrap;row-gap:10px}
+.bar-sp{flex:1}
+.opt{display:inline-flex;align-items:center;height:36px;border:1px solid var(--ln-2);border-radius:var(--r-ctl);background:var(--bg-3);overflow:hidden;font-size:13px}
+.opt span{padding:0 4px 0 11px;color:var(--muted)}
+.opt select{border:0;background:transparent;color:var(--tx);font-weight:500;padding:0 26px 0 4px;height:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 10l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;background-size:16px}
+.opt select:focus{box-shadow:none;outline:none}
+.opt:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.composer-bar .btn{height:36px}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding:0 2px;flex-wrap:wrap}
+.composer-foot .hint{margin:0;font-size:12px}
+.store{display:inline-flex;align-items:center;gap:10px;font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.store-bar{width:90px;height:5px;border-radius:5px;background:var(--bg-4);overflow:hidden}
+.store-bar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .6s var(--ease)}
+.store.warn .store-bar i{background:var(--rec)}
+.store.warn{color:var(--rec)}
+@media (max-width:700px){
+  .composer-foot .hint{display:none}
+  .composer-foot{justify-content:flex-start}
+  .opt{flex:1;min-width:0}.opt select{flex:1;min-width:0}
+  .bar-sp{display:none}
+  .composer-bar #send{flex-basis:100%}
+}

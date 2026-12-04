@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://files.termed.digital http://127.0.0.1:*; media-src blob: https://files.termed.digital http://127.0.0.1:*; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://files.termed.digital https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:*; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
-<script src="theme.js?v=202612041528"></script>
+<script src="theme.js?v=202612041533"></script>
 <title>Transfer · Termed</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Transfer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d1d1f'/%3E%3Cpath d='M12 16h14l-4-4M28 24H14l4 4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='10' r='2.4' fill='%232997ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=202612041528">
+<link rel="stylesheet" href="style.css?v=202612041533">
 </head>
 <body>
 
@@ -89,10 +89,14 @@
       <div class="composer-bar">
         <label class="btn" for="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>Dateien</label>
         <input id="file" type="file" multiple hidden>
-        <label class="for" id="for-wrap" hidden>Für <select id="for"></select></label>
-        <label class="for" id="proj-wrap" hidden>Projekt <select id="proj"></select></label>
-        <span class="hint"><span id="file-hint">PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch</span> · <kbd>?</kbd> Tastenkürzel</span>
+        <label class="opt" id="for-wrap" hidden><span>Für</span><select id="for"></select></label>
+        <label class="opt" id="proj-wrap" hidden><span>Projekt</span><select id="proj"></select></label>
+        <span class="bar-sp"></span>
         <button class="btn primary" id="send" type="submit">Speichern</button>
+      </div>
+      <div class="composer-foot">
+        <span class="hint"><span id="file-hint">Bis 25 MB pro Datei</span> · Strg+V fügt ein · <kbd>?</kbd> Tastenkürzel</span>
+        <span class="store" id="store" hidden title="Speicher bei Hostinger (Tarif 50 GB)"><span class="store-bar"><i id="store-fill"></i></span><span id="store-t"></span></span>
       </div>
       <ul class="queue" id="queue"></ul>
     </form>
@@ -234,6 +238,6 @@
 </div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=202612041528"></script>
+<script src="app.js?v=202612041533"></script>
 </body>
 </html>

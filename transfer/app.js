@@ -252,7 +252,7 @@ async function uploadFiles(files, folder = null) {
         const hid = await bigUpload(f, row, {title: wa?.title});
         const it = {id, type: "file", store: "h", hid, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
         await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
-        seen.add(id); row.done();
+        seen.add(id); row.done(); clearTimeout(spaceT); spaceT = setTimeout(() => loadSpace(true), 4000);
       } catch (e) { row.fail(e.message); }
       continue;
     }
@@ -356,6 +356,7 @@ async function reallyRemove(list) {
     }
     const ids = new Set(list.map((it) => it.id));
     await mutateIndex((l) => l.filter((x) => !ids.has(x.id)), list.length > 1 ? `${list.length} Einträge gelöscht` : "Eintrag gelöscht");
+    clearTimeout(spaceT); spaceT = setTimeout(() => loadSpace(true), 2000);
   } catch (e) { toast("Löschen ging nicht: " + e.message); }
   list.forEach((it) => pendingDel.delete(it.id)); render();
 }
@@ -755,7 +756,8 @@ async function enter(token, remember, role = "owner", name = null, list = null) 
   $("input").placeholder = role === "guest" ? "Link oder Text für Tobias, oder Dateien hier reinziehen" : "Link oder Text einfügen, oder Dateien hier reinziehen";
   ENTRIES = list || (role === "owner" ? await loadVault() : []);
   await loadFiles();
-  $("file-hint").textContent = FILES ? "Alles bis 20 GB: Videos, PDF, Word, Bilder, WhatsApp-Sprachnachrichten · Strg+V geht auch" : "PDF, Word, Bilder, WhatsApp-Sprachnachrichten (.opus) … bis 25 MB · Strg+V geht auch";
+  $("file-hint").textContent = FILES ? "Bis 20 GB pro Datei" : "Bis 25 MB pro Datei";
+  loadSpace();
   if (role === "owner" && ENTRIES.length) {
     // Zugang liegt nur auf diesem Gerät (alte Einrichtung)? Dann einmal online ablegen.
     try { await gh(cpath("vault.json"), {repo: SHARE_REPO}); } catch (e) { if (e.status === 404) saveVault(ENTRIES).then(() => toast("Zugang gespeichert, jetzt auf allen Geräten nur mit Passwort")).catch(() => {}); }
@@ -1244,7 +1246,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612041520", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612041533", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1293,7 +1295,7 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041520").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041533").catch(() => {});
 
 /* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
 let openFolder = null;
@@ -1359,6 +1361,21 @@ $("fh-save").addEventListener("click", async () => {
     $("fh-save").hidden = true; $("fh-note").blur(); toast("Notiz gespeichert");
   } catch (e) { toast("Ging nicht: " + e.message); }
 });
+
+/* ---------- Speicheranzeige (Hostinger-Tarif) ---------- */
+let spaceT = 0;
+async function loadSpace(fresh) {
+  if (!FILES || ROLE !== "owner") { $("store").hidden = true; return; }
+  try {
+    const r = await fs({a: "space", ...(fresh ? {fresh: 1} : {})});
+    const pct = Math.min(100, (r.used / r.quota) * 100), gb = (b) => (b / 1073741824).toLocaleString("de-AT", {maximumFractionDigits: b < 10 * 1073741824 ? 1 : 0});
+    $("store-fill").style.width = Math.max(1.5, pct) + "%";
+    $("store").classList.toggle("warn", pct > 85);
+    $("store-t").textContent = `${gb(r.free)} GB frei · ${gb(r.used)} von ${gb(r.quota)} GB belegt`;
+    $("store").hidden = false;
+  } catch {}
+  clearTimeout(spaceT); spaceT = setTimeout(() => loadSpace(), 5 * 60 * 1000);
+}
 
 /* ---------- Start ---------- */
 (async () => {
