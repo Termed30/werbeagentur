@@ -197,7 +197,7 @@ async function fs(params, {method = "GET", body} = {}) {
 }
 async function ticketUrl(it, inline) {
   const {t} = await fs({a: "ticket", id: it.hid});
-  return `${FILES.url}?${new URLSearchParams({a: "dl", id: it.hid, t, ...(inline ? {inline: 1} : {})})}`;
+  return `${FILES.url}?${new URLSearchParams({a: "dl", id: it.hid, t, ...(inline ? {inline: 1} : {}), ...(inline && it.pv ? {pv: 1} : {})})}`;
 }
 function putChunk(id, off, blob, onProgress) {
   return new Promise((resolve, reject) => {
@@ -1244,7 +1244,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612041518", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612041520", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1293,7 +1293,7 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041518").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041520").catch(() => {});
 
 /* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
 let openFolder = null;

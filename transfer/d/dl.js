@@ -65,7 +65,7 @@ async function bigShare(sid) {
     if (!info) return fail("Link abgelaufen", "Diese Dateien wurden gelöscht oder der Link ist nicht mehr gültig.");
   }
   const files = info.files || [{i: 0, name: info.name, size: info.size, mime: info.mime, title: info.title}];
-  const link = (f, inline) => `${FILES}?s=${sid}&f=${f.i}${t ? "&t=" + t : ""}${inline ? "&inline=1" : ""}`;
+  const link = (f, inline) => `${FILES}?s=${sid}&f=${f.i}${t ? "&t=" + t : ""}${inline ? "&inline=1" : ""}${inline && f.pv ? "&pv=1" : ""}`;
   const typeOf = (f) => SAFE.test(f.mime) && !/\.svg$/i.test(f.name) ? f.mime : "";
   const total = files.reduce((a, f) => a + f.size, 0);
   $("info").textContent = [files.length > 1 ? files.length + " Dateien" : (files[0].title ? files[0].name : null), fmtSize(total), "verfügbar bis " + fmtDate(info.exp)].filter(Boolean).join(" · ");
