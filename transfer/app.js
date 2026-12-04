@@ -177,7 +177,7 @@ function waTitle(name) {
   if (m) return {title: "WhatsApp-Sprachnachricht", note: `${+m[3]}.${+m[2]}.${m[1]}, ${m[4]}:${m[5]}`};
   return null;
 }
-const filterOf = (it) => it.type === "pkg" ? "pkg" : it.type === "link" ? "link" : it.type === "text" ? "text" : it.kind === "audio" ? "audio" : it.kind === "image" ? "image" : "file";
+const filterOf = (it) => it.type === "folder" ? "folder" : it.type === "pkg" ? "pkg" : it.type === "link" ? "link" : it.type === "text" ? "text" : it.kind === "audio" ? "audio" : it.kind === "image" ? "image" : "file";
 
 /* ---------- Speicher-Server (Hostinger) ---------- */
 async function loadFiles() {
@@ -235,7 +235,8 @@ function owner() {
   const g = $("for")?.value, pr = $("proj")?.value;
   return {from: device(), by: "owner", ...(g ? {guest: g} : {}), ...(pr && !pr.startsWith("__") ? {project: pr} : {})};
 }
-async function uploadFiles(files) {
+async function uploadFiles(files, folder = null) {
+  const inF = folder ? {folder} : {};
   for (const f of files) {
     const row = queueRow(f.name, f.size);
     const max = FILES ? 20480 : MAX_MB;
@@ -244,7 +245,7 @@ async function uploadFiles(files) {
       try {
         const kind = kindOf(f.name, f.type), wa = kind === "audio" ? waTitle(f.name) : null, now = new Date(), id = uid();
         const hid = await bigUpload(f, row, {title: wa?.title});
-        const it = {id, type: "file", store: "h", hid, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner()};
+        const it = {id, type: "file", store: "h", hid, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
         await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
         seen.add(id); row.done();
       } catch (e) { row.fail(e.message); }
@@ -258,7 +259,7 @@ async function uploadFiles(files) {
       const r = await putFile(path, base, (p) => row.progress(p * 0.9));
       const kind = kindOf(f.name, f.type);
       const wa = kind === "audio" ? waTitle(f.name) : null;
-      const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner()};
+      const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
       await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
       seen.add(id); row.done();
     } catch (e) { row.fail(e.message); }
@@ -269,8 +270,9 @@ async function addEntry(raw) {
   const isUrl = /^(https?:\/\/|www\.)\S+$/i.test(v);
   const now = new Date(), id = uid();
   if (!isUrl && v.length > INLINE_TEXT) return uploadFiles([new File([v], `Text ${now.toLocaleDateString("de-AT")}.txt`, {type: "text/plain"})]);
-  const it = isUrl ? {id, type: "link", url: /^www\./i.test(v) ? "https://" + v : v, at: now.toISOString(), ...owner()}
-                   : {id, type: "text", text: v, at: now.toISOString(), ...owner()};
+  const inF = openFolder ? {folder: openFolder} : {};
+  const it = isUrl ? {id, type: "link", url: /^www\./i.test(v) ? "https://" + v : v, at: now.toISOString(), ...owner(), ...inF}
+                   : {id, type: "text", text: v, at: now.toISOString(), ...owner(), ...inF};
   seen.add(id);
   await mutateIndex((l) => [it, ...l], isUrl ? "Link" : "Text");
 }
@@ -337,6 +339,7 @@ async function reallyRemove(list) {
   try {
     for (const it of list) {
       if (it.type === "pkg") { if (FILES) await fs({a: "unshare", sid: it.sid}).catch(() => {}); continue; }
+      if (it.type === "folder") continue;
       if (it.share && !it.share.h) {
         try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); } catch (e) { if (e.status !== 404) throw e; }
       }
@@ -571,6 +574,7 @@ const I = {
   dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
   share: '<svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.5h7A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
   pkg: '<svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
   asr: '<svg viewBox="0 0 24 24"><path d="M4 6h10M4 10h7M4 14h5"/><path d="M16 10v6a3 3 0 0 0 6 0v-6"/><path d="M19 7v3"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
@@ -590,10 +594,15 @@ function itemHtml(it) {
   const ptag = it.project ? `<span class="ptag ph${hashH(it.project)}">${esc(it.project)}</span>` : "";
   const tag = ptag + (ROLE === "owner" && it.guest ? `<span class="tag">${it.by === it.guest ? "von " : "für "}${esc(it.guest)}</span>` : ROLE === "guest" && it.by !== GUEST ? `<span class="tag">von Tobias</span>` : "");
   let ico, body, acts;
-  if (it.type === "pkg") {
+  if (it.type === "folder") {
+    const kids = kidsOf(it.id), size = kids.reduce((a, i) => a + (i.size || 0), 0);
+    ico = `<div class="ico folder vf">${I.folder}<span class="cnt">${kids.length}</span></div>`;
+    body = `<div class="title">${esc(it.name)}</div><div class="meta">${tag}${esc([`${kids.length} ${kids.length === 1 ? "Datei" : "Dateien"}`, fmtSize(size), ...meta].join(" · "))}</div>${it.note ? `<div class="ts fnote">${esc(it.note)}</div>` : ""}`;
+    acts = btn("fopen", I.open, "Ordner öffnen") + (ROLE === "owner" ? btn("fshare", I.share, "Als Paket teilen") : "") + btn("fdl", I.dl, "Alle herunterladen");
+  } else if (it.type === "pkg") {
     const st = dlStats[it.sid], gone = new Date(it.expires) < new Date();
     ico = `<div class="ico pkg vf">${I.pkg}</div>`;
-    body = `<div class="title">Paket · ${it.count} ${it.count === 1 ? "Datei" : "Dateien"}${it.pw ? " · mit Passwort" : ""}</div><div class="meta">${tag}${esc([fmtSize(it.size || 0), ...meta].join(" · "))} · <span class="${gone ? "" : "shared"}">${gone ? "abgelaufen" : st && st.count ? `${st.count}× geladen, zuletzt ${esc(fmtWhen(st.last))}` : "noch nicht geladen"}</span></div>`;
+    body = `<div class="title">Paket · ${it.title ? esc(it.title) + " · " : ""}${it.count} ${it.count === 1 ? "Datei" : "Dateien"}${it.pw ? " · mit Passwort" : ""}</div><div class="meta">${tag}${esc([fmtSize(it.size || 0), ...meta].join(" · "))} · <span class="${gone ? "" : "shared"}">${gone ? "abgelaufen" : st && st.count ? `${st.count}× geladen, zuletzt ${esc(fmtWhen(st.last))}` : "noch nicht geladen"}</span></div>`;
     acts = btn("copy", I.copy, "Link kopieren") + btn("pkgshow", I.share, "Link anzeigen");
   } else if (it.type === "link") {
     let host = it.url; try { const u = new URL(it.url); host = u.hostname.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname : ""); } catch {}
@@ -623,14 +632,18 @@ function itemHtml(it) {
 const mine = () => (ROLE === "guest" ? items.filter((it) => it.guest === GUEST) : items).filter((it) => !pendingDel.has(it.id));
 function render() {
   const all = mine();
-  const counts = {all: all.length, link: 0, text: 0, audio: 0, image: 0, file: 0, guest: 0, pkg: 0};
-  all.forEach((it) => { counts[filterOf(it)]++; if (it.guest) counts.guest++; });
+  if (openFolder && !all.some((i) => i.id === openFolder && i.type === "folder")) openFolder = null;
+  const counts = {all: 0, link: 0, text: 0, audio: 0, image: 0, file: 0, guest: 0, pkg: 0, folder: 0};
+  all.forEach((it) => { if (it.type !== "folder") counts.all++; counts[filterOf(it)]++; if (it.guest && it.type !== "folder") counts.guest++; });
+  renderFolderHead(all);
   $("f-guest").hidden = ROLE !== "owner" || !counts.guest;
   $("f-pkg").hidden = !counts.pkg;
   fillProjects(all);
   document.querySelectorAll("#filters button").forEach((b) => { b.querySelector("i").textContent = counts[b.dataset.f] || ""; b.classList.toggle("on", b.dataset.f === filter); });
   const q = query.toLowerCase();
-  const shown = all.filter((it) => (filter === "all" || (filter === "guest" ? !!it.guest : filterOf(it) === filter)) && (!projFilter || it.project === projFilter) && (!q || [it.name, it.title, it.text, it.url, it.from, it.note, it.guest, it.project, it.transcript, it.msg, ...(it.names || [])].join(" ").toLowerCase().includes(q)));
+  const flat = !!query || filter !== "all" || !!projFilter;
+  const base = openFolder ? all.filter((i) => i.folder === openFolder) : flat ? all : all.filter((i) => !i.folder);
+  const shown = base.filter((it) => (filter === "all" || (filter === "guest" ? !!it.guest : filterOf(it) === filter)) && (!projFilter || it.project === projFilter) && (!q || [it.name, it.title, it.text, it.url, it.from, it.note, it.guest, it.project, it.transcript, it.msg, ...(it.names || [])].join(" ").toLowerCase().includes(q)));
   let html = "", last = "";
   for (const it of shown) {
     const day = dayLabel(it.at);
@@ -675,14 +688,17 @@ $("list").addEventListener("click", async (ev) => {
   }
   setCur(it.id, false);
   const b = ev.target.closest("button");
-  if (!b) { if (ev.target.closest("a")) return; openViewer(it); return; }
+  if (!b) { if (ev.target.closest("a")) return; it.type === "folder" ? openFolderView(it.id) : openViewer(it); return; }
+  if (b.classList.contains("fopen")) return openFolderView(it.id);
+  if (b.classList.contains("fshare")) return shareFolder(it);
+  if (b.classList.contains("fdl")) return downloadMany(kidsOf(it.id));
   if (b.classList.contains("copy")) copyItem(it);
   else if (b.classList.contains("open")) openFile(it);
   else if (b.classList.contains("dl")) download(it);
   else if (b.classList.contains("share")) openShare(it);
   else if (b.classList.contains("pkgshow")) showLink(it);
   else if (b.classList.contains("asr")) transcribe(it, true);
-  else if (b.classList.contains("del")) remove([it]);
+  else if (b.classList.contains("del")) remove(it.type === "folder" ? [it, ...kidsOf(it.id)] : [it]);
   else if (b.classList.contains("play")) {
     const old = art.querySelector("audio"); if (old) return old.paused ? old.play() : old.pause();
     b.classList.add("spin");
@@ -837,7 +853,7 @@ $("composer").addEventListener("submit", async (ev) => {
 $("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("composer").requestSubmit(); } });
 $("file").addEventListener("change", (e) => {
   const r = document.querySelector('label[for="file"]').getBoundingClientRect(); lastDrop = {x: r.left + r.width / 2, y: r.top};
-  uploadFiles([...e.target.files]).finally(() => (lastDrop = null)); e.target.value = "";
+  startUpload([...e.target.files]).finally(() => (lastDrop = null)); e.target.value = "";
 });
 document.querySelectorAll("#filters button").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
 $("search").addEventListener("input", (e) => { query = e.target.value; render(); });
@@ -855,14 +871,14 @@ addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("
 addEventListener("drop", (e) => {
   if (!TOKEN) return; e.preventDefault(); dragDepth = 0; $("drop").hidden = true; $("composer").classList.remove("over");
   const files = [...(e.dataTransfer?.files || [])];
-  if (files.length) { lastDrop = {x: e.clientX, y: e.clientY}; uploadFiles(files).finally(() => (lastDrop = null)); return; }
+  if (files.length) { lastDrop = {x: e.clientX, y: e.clientY}; startUpload(files).finally(() => (lastDrop = null)); return; }
   const t = e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain");
   if (t) { $("input").value = t; $("input").focus(); }
 });
 addEventListener("paste", (e) => {
   if (!TOKEN) return;
   const files = [...(e.clipboardData?.files || [])];
-  if (files.length) { e.preventDefault(); uploadFiles(files); return; }
+  if (files.length) { e.preventDefault(); startUpload(files); return; }
   if (document.activeElement?.matches("input,textarea")) return;
   const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); $("input").value = t; $("input").focus(); }
 });
@@ -921,7 +937,7 @@ async function showV(dir) {
   const tok = ++vTok, fr = $("v-frame"), d = new Date(it.at);
   setCur(it.id, false);
   $("v-count").textContent = `${String(vIdx + 1).padStart(2, "0")} / ${String(vList.length).padStart(2, "0")}`;
-  $("v-name").textContent = it.type === "file" ? (it.title || it.name) : it.type === "link" ? it.url : it.type === "pkg" ? "Paket" : "Text";
+  $("v-name").textContent = it.type === "file" ? (it.title || it.name) : it.type === "link" ? it.url : it.type === "pkg" ? "Paket" : it.type === "folder" ? it.name : "Text";
   $("v-prev").disabled = vIdx === 0; $("v-next").disabled = vIdx === vList.length - 1;
   $("v-dl").hidden = it.type !== "file"; $("v-share").hidden = ROLE !== "owner" || it.type !== "file";
   $("v-meta").innerHTML = `<span>${esc(d.toLocaleDateString("de-AT"))} · ${esc(tcode(d))}${it.from ? " · " + esc(it.from) : ""}${it.size ? " · " + fmtSize(it.size) : ""}</span><span><kbd>←</kbd><kbd>→</kbd>blättern</span><span><kbd>C</kbd>kopieren</span>${it.type === "file" ? "<span><kbd>D</kbd>laden</span>" : ""}<span><kbd>Esc</kbd>schließen</span>`;
@@ -929,7 +945,10 @@ async function showV(dir) {
   let node;
   try {
     const t = it.type === "file" ? safeType(it) : "";
-    if (it.type === "pkg") {
+    if (it.type === "folder") {
+      const kids = kidsOf(it.id);
+      node = card(`<div class="big">${I.folder.replace("<svg", '<svg style="width:44px;height:44px"')}</div><div>${esc(it.name)} · ${kids.length} ${kids.length === 1 ? "Datei" : "Dateien"}</div>${it.note ? `<pre>${esc(it.note)}</pre>` : ""}<div class="mono">${kids.slice(0, 12).map((k) => esc(k.title || k.name)).join("<br>")}${kids.length > 12 ? "<br>…" : ""}</div><div class="row"><button class="btn primary" type="button" data-v="fopen">Ordner öffnen</button></div>`);
+    } else if (it.type === "pkg") {
       node = card(`<div class="big">${I.pkg.replace("<svg", '<svg style="width:44px;height:44px"')}</div><div>Paket · ${it.count} ${it.count === 1 ? "Datei" : "Dateien"}${it.pw ? " · mit Passwort" : ""}</div><div class="mono">${(it.names || []).map(esc).join("<br>")}</div>${it.msg ? `<pre>${esc(it.msg)}</pre>` : ""}<div class="url">${esc(it.url)}</div><div class="row"><button class="btn" type="button" data-v="copy">Link kopieren</button><button class="btn primary" type="button" data-v="pkgshow">Teilen …</button></div>`);
     } else if (it.type === "text") {
       node = card(`<pre>${esc(it.text)}</pre><div class="row"><button class="btn" type="button" data-v="copy">Text kopieren</button></div>`);
@@ -957,7 +976,8 @@ async function showV(dir) {
 $("v-frame").addEventListener("click", (e) => {
   const a = e.target.closest("[data-v]")?.dataset.v, it = vList[vIdx]; if (!a || !it) return;
   if (a === "copy") copyItem(it); else if (a === "dl") download(it); else if (a === "open") openFile(it);
-  else if (a === "pkgshow") showLink(it); else if (a === "asr") { transcribe(it, true); showV(0); }
+  else if (a === "pkgshow") showLink(it);
+  else if (a === "fopen") { closeViewer(); openFolderView(it.id); } else if (a === "asr") { transcribe(it, true); showV(0); }
   else if (a === "copyts") copy(it.transcript);
 });
 $("v-close").addEventListener("click", closeViewer);
@@ -1002,11 +1022,11 @@ addEventListener("keydown", (e) => {
     ArrowDown: () => moveCur(1), j: () => moveCur(1), ArrowUp: () => moveCur(-1), k: () => moveCur(-1),
     ArrowRight: () => view === "grid" && (curId ? (() => { const i = shownItems.findIndex((x) => x.id === curId); setCur(shownItems[Math.min(shownItems.length - 1, i + 1)].id); })() : moveCur(1)),
     ArrowLeft: () => view === "grid" && curId && (() => { const i = shownItems.findIndex((x) => x.id === curId); setCur(shownItems[Math.max(0, i - 1)].id); })(),
-    " ": () => cur && (selecting ? document.querySelector(`#list .item[data-id="${CSS.escape(cur.id)}"]`)?.click() : openViewer(cur)),
-    Enter: () => cur && openViewer(cur),
+    " ": () => cur && (selecting ? document.querySelector(`#list .item[data-id="${CSS.escape(cur.id)}"]`)?.click() : cur.type === "folder" ? openFolderView(cur.id) : openViewer(cur)),
+    Enter: () => cur && (cur.type === "folder" ? openFolderView(cur.id) : openViewer(cur)),
     c: () => cur && copyItem(cur), d: () => cur && cur.type === "file" && download(cur),
-    Delete: () => cur && (moveCur(1), remove([cur])), Backspace: () => cur && (moveCur(1), remove([cur])),
-    Escape: () => (selecting ? setSelecting(false) : setCur(null)),
+    Delete: () => cur && (moveCur(1), remove(cur.type === "folder" ? [cur, ...kidsOf(cur.id)] : [cur])), Backspace: () => cur && (moveCur(1), remove(cur.type === "folder" ? [cur, ...kidsOf(cur.id)] : [cur])),
+    Escape: () => (selecting ? setSelecting(false) : openFolder ? closeFolderView() : setCur(null)),
   };
   if (map[k]) { e.preventDefault(); map[k](); }
 });
@@ -1094,16 +1114,20 @@ function pkgUrl(sid) {
   return u.href;
 }
 let pkgList = [];
-function openPkg(list) {
+let pkgTitle = "";
+function openPkg(list, opts = {}) {
   const files = list.filter((i) => i.type === "file");
   if (!files.length) return toast("Bitte mindestens eine Datei auswählen");
   if (!FILES) return toast("Pakete brauchen den Speicher-Server");
   pkgList = list;
   const size = files.reduce((a, i) => a + (i.size || 0), 0), notes = list.filter((i) => i.type === "text" || i.type === "link").length;
   $("pkg-sub").textContent = `${files.length} ${files.length === 1 ? "Datei" : "Dateien"} · ${fmtSize(size)}${notes ? ` · ${notes} Text/Link kommt in die Nachricht` : ""}`;
-  $("pkg-form").reset(); $("pkg-msg").hidden = true; $("pkg-dlg").showModal(); $("pkg-text").focus();
+  $("pkg-form").reset(); $("pkg-msg").hidden = true;
+  pkgTitle = opts.title || ""; $("pkg-title").textContent = pkgTitle ? `„${pkgTitle}“ teilen` : "Als Paket teilen";
+  if (opts.note) $("pkg-text").value = opts.note;
+  $("pkg-dlg").showModal(); $("pkg-text").focus();
 }
-$("sel-pkg").addEventListener("click", () => openPkg(pickedItems()));
+$("sel-pkg").addEventListener("click", () => openPkg(pickedItems().flatMap((i) => i.type === "folder" ? kidsOf(i.id) : [i])));
 $("pkg-cancel").addEventListener("click", () => $("pkg-dlg").close());
 $("pkg-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -1122,9 +1146,9 @@ $("pkg-form").addEventListener("submit", async (ev) => {
     }
     const msg = [$("pkg-text").value.trim(), ...list.filter((i) => i.type === "text" || i.type === "link").map((i) => i.url || i.text)].filter(Boolean).join("\n\n");
     b.textContent = "Erstelle Link …";
-    const {sid, exp} = await fs({a: "share"}, {method: "POST", body: {ids, days, msg, pw, from: ROLE === "guest" ? GUEST : "Tobias"}});
+    const {sid, exp} = await fs({a: "share"}, {method: "POST", body: {ids, days, msg, pw, title: pkgTitle, from: ROLE === "guest" ? GUEST : "Tobias"}});
     const now = new Date();
-    const it = {id: uid(), type: "pkg", sid, url: pkgUrl(sid), count: ids.length, size: files.reduce((a, i) => a + (i.size || 0), 0), names: files.map((f) => f.title || f.name), msg, pw: !!pw, expires: new Date(exp * 1000).toISOString(), at: now.toISOString(), ...owner()};
+    const it = {id: uid(), type: "pkg", sid, url: pkgUrl(sid), title: pkgTitle || undefined, count: ids.length, size: files.reduce((a, i) => a + (i.size || 0), 0), names: files.map((f) => f.title || f.name), msg, pw: !!pw, expires: new Date(exp * 1000).toISOString(), at: now.toISOString(), ...owner()};
     await mutateIndex((l) => [it, ...l], "Paket geteilt");
     $("pkg-dlg").close(); setSelecting(false);
     showLink(it, pw);
@@ -1137,13 +1161,13 @@ function showLink(it, pw) {
   const what = `${it.count} ${it.count === 1 ? "Datei" : "Dateien"}`;
   const text = `Hier ${it.count === 1 ? "ist die Datei" : `sind ${what}`}: ${url}${pw ? `\nPasswort: ${pw}` : ""}`;
   const st = dlStats[it.sid];
-  box.innerHTML = `<h2>Paket · ${esc(what)}</h2>
+  box.innerHTML = `<h2>${it.title ? esc(it.title) + " · " : "Paket · "}${esc(what)}</h2>
     <p class="sub">Gültig bis ${esc(fmtDate(it.expires))}${it.pw ? " · mit Passwort" : ""} · ${st && st.count ? `${st.count}× geladen` : "noch nicht geladen"}</p>
     <div class="linkbox"><input id="share-url" readonly value="${esc(url)}"><button class="btn primary" id="share-copy" type="button">Kopieren</button></div>
     ${pw ? `<p class="sub">Passwort: <b class="mono">${esc(pw)}</b> (getrennt schicken ist sicherer)</p>` : ""}
     <div class="share-to">
       <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="btn" href="mailto:?subject=${encodeURIComponent("Dateien von Termed: " + what)}&body=${encodeURIComponent("Hallo,\n\n" + (it.msg ? it.msg + "\n\n" : "") + "hier zum Herunterladen:\n" + url + (pw ? "\nPasswort: " + pw : "") + "\n\nDer Link gilt bis " + fmtDate(it.expires) + ".\n\nLG Tobias")}">E-Mail</a>
+      <a class="btn" href="mailto:?subject=${encodeURIComponent((it.title ? it.title + ": " : "Dateien von Termed: ") + what)}&body=${encodeURIComponent("Hallo,\n\n" + (it.msg ? it.msg + "\n\n" : "") + "hier zum Herunterladen:\n" + url + (pw ? "\nPasswort: " + pw : "") + "\n\nDer Link gilt bis " + fmtDate(it.expires) + ".\n\nLG Tobias")}">E-Mail</a>
       ${navigator.share ? '<button class="btn" id="share-native" type="button">Mehr …</button>' : ""}
     </div>
     <div class="row spread"><span></span><button class="btn" value="close" type="submit">Fertig</button></div>`;
@@ -1215,7 +1239,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612031510", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612041115", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1264,7 +1288,72 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612031510").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041115").catch(() => {});
+
+/* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
+let openFolder = null;
+const kidsOf = (fid) => mine().filter((i) => i.folder === fid);
+function suggestName(files) {
+  // Gemeinsamer Anfang der Dateinamen (z. B. „Barber Dreh“), sonst Datum und Uhrzeit
+  const names = files.map((f) => f.name.replace(/\.[^.]+$/, ""));
+  let pre = names[0] || "";
+  for (const n of names) while (pre && !n.startsWith(pre)) pre = pre.slice(0, -1);
+  pre = pre.replace(/[\s_\-.(]*\d*$/, "").replace(/[\s_\-.(]+$/, "").trim();
+  return pre.length >= 3 ? pre : "Upload " + new Date().toLocaleString("de-AT", {day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit"});
+}
+let foldFiles = [], foldDone = null;
+function startUpload(files) {
+  if (openFolder) return uploadFiles(files, openFolder);
+  if (files.length < 2) return uploadFiles(files);
+  return new Promise((done) => {
+    foldFiles = files; foldDone = done;
+    const size = files.reduce((a, f) => a + f.size, 0);
+    $("fold-sub").textContent = `${files.length} Dateien · ${fmtSize(size)}`;
+    $("fold-form").reset(); $("fold-name").value = suggestName(files);
+    $("fold-dlg").showModal(); $("fold-name").select();
+  });
+}
+$("fold-single").addEventListener("click", () => { $("fold-dlg").close(); uploadFiles(foldFiles).finally(foldDone); });
+$("fold-dlg").addEventListener("cancel", (e) => { e.preventDefault(); $("fold-dlg").close(); foldDone?.(); });
+$("fold-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const name = $("fold-name").value.trim().slice(0, 80) || suggestName(foldFiles), note = $("fold-note").value.trim().slice(0, 2000);
+  $("fold-dlg").close();
+  const f = {id: uid(), type: "folder", name, ...(note ? {note} : {}), at: new Date().toISOString(), ...owner()};
+  try { await mutateIndex((l) => [f, ...l], "Ordner: " + name); seen.add(f.id); }
+  catch (e) { toast("Ordner ging nicht: " + e.message); foldDone?.(); return; }
+  await uploadFiles(foldFiles, f.id);
+  toast(`„${name}“ ist fertig`); foldDone?.();
+});
+function openFolderView(id) { openFolder = id; setCur(null); render(); scrollTo({top: 0, behavior: "smooth"}); }
+function closeFolderView() { const id = openFolder; openFolder = null; render(); if (id) setCur(id); }
+function shareFolder(f) { openPkg(kidsOf(f.id), {title: f.name, note: f.note}); }
+function renderFolderHead(all) {
+  const box = $("folder-head"), f = openFolder && all.find((i) => i.id === openFolder);
+  box.hidden = !f; document.body.classList.toggle("in-folder", !!f);
+  if (!f) return;
+  const kids = all.filter((i) => i.folder === f.id), size = kids.reduce((a, i) => a + (i.size || 0), 0);
+  $("fh-name").textContent = f.name;
+  $("fh-meta").textContent = `${kids.length} ${kids.length === 1 ? "Datei" : "Dateien"} · ${fmtSize(size)} · ${new Date(f.at).toLocaleDateString("de-AT")}${f.from ? " · " + f.from : ""}`;
+  if (document.activeElement !== $("fh-note")) { $("fh-note").value = f.note || ""; $("fh-save").hidden = true; }
+}
+$("f-back").addEventListener("click", closeFolderView);
+$("fh-share").addEventListener("click", () => { const f = items.find((i) => i.id === openFolder); if (f) shareFolder(f); });
+$("fh-dl").addEventListener("click", () => downloadMany(kidsOf(openFolder)));
+$("fh-rename").addEventListener("click", async () => {
+  const f = items.find((i) => i.id === openFolder); if (!f) return;
+  const n = (prompt("Neuer Name für den Ordner:", f.name) || "").trim().slice(0, 80); if (!n || n === f.name) return;
+  try { await mutateIndex((l) => l.map((x) => (x.id === f.id ? {...x, name: n} : x)), "Ordner umbenannt"); } catch (e) { toast("Ging nicht: " + e.message); }
+});
+$("fh-note").addEventListener("input", () => ($("fh-save").hidden = false));
+$("fh-save").addEventListener("click", async () => {
+  const f = items.find((i) => i.id === openFolder); if (!f) return;
+  const note = $("fh-note").value.trim().slice(0, 2000);
+  try {
+    await mutateIndex((l) => l.map((x) => { if (x.id !== f.id) return x; const {note: _, ...r} = x; return note ? {...r, note} : r; }), "Notiz geändert");
+    $("fh-save").hidden = true; $("fh-note").blur(); toast("Notiz gespeichert");
+  } catch (e) { toast("Ging nicht: " + e.message); }
+});
 
 /* ---------- Start ---------- */
 (async () => {

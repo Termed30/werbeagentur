@@ -384,3 +384,23 @@ main.wrap{padding-top:40px;padding-bottom:96px}
 .ftx b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ftx small{font:11px var(--mono);color:var(--muted)}
 .pwf{display:grid;gap:12px;margin-top:6px}
+
+/* Ordner */
+.ico.folder{background:var(--acc-soft);color:var(--acc-tx)}
+.ico.folder .cnt{position:absolute;right:4px;bottom:3px;font:600 9px var(--mono);color:var(--acc-tx)}
+.list.grid .ico.folder .cnt{font-size:12px;right:10px;bottom:8px}
+.list.grid .ico.folder svg{width:34px;height:34px}
+.fnote{color:var(--tx-2);font-style:normal}
+.folder-head{margin:22px 0 4px;background:var(--bg-2);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:12px;animation:in .3s var(--ease)}
+.fh-top{display:flex;align-items:center;gap:14px}
+.fh-main{min-width:0;margin-right:auto}
+.fh-main h2{margin:0;font:600 18px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh-main p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.fh-acts{display:flex;align-items:center;gap:4px}
+.fh-note{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.fh-note textarea{font-size:14px;resize:vertical;min-height:56px;background:var(--bg-3)}
+.folder-head .row{margin:-6px 0 0}
+.in-folder .projects{display:none}
+.in-folder .day:first-child{margin-top:18px}
+.field-col{display:grid;gap:6px;font-size:13px;color:var(--tx-2)}
+@media (max-width:700px){.fh-top{flex-wrap:wrap}.fh-acts{width:100%;justify-content:flex-end}}

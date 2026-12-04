@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://files.termed.digital http://127.0.0.1:*; media-src blob: https://files.termed.digital http://127.0.0.1:*; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://files.termed.digital https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:*; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
-<script src="theme.js?v=202612031510"></script>
+<script src="theme.js?v=202612041115"></script>
 <title>Transfer · Termed</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Transfer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d1d1f'/%3E%3Cpath d='M12 16h14l-4-4M28 24H14l4 4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='10' r='2.4' fill='%232997ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=202612031510">
+<link rel="stylesheet" href="style.css?v=202612041115">
 </head>
 <body>
 
@@ -119,6 +119,19 @@
     </div>
 
     <div class="projects" id="projects" hidden></div>
+    <section class="folder-head" id="folder-head" hidden>
+      <div class="fh-top">
+        <button class="btn small" type="button" id="f-back" title="Zurück (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle</button>
+        <div class="fh-main"><h2 id="fh-name"></h2><p class="mono" id="fh-meta"></p></div>
+        <div class="fh-acts">
+          <button class="icon-btn" type="button" id="fh-rename" title="Umbenennen" aria-label="Umbenennen"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg></button>
+          <button class="icon-btn" type="button" id="fh-dl" title="Alle herunterladen" aria-label="Alle herunterladen"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+          <button class="btn small primary owner-only" type="button" id="fh-share">Als Paket teilen</button>
+        </div>
+      </div>
+      <label class="fh-note"><span>Notiz für den Empfänger</span><textarea id="fh-note" rows="2" placeholder="z. B. Hier die Fotos vom Dreh, bitte bis Freitag Bescheid geben"></textarea></label>
+      <div class="row"><button class="btn small" type="button" id="fh-save" hidden>Notiz speichern</button></div>
+    </section>
     <div id="list" class="list"></div>
     <p id="empty" class="empty" hidden>Noch nichts hier. Zieh eine Datei rein oder füg einen Link ein.</p>
   </main>
@@ -135,8 +148,16 @@
   <button class="link-btn" type="button" id="sc-btn">iPhone: aus WhatsApp direkt teilen (Kurzbefehl)</button>
 </form></dialog>
 
+<dialog id="fold-dlg" class="dlg"><form id="fold-form" autocomplete="off">
+  <h2>Als Ordner hochladen</h2>
+  <p class="sub" id="fold-sub"></p>
+  <label class="field-col">Name des Ordners<input id="fold-name" type="text" maxlength="80" required></label>
+  <label class="field-col">Notiz für den Empfänger<textarea id="fold-note" rows="3" placeholder="Optional, z. B. Fotos vom Dreh, bitte bis Freitag auswählen"></textarea></label>
+  <div class="row spread"><button class="btn" type="button" id="fold-single">Einzeln hochladen</button><button class="btn primary" type="submit">Als Ordner hochladen</button></div>
+</form></dialog>
+
 <dialog id="pkg-dlg" class="dlg"><form id="pkg-form" autocomplete="off">
-  <h2>Als Paket teilen</h2>
+  <h2 id="pkg-title">Als Paket teilen</h2>
   <p class="sub" id="pkg-sub"></p>
   <textarea id="pkg-text" rows="3" placeholder="Nachricht an den Empfänger (optional)"></textarea>
   <label class="field">Gültig <select id="pkg-days"><option value="1">1 Tag</option><option value="7" selected>7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label>
@@ -213,6 +234,6 @@
 </div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="app.js?v=202612031510"></script>
+<script src="app.js?v=202612041115"></script>
 </body>
 </html>

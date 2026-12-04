@@ -54,7 +54,7 @@ async function bigShare(sid) {
   document.querySelector(".foot span").textContent = "Sicher übertragen";
   if (info.locked) {
     // Passwortgeschützt: erst entsperren, dann Liste zeigen
-    $("state").innerHTML = `<h1>${info.count > 1 ? info.count + " Dateien" : "Datei"} für dich</h1><p class="sub">${info.from ? esc(info.from) + " hat den Link mit einem Passwort geschützt." : "Dieser Link ist mit einem Passwort geschützt."}</p><form id="pwf" class="pwf"><input id="pwi" type="password" placeholder="Passwort" autocomplete="off" required><button class="btn primary big" type="submit">Öffnen</button><p class="msg" id="pwm" hidden></p></form>`;
+    $("state").innerHTML = `<h1>${info.ptitle ? esc(info.ptitle) : info.count > 1 ? info.count + " Dateien für dich" : "Datei für dich"}</h1><p class="sub">${info.from ? esc(info.from) + " hat den Link mit einem Passwort geschützt." : "Dieser Link ist mit einem Passwort geschützt."}</p><form id="pwf" class="pwf"><input id="pwi" type="password" placeholder="Passwort" autocomplete="off" required><button class="btn primary big" type="submit">Öffnen</button><p class="msg" id="pwm" hidden></p></form>`;
     $("pwi").focus();
     await new Promise((done) => $("pwf").addEventListener("submit", async (e) => {
       e.preventDefault(); $("pwm").hidden = true;
@@ -75,18 +75,18 @@ async function bigShare(sid) {
   if (info.msg) { const m = document.createElement("p"); m.className = "note"; m.textContent = info.msg; pv.before(m); }
   if (files.length === 1) {
     const f = files[0], type = typeOf(f), src = link(f, true);
-    document.title = f.name + " · Termed"; $("name").textContent = f.title || f.name;
+    document.title = (info.ptitle || f.name) + " · Termed"; $("name").textContent = info.ptitle || f.title || f.name;
     $("dl").href = link(f); $("dl").removeAttribute("download");
     if (type.startsWith("image/") && f.size < 20 * 1048576) { const i = new Image(); i.src = src; i.alt = ""; i.className = "pv-img"; pv.append(i); }
     else if (type.startsWith("audio/")) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src; a.className = "pv-audio"; pv.append(a); }
     else if (type.startsWith("video/")) { const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = src; v.className = "pv-img"; pv.append(v); }
   } else {
-    document.title = files.length + " Dateien · Termed"; $("name").textContent = files.length + " Dateien";
+    document.title = (info.ptitle || files.length + " Dateien") + " · Termed"; $("name").textContent = info.ptitle || files.length + " Dateien";
     const ul = document.createElement("ul"); ul.className = "files";
     for (const f of files) {
       const li = document.createElement("li"), type = typeOf(f);
       const th = document.createElement("span"); th.className = "fth";
-      if (type.startsWith("image/") && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; th.append(i); }
+      if (type.startsWith("image/") && f.size < 15 * 1048576) { const i = new Image(); i.src = link(f, true); i.alt = ""; i.loading = "lazy"; i.onerror = () => (th.textContent = (f.name.split(".").pop() || "").toUpperCase().slice(0, 4)); th.append(i); }
       else th.textContent = (f.name.split(".").pop() || "").toUpperCase().slice(0, 4);
       const tx = document.createElement("span"); tx.className = "ftx";
       const n = document.createElement("b"); n.textContent = f.title || f.name;
