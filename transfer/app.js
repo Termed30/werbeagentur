@@ -234,6 +234,8 @@ async function bigUpload(f, row, extra) {
 }
 
 /* ---------- Hochladen ---------- */
+const isNetErr = (e) => e instanceof TypeError || /failed to fetch|networkerror|load failed|keine verbindung/i.test(String(e?.message || e));
+const NET_HINT = "Keine Verbindung zum Speicher-Server. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: termed.digital/transfer/check.html)";
 // Wem gehört ein neuer Eintrag: Gäste legen in ihren Bereich, Tobias wahlweise für einen Gast
 function owner() {
   if (ROLE === "guest") return {from: GUEST + " · " + device(), by: GUEST, guest: GUEST};
@@ -253,8 +255,12 @@ async function uploadFiles(files, folder = null) {
         const it = {id, type: "file", store: "h", hid, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
         await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
         seen.add(id); row.done(); clearTimeout(spaceT); spaceT = setTimeout(() => loadSpace(true), 4000);
-      } catch (e) { row.fail(e.message); }
-      continue;
+        continue;
+      } catch (e) {
+        // Speicher-Server nicht erreichbar (oft Firmen-Firewall): kleine Dateien über GitHub hochladen
+        if (!isNetErr(e) || f.size > MAX_MB * 1048576) { row.fail(isNetErr(e) ? NET_HINT : e.message); continue; }
+        row.note("Speicher-Server blockiert, lade über GitHub …");
+      }
     }
     try {
       const base = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f); });
@@ -267,7 +273,7 @@ async function uploadFiles(files, folder = null) {
       const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
       await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
       seen.add(id); row.done();
-    } catch (e) { row.fail(e.message); }
+    } catch (e) { row.fail(isNetErr(e) ? "Keine Verbindung zu GitHub. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: termed.digital/transfer/check.html)" : e.message); }
   }
 }
 async function addEntry(raw) {
@@ -1246,7 +1252,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612041533", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612070831", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1295,7 +1301,7 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612041533").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612070831").catch(() => {});
 
 /* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
 let openFolder = null;
