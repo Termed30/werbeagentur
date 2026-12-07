@@ -3,7 +3,8 @@
    Speicher: privates GitHub-Repo, Zugriff über einen Fine-grained-Token,
    der nur verschlüsselt (Passwort, PBKDF2 + AES-GCM) in vault.json liegt. */
 
-const OWNER = "Termed30", REPO = "termed-transfer-data", SHARE_REPO = "termed-transfer-share";
+const OWNER = "Termed30", REPO = "termed-transfer-data", SHARE_REPO = "termed-transfer-share", BIG_REPO = "termed-transfer-big";
+const GITHUB_BIG_MAX = 2048; // MB: Obergrenze für den GitHub-Ausweichweg (schützt das Konto)
 const MAX_MB = 25, INLINE_TEXT = 4000, POLL_MS = 20000, IDLE_LOCK_MS = 30 * 60 * 1000;
 const K = {vault: "tt-vault", token: "tt-token"};
 const $ = (id) => document.getElementById(id);
@@ -155,6 +156,36 @@ function putOnce(path, base64, onProgress, repo) {
   });
 }
 
+/* ---------- Große Dateien über GitHub, in Stücken (Ausweichweg) ---------- */
+const GCH = 16 * 1048576; // 16 MB pro Stück (als base64 ~21 MB pro Anfrage)
+const gpart = (n) => String(n).padStart(4, "0");
+const sliceB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+async function githubBig(f, row) {
+  // Prüfen, ob der Schlüssel das Groß-Repo beschreiben darf (sonst klare Meldung)
+  try { await gh(cpath("README.md"), {repo: BIG_REPO}); }
+  catch (e) { if (e.status === 404 || e.status === 403) throw new Error("Für große Dateien am Firmen-Laptop muss das Repo termed-transfer-big noch zum GitHub-Schlüssel hinzugefügt werden (einmalig)."); throw e; }
+  const gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), total = Math.ceil(f.size / GCH) || 1;
+  for (let n = 0; n < total; n++) {
+    let tries = 0;
+    for (;;) {
+      try { await putFile(`b/${gid}/${gpart(n)}`, await sliceB64(f.slice(n * GCH, (n + 1) * GCH)), (p) => row.progress((n + p) / total * 0.98), BIG_REPO); break; }
+      catch (e) { if (++tries > 4) throw e; await new Promise((r) => setTimeout(r, 1000 * tries)); }
+    }
+  }
+  return {gid, chunks: total};
+}
+async function githubBigBlob(it) {
+  const parts = [];
+  for (let n = 0; n < it.chunks; n++) parts.push(await gh(cpath(`b/${it.gid}/${gpart(n)}`), {raw: true, repo: BIG_REPO}));
+  return new Blob(parts, {type: safeType(it)});
+}
+async function githubBigDelete(it) {
+  for (let n = 0; n < it.chunks; n++) {
+    try { const j = await gh(cpath(`b/${it.gid}/${gpart(n)}`), {repo: BIG_REPO}); await gh(cpath(`b/${it.gid}/${gpart(n)}`), {method: "DELETE", repo: BIG_REPO, body: {message: "Stück gelöscht", sha: j.sha}}); }
+    catch (e) { if (e.status !== 404) throw e; }
+  }
+}
+
 /* ---------- Dateitypen ---------- */
 const EXT = {
   audio: "opus ogg oga m4a mp3 wav aac amr flac weba", image: "jpg jpeg png gif webp heic heif svg avif",
@@ -254,7 +285,7 @@ async function uploadFiles(files, folder = null) {
   const inF = folder ? {folder} : {};
   for (const f of files) {
     const row = queueRow(f.name, f.size);
-    const max = FILES ? 20480 : MAX_MB;
+    const max = FILES ? 20480 : GITHUB_BIG_MAX;
     if (f.size > max * 1048576) { row.fail(`zu groß (${fmtSize(f.size)}, max. ${max >= 1024 ? max / 1024 + " GB" : max + " MB"})`); continue; }
     if (FILES) {
       try {
@@ -265,9 +296,21 @@ async function uploadFiles(files, folder = null) {
         seen.add(id); row.done(); clearTimeout(spaceT); spaceT = setTimeout(() => loadSpace(true), 4000);
         continue;
       } catch (e) {
-        // Speicher-Server nicht erreichbar (oft Firmen-Firewall): kleine Dateien über GitHub hochladen
-        if (!isNetErr(e) || f.size > MAX_MB * 1048576) { row.fail(isNetErr(e) ? NET_HINT : e.message); continue; }
-        row.note("Speicher-Server blockiert, lade über GitHub …");
+        if (!isNetErr(e)) { row.fail(e.message); continue; }
+        // Speicher-Server gesperrt (Firmen-Firewall): über GitHub ausweichen
+        if (f.size > GITHUB_BIG_MAX * 1048576) { row.fail(`zu groß für den GitHub-Weg (${fmtSize(f.size)}, max. ${GITHUB_BIG_MAX / 1024} GB). Großes am Handy hochladen.`); continue; }
+        if (f.size > MAX_MB * 1048576) {
+          row.note("Speicher-Server gesperrt, lade in Stücken über GitHub …");
+          try {
+            const kind = kindOf(f.name, f.type), wa = kind === "audio" ? waTitle(f.name) : null, now = new Date(), id = uid();
+            const {gid, chunks} = await githubBig(f, row);
+            const it = {id, type: "file", store: "g", gid, chunks, kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
+            await mutateIndex((l) => [it, ...l], "Neu (GitHub): " + f.name);
+            seen.add(id); row.done();
+          } catch (e2) { row.fail(e2.message); }
+          continue;
+        }
+        row.note("Speicher-Server gesperrt, lade über GitHub …");
       }
     }
     try {
@@ -326,8 +369,8 @@ const SAFE = /^(application\/pdf|image\/(png|jpeg|gif|webp|avif)|audio\/[\w.+-]+
 const safeType = (it) => { const t = it.mime || MIME[ext(it.name)] || ""; return SAFE.test(t) && ext(it.name) !== "svg" ? t : "application/octet-stream"; };
 async function getBlob(it) {
   if (blobs.has(it.id)) return blobs.get(it.id);
-  const b = it.store === "h" ? await (await fetch(await ticketUrl(it))).blob() : await gh(cpath(it.path), {raw: true});
-  const url = URL.createObjectURL(new Blob([b], {type: safeType(it)}));
+  const b = it.store === "h" ? await (await fetch(await ticketUrl(it))).blob() : it.store === "g" ? await githubBigBlob(it) : await gh(cpath(it.path), {raw: true});
+  const url = URL.createObjectURL(b instanceof Blob ? b : new Blob([b], {type: safeType(it)}));
   blobs.set(it.id, url); return url;
 }
 async function openFile(it) {
@@ -359,6 +402,7 @@ async function reallyRemove(list) {
     for (const it of list) {
       if (it.type === "pkg") { if (FILES) await fs({a: "unshare", sid: it.sid}).catch(() => {}); continue; }
       if (it.type === "folder") continue;
+      if (it.store === "g") { try { await githubBigDelete(it); } catch (e) { if (e.status !== 404) throw e; } continue; }
       if (it.share && !it.share.h) {
         try { await gh(cpath(`s/${it.share.id}.bin`), {method: "DELETE", repo: SHARE_REPO, body: {message: "Link gelöscht", sha: it.share.sha}}); } catch (e) { if (e.status !== 404) throw e; }
       }
