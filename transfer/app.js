@@ -188,6 +188,14 @@ async function loadFiles() {
     const o = new URLSearchParams(location.search).get("files");
     if (FILES && o && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+\//.test(o)) FILES.url = o;
   } catch {}
+  // Ist die Hauptadresse gesperrt (z. B. Firmen-Firewall), auf die Zweitadresse ausweichen
+  if (FILES && /files\.termed\.digital/.test(FILES.url)) {
+    const reach = (u) => Promise.race([fetch(u + "?a=space", {cache: "no-store", headers: {"X-Key": FILES.key}}).then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 6000))]);
+    if (!(await reach(FILES.url))) {
+      const alt = FILES.url.replace("files.termed.digital", "studio.termed.digital");
+      if (await reach(alt)) FILES.url = alt;
+    }
+  }
 }
 async function fs(params, {method = "GET", body} = {}) {
   const r = await fetch(`${FILES.url}?${new URLSearchParams(params)}`, {method, cache: "no-store", headers: {"X-Key": FILES.key, ...(body ? {"Content-Type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
@@ -1252,7 +1260,7 @@ function tsHtml(it) {
 }
 function worker() {
   if (asrWorker) return asrWorker;
-  asrWorker = new Worker("asr-worker.js?v=202612070831", {type: "module"});
+  asrWorker = new Worker("asr-worker.js?v=202612070854", {type: "module"});
   asrWorker.onmessage = ({data}) => {
     if (data.type === "progress") {
       const pct = data.status === "progress" && data.total ? Math.round((data.loaded / data.total) * 100) : null;
@@ -1301,7 +1309,7 @@ function autoTranscribe() {
 }
 
 /* ---------- Als App: Service Worker ---------- */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612070831").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=202612070854").catch(() => {});
 
 /* ---------- Ordner: mehrere Dateien auf einmal, mit Notiz für den Empfänger ---------- */
 let openFolder = null;

@@ -35,7 +35,7 @@ async function fetchWithProgress(url) {
 }
 
 // Große Dateien vom Speicher-Server (Hostinger): direkter Download, kein Laden in den Browser
-const FILES = (() => {
+let FILES = (() => {
   const o = new URLSearchParams(location.search).get("files");
   return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && o && /^http:\/\/127\.0\.0\.1:\d+\//.test(o) ? o : "https://files.termed.digital/api.php";
 })();
@@ -49,7 +49,12 @@ async function bigShare(sid) {
     if (!r.ok) throw new Error();
     return r.json();
   };
-  try { info = await get(); } catch { return fail("Laden ging nicht", "Keine Verbindung. Bitte später nochmal versuchen."); }
+  try { info = await get(); }
+  catch {
+    // Hauptadresse gesperrt (z. B. Firmen-Firewall): Zweitadresse probieren
+    FILES = FILES.replace("files.termed.digital", "studio.termed.digital");
+    try { info = await get(); } catch { return fail("Laden ging nicht", "Keine Verbindung. Bitte später nochmal versuchen."); }
+  }
   if (!info) return fail("Link abgelaufen", "Diese Dateien wurden gelöscht oder der Link ist nicht mehr gültig.");
   document.querySelector(".foot span").textContent = "Sicher übertragen";
   if (info.locked) {
