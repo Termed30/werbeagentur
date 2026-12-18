@@ -3,7 +3,7 @@ import re, pathlib
 root = pathlib.Path(__file__).parent
 src = (root / "index.html").read_text()
 PAGES = {
-  "arbeiten":   ("Arbeiten", "Referenzen: fertige Videos für Capex Green und die Naturheilpraxis Manuela Kaucic."),
+  "arbeiten":   ("Arbeiten", "Referenzen: fertige Videos für Capex Green, die Naturheilpraxis Manuela Kaucic und Barber Dario Daimond."),
   "ablauf":     ("Ablauf", "So läuft ein Monat Reel-Abo: Themenplan, Dreh bei dir, Schnitt und Posten."),
   "leistungen": ("Leistungen", "Reels jeden Monat, Videos und Posts sowie Websites für dein Unternehmen."),
   "ueber-mich": ("Über mich", "Tobias Sereinig, Jungunternehmer aus St. Jakob im Rosental."),

@@ -247,6 +247,18 @@ h2{font:600 clamp(2rem,4.2vw,3.2rem)/1.02 var(--display);letter-spacing:-.01em;m
 .case-flip{grid-template-columns:1.1fr .9fr}
 .vids3{grid-template-columns:repeat(3,1fr)}
 .case-stats3{grid-template-columns:repeat(3,1fr);max-width:480px}
+.pk-head{margin:72px 0 24px}
+.pk-head h3{font-size:clamp(1.5rem,3.4vw,2rem);letter-spacing:-.02em;margin:6px 0 0}
+.pks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;display:flex;flex-direction:column;gap:10px}
+.pk .pk-n{font:600 .8rem var(--body);color:var(--muted)}
+.pk h4{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.pk p{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.5}
+.pk ul{margin:6px 0 0;padding:0;list-style:none;font-size:.92rem;color:var(--ink-2)}
+.pk li{padding:8px 0;border-top:1px solid var(--line)}
+.pk.soon{border-style:dashed}
+@media (max-width:1000px){.pks{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pks{grid-template-columns:1fr}}
 .case-stats3 b{white-space:nowrap;font-size:clamp(1.4rem,5vw,1.9rem)}
 @media (max-width:900px){.case,.case-flip{grid-template-columns:1fr;gap:40px}.case-flip .case-text{order:-1}}
 @media (max-width:560px){.vids3{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.vids3 .vid{scroll-snap-align:start}}
@@ -1479,12 +1491,12 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
     </div>
   </div>
 
-  <header class="sub-hero" data-for="arbeiten"><p class="eyebrow">Arbeiten</p><h1>Was ich schon <em class="ser">gedreht</em> habe.</h1><p class="lead">Zwei Kunden, sieben fertige Videos, jeweils mit höchstens 1,5 Stunden Dreh.</p></header>
+  <header class="sub-hero" data-for="arbeiten"><p class="eyebrow">Arbeiten</p><h1>Was ich schon <em class="ser">gedreht</em> habe.</h1><p class="lead">Drei Kunden aus Kärnten, acht fertige Videos. Ein Kraftwerk, eine Naturheilpraxis und ein Barber.</p></header>
   <section class="band bleed" id="zahlen" aria-label="Zahlen">
-    <p class="eyebrow reveal">Aus zwei Drehs</p>
+    <p class="eyebrow reveal">Bisher</p>
     <div class="band-grid">
-      <div class="reveal"><b><span class="cnt" data-to="7">7</span></b><span>fertige Videos für zwei Kunden</span></div>
-      <div class="reveal"><b><span class="cnt" data-to="1.5" data-dec="1">1,5</span>&thinsp;h</b><span>höchstens Drehzeit pro Kunde</span></div>
+      <div class="reveal"><b><span class="cnt" data-to="8">8</span></b><span>fertige Videos für drei Kunden</span></div>
+      <div class="reveal"><b><span class="cnt" data-to="1.5" data-dec="1">1,5</span>&thinsp;h</b><span>Dreh für drei Videos der Naturheilpraxis</span></div>
       <div class="reveal"><b><span class="cnt" data-to="2">2</span> Tage</b><span>vom Dreh bis zur Lieferung bei der Naturheilpraxis</span></div>
     </div>
   </section>
@@ -1535,6 +1547,20 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
         <a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a>
       </div>
     </div>
+    <div class="case" style="margin-top:96px">
+      <div class="case-text reveal">
+        <p class="eyebrow">Referenz</p>
+        <h2>Dario Daimond, Barber in Ledenitzen: <em class="ser">Vorher, Nachher</em></h2>
+        <p>Für Dario ist ein Reel über einen Slick-Back-Haarschnitt entstanden: vom Lockenkopf bis zum fertigen Look, mit Schere, Maschine und Föhn.</p>
+        <p>Das Reel gibt es in mehreren Längen, damit es auf Instagram, in der Story und als Werbung passt. Zwei davon siehst du hier.</p>
+        <div class="case-stats">
+          <div><b>15 s</b><span>kurze Fassung</span></div>
+          <div><b>35 s</b><span>lange Fassung</span></div>
+        </div>
+        <a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="vids reveal" id="vids3"></div>
+    </div>
   </section>
 
   
@@ -1570,6 +1596,13 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
       <article class="bt bt-plans reveal"><div class="dots8" id="dots8" role="group" aria-label="Reels pro Monat wählen"><i role="button" tabindex="0" aria-label="1 Reels"></i><i role="button" tabindex="0" aria-label="2 Reels"></i><i role="button" tabindex="0" aria-label="3 Reels"></i><i role="button" tabindex="0" aria-label="4 Reels"></i><i role="button" tabindex="0" aria-label="5 Reels"></i><i role="button" tabindex="0" aria-label="6 Reels"></i><i role="button" tabindex="0" aria-label="7 Reels"></i><i role="button" tabindex="0" aria-label="8 Reels"></i></div><h3><span id="plN">4</span> Reels pro Monat</h3><div class="mini-seg" role="group" aria-label="Reels pro Monat"><button type="button" data-n="2">2</button><button type="button" data-n="4" class="on">4</button><button type="button" data-n="8">8</button></div></article>
       <article class="bt bt-video reveal"><img src="media/biomassekraftwerk.webp" alt="" loading="lazy"><div class="bt-txt"><h3>Videos und Posts</h3><p>Werbe- und Imagevideos im Hoch- oder Querformat, Recruiting- und Willkommensvideos, Instagram-Posts und Story-Grafiken.</p></div></article>
       <article class="bt bt-web reveal"><div class="bt-txt"><h3>Websites</h3><p>Moderne Website, am Handy genauso gut wie am Laptop. Mit deinen Videos, Fotos und einer einfachen Anfrage.</p></div><a class="browser br-real" href="https://termed.digital/" aria-label="Beispiel: meine eigene Website termed.digital"><span class="br-bar"><i></i><i></i><i></i><span class="br-url">termed.digital</span></span><img class="br-shot" src="media/web-desk.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span class="br-ph"><img src="media/web-mob.webp" alt="" width="312" height="600" loading="lazy" decoding="async"></span></a><p class="br-cap">Zum Beispiel diese Seite hier, gebaut von mir.</p></article>
+    </div>
+    <div class="pk-head reveal"><p class="eyebrow">Pakete</p><h3>Was du bei mir buchen kannst</h3></div>
+    <div class="pks">
+      <article class="pk reveal"><span class="pk-n">01</span><h4>Reels jeden Monat</h4><p>Das Herzstück: Ich plane die Themen, drehe bei dir und liefere fertig geschnittene Reels.</p><ul><li>Themenplan zum Freigeben</li><li>Dreh bei dir vor Ort</li><li>Untertitel, Logo, Musik, Textvorschlag</li></ul></article>
+      <article class="pk reveal"><span class="pk-n">02</span><h4>Website</h4><p>Eine Website, auf der deine Videos zeigen, was du machst, und Kunden dich mit wenigen Klicks anfragen.</p><ul><li>Fürs Handy gebaut</li><li>Deine Videos und Fotos</li><li>Einfache Anfrage per WhatsApp</li></ul></article>
+      <article class="pk reveal"><span class="pk-n">03</span><h4>KI und Automatisierung</h4><p>Ich zeige dir, wo KI dir im Alltag Zeit spart, und richte Abläufe ein, die von selbst laufen.</p><ul><li>KI-Beratung für dich und dein Team</li><li>Anfragen, Termine und Erinnerungen automatisch</li><li>Texte und Posts schneller erstellen</li></ul></article>
+      <article class="pk reveal"><span class="pk-n">04</span><h4>Posts und Grafiken</h4><p>Passend zu deinen Reels: Instagram-Posts, Karussells und Story-Grafiken in deinem Look.</p><ul><li>Posts und Karussells</li><li>Story-Grafiken</li><li>Fotoshootings: bald verfügbar</li></ul></article>
     </div>
     <div class="reveal" style="margin-top:40px;text-align:center"><a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a></div>
   </section>
@@ -1707,7 +1740,8 @@ const FAN = [
   { src:"media/kaucic-person.mp4", poster:"media/kaucic-person.webp", client:"Naturheilpraxis Manuela Kaucic", title:"Du hältst alles zusammen" },
   { src:"media/miscanthus.mp4", poster:"media/miscanthus.webp", client:"Capex Green", title:"Was ist Miscanthus?" },
   { src:"media/kaucic-stress.mp4", poster:"media/kaucic-stress.webp", client:"Naturheilpraxis Manuela Kaucic", title:"Stress im Job" },
-  { src:"media/kaucic-hnc.mp4", poster:"media/kaucic-hnc.webp", client:"Naturheilpraxis Manuela Kaucic", title:"Was ist HNC?" }
+  { src:"media/kaucic-hnc.mp4", poster:"media/kaucic-hnc.webp", client:"Naturheilpraxis Manuela Kaucic", title:"Was ist HNC?" },
+  { src:"media/dario-15s.mp4", poster:"media/dario-15s.webp", client:"Dario Daimond, Barber", title:"Slick Back" }
 ];
 const lazyPoster=(()=>{ const io="IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.poster=e.target.dataset.poster; io.unobserve(e.target); } }),{rootMargin:"900px 0px"}) : null; return (v,u)=>{ if(!io){ v.poster=u; return; } v.dataset.poster=u; io.observe(v); }; })();
 const track = $("fanTrack"), dots = $("fanDots"), fan = $("fan"); let cur = 0, fanVisible = false;
@@ -1854,6 +1888,10 @@ const REFS = {
     { src:"media/kaucic-person.mp4", poster:"media/kaucic-person.webp", title:"Du hältst alles zusammen", client:"Naturheilpraxis Manuela Kaucic" },
     { src:"media/kaucic-stress.mp4", poster:"media/kaucic-stress.webp", title:"Stress im Job", client:"Naturheilpraxis Manuela Kaucic" },
     { src:"media/kaucic-hnc.mp4", poster:"media/kaucic-hnc.webp", title:"Was ist HNC?", client:"Naturheilpraxis Manuela Kaucic" }
+  ],
+  vids3: [
+    { src:"media/dario-15s.mp4", poster:"media/dario-15s.webp", title:"Slick Back (15 s)", client:"Dario Daimond, Ledenitzen" },
+    { src:"media/dario-35s.mp4", poster:"media/dario-35s.webp", title:"Der ganze Schnitt (35 s)", client:"Dario Daimond, Ledenitzen" }
   ]
 };
 Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
