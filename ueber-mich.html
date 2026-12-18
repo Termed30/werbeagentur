@@ -43,6 +43,8 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
 html,body{overflow-x:clip}
+.gallery{overflow-x:clip}
+@supports not (overflow:clip){html,body,.gallery{overflow-x:hidden}}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img,video{max-width:100%;display:block}
@@ -1465,7 +1467,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
         <a class="btn btn-ghost" href="#arbeiten">Arbeiten ansehen<svg><use href="#i-arrow"/></svg></a>
       </div>
       <ul class="badges" aria-label="Bisher">
-        <li><b>7</b> fertige Videos</li>
+        <li><b>8</b> fertige Videos</li>
         <li><b>max. 1,5 h</b> Dreh pro Kunde</li>
         <li><b>vor Ort</b> bei dir in Kärnten (ganzer DACH-Raum)</li>
       </ul>
