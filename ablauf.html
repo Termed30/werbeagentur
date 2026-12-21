@@ -20,7 +20,7 @@
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" rx="9" fill="%231d1d1f"/%3E%3Cg fill="none" stroke="%23fff" stroke-width="2.6" stroke-linecap="round"%3E%3Cpath d="M7 14V9.5A2.5 2.5 0 0 1 9.5 7H14"/%3E%3Cpath d="M26 7h4.5A2.5 2.5 0 0 1 33 9.5V14"/%3E%3Cpath d="M33 26v4.5a2.5 2.5 0 0 1-2.5 2.5H26"/%3E%3Cpath d="M14 33H9.5A2.5 2.5 0 0 1 7 30.5V26"/%3E%3C/g%3E%3Ctext x="19.5" y="24.8" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="12.5" fill="%23fff" letter-spacing="-.6"%3ETS%3C/text%3E%3Ccircle cx="29" cy="11" r="2.4" fill="%232997ff"/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cloud.umami.is" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Videograf und Werbeagentur in Kärnten: Reels, Werbevideos, Imagefilme und Websites für Unternehmen.", "url": "https://termed.digital/", "image": "https://termed.digital/media/og-ts.jpg", "telephone": "+436641334560", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": [{"@type": "State", "name": "Kärnten"}, {"@type": "City", "name": "Villach"}, {"@type": "City", "name": "Klagenfurt am Wörthersee"}], "sameAs": ["https://www.instagram.com/termed.productions/"], "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Videograf und Werbeagentur in Kärnten: Reels, Werbevideos, Imagefilme und Websites für Unternehmen.", "url": "https://termed.digital/", "image": "https://termed.digital/media/og-ts.jpg", "telephone": "+4368110773381", "address": {"@type": "PostalAddress", "streetAddress": "Lessach 32", "postalCode": "9183", "addressLocality": "Rosenbach", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": [{"@type": "State", "name": "Kärnten"}, {"@type": "City", "name": "Villach"}, {"@type": "City", "name": "Klagenfurt am Wörthersee"}], "sameAs": ["https://www.instagram.com/termed.productions/"], "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
 <style>
 :root{
   --bg:#ffffff; --bg-2:#f5f5f7; --tx:#1d1d1f; --tx-2:#424245; --muted-c:#6e6e73; --ln:#d2d2d7; --ln-2:#b9b9c0;
@@ -1404,6 +1404,15 @@ body[data-page="ueber-mich"] main>#ueber-mich{display:block}
 .sub-hero h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:1.02;margin:0 0 20px}
 .sub-hero .lead{margin:0 auto;max-width:36ch}
 h1.as-h2{margin:0 0 16px}
+/* WhatsApp-Knopf, verschwindet beim Formular (dort steht schon einer) */
+.wa-fab{position:fixed;right:calc(24px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));z-index:18;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;border-radius:99px;background:#075e54;color:#fff;font:600 1rem var(--body);text-decoration:none;box-shadow:0 6px 20px -8px rgba(0,0,0,.45);transition:opacity .2s,transform .2s,background .2s}
+.wa-fab:hover{background:#0a7568;color:#fff}
+.wa-fab:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wa-fab svg{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.wa-fab.off{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}
+@media (max-width:640px){.wa-fab{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;justify-content:center}.wa-fab span{display:none}.wa-fab svg{width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.wa-fab{transition:none}}
+@media print{.wa-fab{display:none}}
 h1.as-h2,h1.me-hi{font-size:clamp(2.5rem,5.6vw,4.6rem)!important;line-height:1.04!important}
 body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[data-page="ueber-mich"] #ueber-mich{padding-top:96px}
 </style>
@@ -1520,7 +1529,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
         <div class="f"><label for="bBudget">Budget pro Monat für Videos und Social Media</label>
           <select id="bBudget"><option value="">Bitte auswählen</option><option>bis 400 €</option><option>400 bis 700 €</option><option>700 bis 1.000 €</option><option>1.000 bis 2.000 €</option><option>über 2.000 €</option></select></div>
         <p class="missing" id="missing" aria-live="polite"></p>
-        <a class="btn btn-main" id="sendWa" href="https://wa.me/436641334560"><svg><use href="#i-msg"/></svg>Anfrage per WhatsApp senden</a>
+        <a class="btn btn-main" id="sendWa" href="https://wa.me/4368110773381"><svg><use href="#i-msg"/></svg>Anfrage per WhatsApp senden</a>
         <p class="small">WhatsApp öffnet sich mit deiner fertigen Nachricht, du musst nur noch auf Senden tippen.</p>
       </form>
     </div>
@@ -1531,15 +1540,16 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 <footer class="wrap afoot">
   <div class="af-cols">
     <div><h4>Seiten</h4><a href="index.html">Start</a><a href="arbeiten.html">Arbeiten</a><a href="ablauf.html">Ablauf</a><a href="leistungen.html">Leistungen</a><a href="ueber-mich.html">Über mich</a></div>
-    <div><h4>Kontakt</h4><a href="https://wa.me/436641334560">WhatsApp</a><a href="#anfrage">Anfrage schicken</a></div>
+    <div><h4>Kontakt</h4><a href="https://wa.me/4368110773381?text=Hallo%20Tobias%2C%20ich%20habe%20deine%20Website%20gesehen%20und%20m%C3%B6chte%20gern%20mehr%20%C3%BCber%20deine%20Videos%20erfahren.">WhatsApp</a><a href="#anfrage">Anfrage schicken</a></div>
     <div><h4>Rechtliches</h4><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
   </div>
   <p class="af-legal">© 2026 Tobias Sereinig, BSc · Werbeagentur · Lessach 32, 9183 Rosenbach</p>
 </footer>
+<a class="wa-fab" id="waFab" href="https://wa.me/4368110773381?text=Hallo%20Tobias%2C%20ich%20habe%20deine%20Website%20gesehen%20und%20m%C3%B6chte%20gern%20mehr%20%C3%BCber%20deine%20Videos%20erfahren." target="_blank" rel="noopener" aria-label="Chat mit Tobias in WhatsApp öffnen" data-umami-event="WhatsApp-Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>Schreib mir</span></a>
 
 
 <script>
-const WA = "https://wa.me/436641334560?text=";
+const WA = "https://wa.me/4368110773381?text=";
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2100,6 +2110,9 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   let last=null; new MutationObserver(()=>{ const st=ph.dataset.step; if(st===last) return; last=st; if(st==="0"){ manual=false; run(); } else clear(); }).observe(ph,{attributes:true,attributeFilter:["data-step"]});
   if(ph.dataset.step==="0"){ last="0"; run(); }
 })();
+/* WhatsApp-Knopf beim Formular ausblenden */
+(function(){ const f=$("waFab"), a=$("anfrage"); if(!f||!a||!("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([e])=>f.classList.toggle("off",e.isIntersecting),{rootMargin:"0px 0px -15% 0px"}).observe(a); })();
 </script>
 </body>
 </html>
