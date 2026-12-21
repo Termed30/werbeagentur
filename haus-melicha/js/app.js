@@ -110,7 +110,7 @@
   }
 
   /* Haus und Garten */
-  const ORTE = [[36, 32, 'blumen-2'], [48.5, 55, 'terrasse'], [63, 67, 'pool-2'], [41.5, 78, 'spielplatz'], [19, 72, 'garten']];
+  const ORTE = [[36, 32, 'blumen-2'], [48.5, 55, 'terrasse'], [63, 67, 'pool-2'], [19, 72, 'garten']];
   const SPOTS = ORTE.map((o, i) => [o[0], o[1], T.orte[i][0], o[2], T.orte[i][1], T.orte[i][2]]);
   const spots = $('#spots'), info = $('#spotinfo');
   SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.style.left = s[0] + '%'; b.style.top = s[1] + '%'; b.innerHTML = `<b>${s[2]}</b>`; b.onclick = () => showSpot(i); spots.append(b); });

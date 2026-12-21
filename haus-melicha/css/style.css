@@ -94,7 +94,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .spotinfo{display:grid;grid-template-columns:5fr 6fr;gap:48px;align-items:center;margin-top:40px}
 .spotinfo img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px}.spotinfo h3{font-size:38px}.spotinfo p{margin-top:16px;color:var(--text2);max-width:32em}
 
-.guests{padding-block:120px 0}.guests h2{margin-bottom:40px}.guestgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}.guestgrid>div{border-top:3px solid var(--sign);padding-top:20px}.guestgrid h3{font-size:30px}.guestgrid p{color:var(--text2);margin:12px 0 16px}.guestgrid a{font-weight:500}
+.guests{padding-block:120px 0}.guests h2{margin-bottom:40px}.guestgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:48px}.guestgrid>div{border-top:3px solid var(--sign);padding-top:20px}.guestgrid h3{font-size:30px}.guestgrid p{color:var(--text2);margin:12px 0 16px}.guestgrid a{font-weight:500}
 .trips .head{align-items:center}.trips .seg{justify-self:end}
 .tripgrid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
 .post{position:relative;display:grid;gap:12px;padding:20px 0 72px}

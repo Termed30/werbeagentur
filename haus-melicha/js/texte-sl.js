@@ -18,14 +18,12 @@ window.T = {
     balkon: ['Soba z balkonom', 'Lasten balkon na južni strani, majhen sedežni kotiček, kopalnica s tušem in straniščem. Možno je dodatno ležišče.'],
     ruperti: ['Soba Rupertiberg', 'Soba za zgodnje ptice: gleda proti vzhodu, kjer vzhaja sonce. Z veliko kopalnico. Možno je dodatno ležišče.'],
     kahlkogel: ['Soba Golica (Kahlkogel)', 'Imenuje se po gori, ki stoji točno na jugu pred oknom. Kopalnica s tušem in straniščem. Možno je dodatno ležišče.'],
-    bauernstil: ['Soba v kmečkem slogu', 'S poslikano kmečko omaro. Tuš je v sobi, stranišče pa nasproti na hodniku in je namenjeno samo tej sobi.'],
-    huabn: ['Počitniška hiša Alte Huabn', '60 m² za največ štiri odrasle in dva otroka: dve spalnici, bivalna kuhinja s pomivalnim strojem, kopalnica in pokrita terasa. Zajtrk je na voljo po želji.']
+    bauernstil: ['Soba v kmečkem slogu', 'S poslikano kmečko omaro. Tuš je v sobi, stranišče pa nasproti na hodniku in je namenjeno samo tej sobi.']
   },
   orte: [
     ['Balkon', 'Rože in balkon', 'Hans skrbi za rože okrog cele hiše. Z balkona zvečer vidite sončni zahod.'],
     ['Zimski vrt', 'Zastekljena terasa', 'Dolga miza, veliko svetlobe in vrt takoj za steklenimi vrati.'],
     ['Bazen', 'Bazen', 'Za osvežitev po pohodu. Po dogovoru ga lahko uporabljate za prostovoljni prispevek.'],
-    ['Igrišče', 'Otroško igrišče', 'Tobogan, gugalnica in plezalni stolp stojijo tik pred hišo.'],
     ['Vrt', 'Vrt in travnik', 'Prostor za ležanje, branje in brezdelje.']],
   ziele: {
     s: [

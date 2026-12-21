@@ -19,14 +19,12 @@ window.T = {
     balkon: ['Balkonzimmer', 'Eigener Balkon nach Süden, kleine Sitzecke, Bad mit Dusche und WC. Ein Zusatzbett ist möglich.'],
     ruperti: ['Rupertibergzimmer', 'Das Zimmer für Frühaufsteher: Es schaut nach Osten, dort geht die Sonne auf. Mit großem Badezimmer. Ein Zusatzbett ist möglich.'],
     kahlkogel: ['Kahlkogelzimmer', 'Benannt nach dem Berg, der genau im Süden vor dem Fenster steht. Bad mit Dusche und WC. Ein Zusatzbett ist möglich.'],
-    bauernstil: ['Bauernstilzimmer', 'Mit bemaltem Bauernkasten. Die Dusche ist im Zimmer, das WC gegenüber am Gang. Es gehört nur zu diesem Zimmer.'],
-    huabn: ['Ferienhaus Alte Huabn', '60 m² für bis zu vier Erwachsene und zwei Kinder: zwei Schlafräume, Wohnküche mit Geschirrspüler, Bad und eine überdachte Terrasse. Frühstück gibt es auf Wunsch.']
+    bauernstil: ['Bauernstilzimmer', 'Mit bemaltem Bauernkasten. Die Dusche ist im Zimmer, das WC gegenüber am Gang. Es gehört nur zu diesem Zimmer.']
   },
   orte: [
     ['Balkon', 'Blumen und Balkon', 'Hans pflegt die Blumen am ganzen Haus. Vom Balkon aus sieht man abends die Sonne untergehen.'],
     ['Wintergarten', 'Verglaste Terrasse', 'Ein langer Tisch, viel Licht und der Garten gleich hinter der Glastür.'],
     ['Pool', 'Pool', 'Zum Abkühlen nach der Wanderung. Nach Absprache können Sie ihn gegen eine freiwillige Spende benützen.'],
-    ['Spielplatz', 'Spielplatz', 'Rutsche, Schaukel und Kletterturm stehen direkt vor dem Haus.'],
     ['Garten', 'Garten und Liegewiese', 'Platz zum Liegen, Lesen und Nichtstun.']],
   ziele: {
     s: [

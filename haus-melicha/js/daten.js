@@ -12,8 +12,6 @@ window.HAUS = {
     { id: 'kahlkogel', preis: [28, 29], max: 2, blick: 'sued',
       fotos: ['kahlkogel-1', 'kahlkogel-2'] },
     { id: 'bauernstil', preis: [26, 27], max: 2, blick: 'sued',
-      fotos: ['bauernstil-1'] },
-    { id: 'huabn', pauschal: 65, reinigung: 30, fruehstueck: 7, max: 6, blick: null,
-      fotos: ['huabn-1', 'huabn-2'] }
+      fotos: ['bauernstil-1'] }
   ]
 };

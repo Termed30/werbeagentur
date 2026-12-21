@@ -18,14 +18,12 @@ window.T = {
     balkon: ['Balcony room', 'Private south-facing balcony, small sitting area, bathroom with shower and toilet. An extra bed is possible.'],
     ruperti: ['Rupertiberg room', 'The room for early risers: it faces east, where the sun comes up. Large bathroom. An extra bed is possible.'],
     kahlkogel: ['Kahlkogel room', 'Named after the mountain due south of the window. Bathroom with shower and toilet. An extra bed is possible.'],
-    bauernstil: ['Farmhouse room', 'With a painted farmhouse wardrobe. The shower is in the room, the toilet is across the hall and is for this room only.'],
-    huabn: ['Alte Huabn holiday house', '60 m² for up to four adults and two children: two bedrooms, kitchen and living room with dishwasher, bathroom and a covered terrace. Breakfast is available on request.']
+    bauernstil: ['Farmhouse room', 'With a painted farmhouse wardrobe. The shower is in the room, the toilet is across the hall and is for this room only.']
   },
   orte: [
     ['Balcony', 'Flowers and balcony', 'Hans looks after the flowers all around the house. In the evening you can watch the sun go down from the balcony.'],
     ['Sunroom', 'Glazed terrace', 'A long table, plenty of light and the garden right behind the glass door.'],
     ['Pool', 'Pool', 'For cooling off after a hike. You can use it by arrangement for a voluntary donation.'],
-    ['Playground', 'Playground', 'Slide, swing and climbing tower are right in front of the house.'],
     ['Garden', 'Garden and lawn', 'Room to lie down, read and do nothing.']],
   ziele: {
     s: [
