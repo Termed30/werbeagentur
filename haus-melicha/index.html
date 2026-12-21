@@ -10,8 +10,9 @@
 <meta property="og:description" content="Zimmer mit Blick auf die Karawanken, 15 Autominuten vom Faaker See.">
 <meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg">
 <meta property="og:locale" content="de_AT">
+<link rel="alternate" hreflang="de" href="https://www.melicha.at/"><link rel="alternate" hreflang="en" href="https://www.melicha.at/en/"><link rel="alternate" hreflang="sl" href="https://www.melicha.at/sl/">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?2">
+<link rel="stylesheet" href="css/style.css?3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BedAndBreakfast","name":"Haus Melicha","telephone":"+4342538174","email":"office@melicha.at","url":"https://www.melicha.at","address":{"@type":"PostalAddress","streetAddress":"Lessach 32","postalCode":"9183","addressLocality":"Rosenbach","addressRegion":"Kärnten","addressCountry":"AT"},"geo":{"@type":"GeoCoordinates","latitude":46.53797,"longitude":14.05009},"petsAllowed":false,"smokingAllowed":false,"numberOfRooms":4,"sameAs":["https://www.instagram.com/haus_melicha/"]}
 </script>
@@ -24,6 +25,7 @@
   <nav id="nav" aria-label="Hauptmenü">
     <a href="#zimmer">Zimmer</a><a href="#haus">Haus und Garten</a><a href="#ausfluege">Ausflüge</a><a href="#gastgeber">Gastgeber</a><a href="#anreise">Anreise</a>
   </nav>
+  <div class="lang" aria-label="Sprache"><a href="index.html" lang="de" aria-current="true">DE</a><a href="en/index.html" lang="en" hreflang="en">EN</a><a href="sl/index.html" lang="sl" hreflang="sl">SL</a></div>
   <a class="sign small" href="#anfrage">Anfragen</a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menü"><i></i><i></i></button>
 </header>
@@ -69,6 +71,15 @@
   <div class="wrap spotinfo" id="spotinfo" aria-live="polite"></div>
 </section>
 
+<section class="wrap guests" id="gaeste">
+  <h2>Für wen es bei uns passt</h2>
+  <div class="guestgrid">
+    <div><h3>Familien</h3><p>Spielplatz vor der Tür, Pool nach Absprache und auf Wunsch ein Zusatzbett im Zimmer. Die Alte Huabn hat Platz für bis zu vier Erwachsene und zwei Kinder.</p><a href="#haus">Garten ansehen</a></div>
+    <div><h3>Wanderer und Radfahrer</h3><p>Zuerst ein kräftiges Frühstück, dann plant Hans mit Ihnen die Tour. Wenn die Kondition am Rad nicht mehr reicht, holen wir Sie ab.</p><a href="#ausfluege">Ausflüge ansehen</a></div>
+    <div><h3>Motorradfahrer</h3><p>Ihre Maschine steht in einer versperrbaren Garage. Hans kennt die Bergstrecken nach Slowenien und Italien, und die European Bike Week ist gleich am Faaker See.</p><a href="#anfrage">Zimmer anfragen</a></div>
+  </div>
+</section>
+
 <section class="wrap trips" id="ausfluege">
   <div class="head"><h2>Wohin heute?</h2>
     <div class="seg dark" role="group" aria-label="Jahreszeit"><button data-season="s">Sommer</button><button data-season="w">Winter</button></div></div>
@@ -91,7 +102,7 @@
 </section>
 
 <section class="wrap ask" id="anfrage">
-  <div class="head"><h2>Preis ausrechnen und anfragen</h2><p>Die Anfrage ist unverbindlich. Sie öffnet sich als fertige E-Mail, die Sie vor dem Absenden noch ändern können.</p></div>
+  <div class="head"><h2>Preis ausrechnen und anfragen</h2><p>Die Anfrage ist unverbindlich. Sie öffnet sich fertig ausgefüllt als E-Mail oder in WhatsApp, und Sie können sie vor dem Absenden noch ändern.</p></div>
   <form class="askgrid" id="form" novalidate>
     <div class="fields">
       <label class="full">Unterkunft<select id="f-zimmer"></select></label>
@@ -105,6 +116,7 @@
     <div class="sum" aria-live="polite">
       <div id="sum"></div>
       <button class="sign" type="submit">Anfrage als E-Mail öffnen</button>
+      <button class="wa" type="button" id="wa" hidden>Lieber per WhatsApp anfragen</button>
       <p class="or">Oder rufen Sie an: <a href="tel:+4342538174">04253 8174</a> oder <a href="tel:+436764368194">0676 436 81 94</a></p>
     </div>
   </form>
@@ -127,9 +139,10 @@
 </footer>
 
 <noscript><style>.hero{height:100svh!important}.dock,.roomgrid,.ask form{display:none}</style></noscript>
-<script src="js/daten.js"></script>
-<script src="js/pano.js"></script>
-<script src="js/pano-data.js"></script>
-<script src="js/app.js?2"></script>
+<script src="js/daten.js?3"></script>
+<script src="js/texte-de.js?3"></script>
+<script src="js/pano.js?3"></script>
+<script src="js/pano-data.js?3"></script>
+<script src="js/app.js?3"></script>
 </body>
 </html>

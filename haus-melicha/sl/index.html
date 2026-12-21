@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haus Melicha, zasebni penzion v Podrožci (Rosenbach) na Koroškem</title>
+<meta name="description" content="Štiri sobe in počitniška hiša ob vznožju Karavank, 15 minut z avtom od Baškega in Vrbskega jezera. Družinski penzion v kraju Lessach pri Podrožci.">
+<meta name="theme-color" content="#24436F">
+<meta property="og:title" content="Haus Melicha, zasebni penzion v Podrožci">
+<meta property="og:description" content="Sobe s pogledom na Karavanke, 15 minut z avtom od Baškega jezera.">
+<meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg">
+<meta property="og:locale" content="sl_SI">
+<link rel="alternate" hreflang="de" href="https://www.melicha.at/"><link rel="alternate" hreflang="en" href="https://www.melicha.at/en/"><link rel="alternate" hreflang="sl" href="https://www.melicha.at/sl/">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css?3">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BedAndBreakfast","name":"Haus Melicha","telephone":"+4342538174","email":"office@melicha.at","url":"https://www.melicha.at","address":{"@type":"PostalAddress","streetAddress":"Lessach 32","postalCode":"9183","addressLocality":"Rosenbach","addressRegion":"Kärnten","addressCountry":"AT"},"geo":{"@type":"GeoCoordinates","latitude":46.53797,"longitude":14.05009},"petsAllowed":false,"smokingAllowed":false,"numberOfRooms":4,"sameAs":["https://www.instagram.com/haus_melicha/"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#zimmer">Na vsebino</a>
+
+<header class="top" id="top">
+  <a class="logo" href="#start"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 22 11 13l5 3L27 3l7 9 4-2 9 12"/></svg>Haus Melicha</a>
+  <nav id="nav" aria-label="Glavni meni">
+    <a href="#zimmer">Sobe</a><a href="#haus">Hiša in vrt</a><a href="#ausfluege">Izleti</a><a href="#gastgeber">Gostitelji</a><a href="#anreise">Prihod</a>
+  </nav>
+  <div class="lang" aria-label="Jezik"><a href="../index.html" lang="de" hreflang="de">DE</a><a href="../en/index.html" lang="en" hreflang="en">EN</a><a href="index.html" lang="sl" aria-current="true">SL</a></div>
+  <a class="sign small" href="#anfrage">Povprašaj</a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Meni"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="start" aria-label="Pogled s hiše na Karavanke">
+  <div class="stage" id="stage">
+    <canvas id="pano" role="img" aria-label="Gorska panorama Karavank iz Lessacha"></canvas>
+    <div class="shade"></div>
+    <div class="peaks" id="peaks"></div>
+    <div class="chapters" id="chapters">
+      <div class="ch on">
+        <h1>Zbudite se pred Karavankami</h1>
+        <p>Zasebni penzion Gertrud in Hansa Melicha v kraju Lessach pri Podrožci, 15 minut z avtom od Baškega in Vrbskega jezera</p>
+        <div class="cta"><a class="sign" href="#anfrage">Pošljite povpraševanje</a><a class="plain" href="#zimmer">Oglejte si sobe</a></div>
+      </div>
+      <div class="ch"><h2 data-s="Potem je na vrsti zajtrk" data-w="Potem je na vrsti zajtrk"></h2><p>Žemlje, kmečki kruh, med in domača marmelada</p></div>
+      <div class="ch"><h2 data-s="Čez dan v hribe ali na jezero" data-w="Čez dan na smučišče ali tekaške proge"></h2><p data-s="Hans pozna poti in gre kdaj tudi zraven" data-w="Tekaški center Šentjakob je oddaljen le nekaj minut z avtom"></p></div>
+      <div class="ch"><h2 data-s="Zvečer na balkonu" data-w="Zvečer v topli izbi"></h2><p data-s="S steklenico vina, olivami in malo sira" data-w="Kdor želi, s Hansom spije kozarček domačega žganja"></p></div>
+    </div>
+    <div class="dock">
+      <div class="seg" role="group" aria-label="Letni čas"><button data-season="s">Poletje</button><button data-season="w">Zima</button></div>
+      <div class="time">
+        <output id="clock">07:50</output>
+        <input id="slider" type="range" min="0" max="1000" value="0" aria-label="Ura">
+      </div>
+      <p class="hint"><span id="dir">Jugovzhod</span><span class="how">Povlecite sliko vstran</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap rooms" id="zimmer">
+  <div class="head"><h2>Štiri sobe in samostojna hiša</h2><p>Zajtrk je vključen v ceno sob. Vse sobe imajo satelitsko TV, sušilnik za lase in mreže proti mrčesu.</p></div>
+  <div class="roomgrid">
+    <div class="roomlist" id="roomlist" role="tablist" aria-label="Sobe"></div>
+    <div class="room" id="room" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="house" id="haus">
+  <div class="wrap head"><h2>Okrog hiše</h2><p>Hiša stoji na majhni vzpetini, najbližja gostilna je 15 minut hoje stran. Dotaknite se točke na sliki.</p></div>
+  <div class="aerial" id="aerial"><div class="pic"><img src="../img/haus-weit.jpg" width="1200" height="426" alt="Haus Melicha z vrtom, igriščem in bazenom, zadaj Karavanke"><div id="spots"></div></div></div>
+  <div class="wrap spotinfo" id="spotinfo" aria-live="polite"></div>
+</section>
+
+<section class="wrap guests" id="gaeste">
+  <h2>Komu bo pri nas všeč</h2>
+  <div class="guestgrid">
+    <div><h3>Družine</h3><p>Igrišče pred vrati, bazen po dogovoru in po želji dodatno ležišče v sobi. V hiši Alte Huabn je prostora za največ štiri odrasle in dva otroka.</p><a href="#haus">Oglejte si vrt</a></div>
+    <div><h3>Pohodniki in kolesarji</h3><p>Najprej krepak zajtrk, nato Hans z vami načrtuje turo. Če vam na kolesu zmanjka moči, pridemo po vas.</p><a href="#ausfluege">Oglejte si izlete</a></div>
+    <div><h3>Motoristi</h3><p>Vaš motor stoji v garaži, ki se zaklepa. Hans pozna gorske ceste v Slovenijo in Italijo, European Bike Week pa je blizu, ob Baškem jezeru.</p><a href="#anfrage">Povprašajte za sobo</a></div>
+  </div>
+</section>
+
+<section class="wrap trips" id="ausfluege">
+  <div class="head"><h2>Kam danes?</h2>
+    <div class="seg dark" role="group" aria-label="Letni čas"><button data-season="s">Poletje</button><button data-season="w">Zima</button></div></div>
+  <div class="tripgrid">
+    <div class="post" id="post"></div>
+    <div class="tripinfo" id="tripinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="hosts" id="gastgeber">
+  <div class="wrap hostgrid">
+    <img src="../img/gastgeber.jpg" width="800" height="533" loading="lazy" alt="Gertrud in Hans Melicha pred svojo hišo">
+    <div>
+      <h2>Pridete kot gost, odidete kot prijatelj</h2>
+      <p>Gertrud pripravlja zajtrk in skrbi za sobe. Ve, kje rastejo gobe, h kavi pa postreže domače pecivo.</p>
+      <p>Hans skrbi za hišo, vrt in igrišče. Z vami načrtuje pohode ter kolesarske in motoristične ture po Avstriji, Sloveniji in Italiji. Če ima čas, gre zraven.</p>
+      <p>Manuela odgovarja na e-pošto, sprejema rezervacije in po želji organizira ure jahanja ali tenisa.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap ask" id="anfrage">
+  <div class="head"><h2>Izračunajte ceno in povprašajte</h2><p>Povpraševanje je neobvezujoče. Odpre se izpolnjeno kot e-pošta ali v WhatsAppu, pred pošiljanjem pa ga lahko še spremenite.</p></div>
+  <form class="askgrid" id="form" novalidate>
+    <div class="fields">
+      <label class="full">Nastanitev<select id="f-zimmer"></select></label>
+      <label>Prihod<input type="date" id="f-an"></label>
+      <label>Odhod<input type="date" id="f-ab"></label>
+      <div class="full step"><span id="f-pl">Število oseb</span><div class="stepper"><button type="button" data-d="-1" aria-label="Ena oseba manj">−</button><output id="f-p" aria-labelledby="f-pl">2</output><button type="button" data-d="1" aria-label="Ena oseba več">+</button></div></div>
+      <label class="full check" id="f-fbox" hidden><input type="checkbox" id="f-f"><span>Z zajtrkom, 7 € na osebo na dan</span></label>
+      <label class="full">Vaše ime<input id="f-name" autocomplete="name"></label>
+      <label class="full">Želje ali vprašanja<textarea id="f-text" rows="3"></textarea></label>
+    </div>
+    <div class="sum" aria-live="polite">
+      <div id="sum"></div>
+      <button class="sign" type="submit">Odpri kot e-pošto</button>
+      <button class="wa" type="button" id="wa" hidden>Raje prek WhatsAppa</button>
+      <p class="or">Ali nas pokličite: <a href="tel:+4342538174">04253 8174</a> ali <a href="tel:+436764368194">0676 436 81 94</a></p>
+    </div>
+  </form>
+</section>
+</main>
+
+<footer id="anreise">
+  <div class="night" aria-hidden="true"></div>
+  <div class="wrap foot">
+    <div>
+      <h2>Kako do nas</h2>
+      <p>3 km od izvoza z avtoceste A11. Parkiranje pri hiši je brezplačno, za motorje je na voljo garaža, ki se zaklepa.</p>
+      <a class="sign" href="https://www.google.com/maps/dir/?api=1&amp;destination=46.537970,14.050090" target="_blank" rel="noopener">Načrtuj pot</a>
+    </div>
+    <address>Haus Melicha<br>Lessach 32<br>9183 Rosenbach<br>Avstrija</address>
+    <p><a href="tel:+4342538174">04253 8174</a><br><a href="tel:+436764368194">0676 436 81 94</a><br><a href="mailto:office@melicha.at">office@melicha.at</a><br><a href="https://www.instagram.com/haus_melicha/" target="_blank" rel="noopener">Instagram</a></p>
+    <p>Smo nekadilska hiša. Psov žal ne moremo sprejeti.</p>
+  </div>
+  <div class="wrap legal"><span>Panorama je izračunana iz odprtih višinskih podatkov (Terrain Tiles), vrhovi: © avtorji OpenStreetMap. Dreves in sosednjih hiš na njej ni.</span><a href="../impressum.html">Kolofon (v nemščini)</a><a href="../datenschutz.html">Zasebnost (v nemščini)</a></div>
+</footer>
+
+<noscript><style>.hero{height:100svh!important}.dock,.roomgrid,.ask form{display:none}</style></noscript>
+<script src="../js/daten.js?3"></script>
+<script src="../js/texte-sl.js?3"></script>
+<script src="../js/pano.js?3"></script>
+<script src="../js/pano-data.js?3"></script>
+<script src="../js/app.js?3"></script>
+</body>
+</html>

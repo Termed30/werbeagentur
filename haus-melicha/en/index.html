@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haus Melicha, guesthouse in Rosenbach, Carinthia</title>
+<meta name="description" content="Four rooms and a holiday house at the foot of the Karawanks, 15 minutes by car from Faaker See and Wörthersee. Family-run guesthouse in Lessach near Rosenbach.">
+<meta name="theme-color" content="#24436F">
+<meta property="og:title" content="Haus Melicha, guesthouse in Rosenbach">
+<meta property="og:description" content="Rooms with a view of the Karawanks, 15 minutes by car from Faaker See.">
+<meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg">
+<meta property="og:locale" content="en_GB">
+<link rel="alternate" hreflang="de" href="https://www.melicha.at/"><link rel="alternate" hreflang="en" href="https://www.melicha.at/en/"><link rel="alternate" hreflang="sl" href="https://www.melicha.at/sl/">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css?3">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BedAndBreakfast","name":"Haus Melicha","telephone":"+4342538174","email":"office@melicha.at","url":"https://www.melicha.at","address":{"@type":"PostalAddress","streetAddress":"Lessach 32","postalCode":"9183","addressLocality":"Rosenbach","addressRegion":"Kärnten","addressCountry":"AT"},"geo":{"@type":"GeoCoordinates","latitude":46.53797,"longitude":14.05009},"petsAllowed":false,"smokingAllowed":false,"numberOfRooms":4,"sameAs":["https://www.instagram.com/haus_melicha/"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#zimmer">Skip to content</a>
+
+<header class="top" id="top">
+  <a class="logo" href="#start"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 22 11 13l5 3L27 3l7 9 4-2 9 12"/></svg>Haus Melicha</a>
+  <nav id="nav" aria-label="Main menu">
+    <a href="#zimmer">Rooms</a><a href="#haus">House and garden</a><a href="#ausfluege">Trips</a><a href="#gastgeber">Your hosts</a><a href="#anreise">Getting here</a>
+  </nav>
+  <div class="lang" aria-label="Language"><a href="../index.html" lang="de" hreflang="de">DE</a><a href="index.html" lang="en" aria-current="true">EN</a><a href="../sl/index.html" lang="sl" hreflang="sl">SL</a></div>
+  <a class="sign small" href="#anfrage">Enquire</a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="start" aria-label="View of the Karawanks from the house">
+  <div class="stage" id="stage">
+    <canvas id="pano" role="img" aria-label="Mountain panorama of the Karawanks seen from Lessach"></canvas>
+    <div class="shade"></div>
+    <div class="peaks" id="peaks"></div>
+    <div class="chapters" id="chapters">
+      <div class="ch on">
+        <h1>Wake up facing the Karawanks</h1>
+        <p>The guesthouse of Gertrud and Hans Melicha in Lessach near Rosenbach, 15 minutes by car from Faaker See and Wörthersee</p>
+        <div class="cta"><a class="sign" href="#anfrage">Ask about a stay</a><a class="plain" href="#zimmer">See the rooms</a></div>
+      </div>
+      <div class="ch"><h2 data-s="Then breakfast is served" data-w="Then breakfast is served"></h2><p>Fresh rolls, farmhouse bread, honey and homemade jam</p></div>
+      <div class="ch"><h2 data-s="Up the mountain or down to the lake" data-w="Off to the slopes or the cross-country trails"></h2><p data-s="Hans knows the trails and sometimes comes along" data-w="The St. Jakob cross-country centre is only a few minutes away by car"></p></div>
+      <div class="ch"><h2 data-s="Evenings on the balcony" data-w="Evenings in the parlour"></h2><p data-s="With a bottle of wine, olives and some cheese" data-w="And if you like, a glass of homemade schnapps with Hans"></p></div>
+    </div>
+    <div class="dock">
+      <div class="seg" role="group" aria-label="Season"><button data-season="s">Summer</button><button data-season="w">Winter</button></div>
+      <div class="time">
+        <output id="clock">07:50</output>
+        <input id="slider" type="range" min="0" max="1000" value="0" aria-label="Time of day">
+      </div>
+      <p class="hint"><span id="dir">Southeast</span><span class="how">Drag to look around</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap rooms" id="zimmer">
+  <div class="head"><h2>Four rooms and a house of your own</h2><p>Breakfast is included in the room prices. Every room has satellite TV, a hairdryer and insect screens.</p></div>
+  <div class="roomgrid">
+    <div class="roomlist" id="roomlist" role="tablist" aria-label="Rooms"></div>
+    <div class="room" id="room" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="house" id="haus">
+  <div class="wrap head"><h2>Around the house</h2><p>The house stands on a small rise, and the nearest inn is a 15-minute walk away. Tap a point in the picture.</p></div>
+  <div class="aerial" id="aerial"><div class="pic"><img src="../img/haus-weit.jpg" width="1200" height="426" alt="Haus Melicha with garden, playground and pool, the Karawanks behind it"><div id="spots"></div></div></div>
+  <div class="wrap spotinfo" id="spotinfo" aria-live="polite"></div>
+</section>
+
+<section class="wrap guests" id="gaeste">
+  <h2>Who feels at home here</h2>
+  <div class="guestgrid">
+    <div><h3>Families</h3><p>A playground outside the door, a pool by arrangement and an extra bed in the room if you need one. The Alte Huabn house sleeps up to four adults and two children.</p><a href="#haus">See the garden</a></div>
+    <div><h3>Hikers and cyclists</h3><p>First a hearty breakfast, then Hans plans the route with you. If you run out of energy on the bike, we will pick you up.</p><a href="#ausfluege">See the trips</a></div>
+    <div><h3>Motorcyclists</h3><p>Your bike stays in a lockable garage. Hans knows the mountain roads to Slovenia and Italy, and the European Bike Week is close by at Faaker See.</p><a href="#anfrage">Ask about a room</a></div>
+  </div>
+</section>
+
+<section class="wrap trips" id="ausfluege">
+  <div class="head"><h2>Where to today?</h2>
+    <div class="seg dark" role="group" aria-label="Season"><button data-season="s">Summer</button><button data-season="w">Winter</button></div></div>
+  <div class="tripgrid">
+    <div class="post" id="post"></div>
+    <div class="tripinfo" id="tripinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="hosts" id="gastgeber">
+  <div class="wrap hostgrid">
+    <img src="../img/gastgeber.jpg" width="800" height="533" loading="lazy" alt="Gertrud and Hans Melicha in front of their house">
+    <div>
+      <h2>Arrive as a guest, leave as a friend</h2>
+      <p>Gertrud makes breakfast and looks after the rooms. She knows where the mushrooms grow, and she serves her homemade cakes with coffee.</p>
+      <p>Hans takes care of the house, garden and playground. He plans hikes, cycling and motorbike tours in Austria, Slovenia and Italy with you, and comes along when he has time.</p>
+      <p>Manuela answers your emails, takes the bookings and arranges riding or tennis lessons if you like.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap ask" id="anfrage">
+  <div class="head"><h2>Work out the price and enquire</h2><p>The enquiry is not binding. It opens ready to send as an email or in WhatsApp, and you can still change it first.</p></div>
+  <form class="askgrid" id="form" novalidate>
+    <div class="fields">
+      <label class="full">Accommodation<select id="f-zimmer"></select></label>
+      <label>Arrival<input type="date" id="f-an"></label>
+      <label>Departure<input type="date" id="f-ab"></label>
+      <div class="full step"><span id="f-pl">Guests</span><div class="stepper"><button type="button" data-d="-1" aria-label="One guest fewer">−</button><output id="f-p" aria-labelledby="f-pl">2</output><button type="button" data-d="1" aria-label="One more guest">+</button></div></div>
+      <label class="full check" id="f-fbox" hidden><input type="checkbox" id="f-f"><span>Add breakfast, 7 € per person per day</span></label>
+      <label class="full">Your name<input id="f-name" autocomplete="name"></label>
+      <label class="full">Requests or questions<textarea id="f-text" rows="3"></textarea></label>
+    </div>
+    <div class="sum" aria-live="polite">
+      <div id="sum"></div>
+      <button class="sign" type="submit">Open enquiry as email</button>
+      <button class="wa" type="button" id="wa" hidden>Use WhatsApp instead</button>
+      <p class="or">Or give us a call: <a href="tel:+4342538174">04253 8174</a> or <a href="tel:+436764368194">0676 436 81 94</a></p>
+    </div>
+  </form>
+</section>
+</main>
+
+<footer id="anreise">
+  <div class="night" aria-hidden="true"></div>
+  <div class="wrap foot">
+    <div>
+      <h2>How to find us</h2>
+      <p>3 km from the A11 Karawanken motorway exit. Parking at the house is free, and there is a lockable garage for motorbikes.</p>
+      <a class="sign" href="https://www.google.com/maps/dir/?api=1&amp;destination=46.537970,14.050090" target="_blank" rel="noopener">Plan your route</a>
+    </div>
+    <address>Haus Melicha<br>Lessach 32<br>9183 Rosenbach<br>Austria</address>
+    <p><a href="tel:+4342538174">04253 8174</a><br><a href="tel:+436764368194">0676 436 81 94</a><br><a href="mailto:office@melicha.at">office@melicha.at</a><br><a href="https://www.instagram.com/haus_melicha/" target="_blank" rel="noopener">Instagram</a></p>
+    <p>We are a non-smoking house. Unfortunately we cannot take dogs.</p>
+  </div>
+  <div class="wrap legal"><span>Panorama calculated from open elevation data (Terrain Tiles), peaks: © OpenStreetMap contributors. Trees and neighbouring houses are not shown.</span><a href="../impressum.html">Legal notice (German)</a><a href="../datenschutz.html">Privacy (German)</a></div>
+</footer>
+
+<noscript><style>.hero{height:100svh!important}.dock,.roomgrid,.ask form{display:none}</style></noscript>
+<script src="../js/daten.js?3"></script>
+<script src="../js/texte-en.js?3"></script>
+<script src="../js/pano.js?3"></script>
+<script src="../js/pano-data.js?3"></script>
+<script src="../js/app.js?3"></script>
+</body>
+</html>
