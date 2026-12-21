@@ -38,6 +38,12 @@
     const fov = clamp(w / 19, 40, 86), ppd = w / fov;
     return { w, h, ppd, fov, ve: mob ? 1.7 : 1.22, hor: mob ? .33 : .29 };
   }
+  /* Sonne und Mond: vereinfachte Bahn quer durchs Bild, damit man sie zu jeder Uhrzeit sieht. x, y als Anteil des Bildes */
+  function gestirne(t, g) {
+    const mob = g.w < 700, [auf, ende] = TAG[season], unter = season === 's' ? 21 : 16.8, p = (t - auf) / (unter - auf), q = clamp((t - unter) / (ende - unter), 0, 1), weich = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+    return { so: [.13 + .74 * p, (mob ? .47 - .15 * weich(.18, .36, p) + .13 * weich(.78, 1, p) : .46 - .372 * (1 - Math.pow(Math.abs(2 * p - 1), 8))) + 1.6 * Math.max(0, p - .95)],
+      mo: [(mob ? .17 : .13) + .06 * q, (mob ? .52 - .19 * weich(0, 1, q) : .44 - .27 * weich(0, 1, q))] };
+  }
   function frame() {
     queued = false;
     const target = progress(), tw = season === 'w' ? 1 : 0;
@@ -48,13 +54,15 @@
     const base = min + (max - min) * clamp(.02 + cur * 1.02, 0, 1), yaw = clamp(base + look, min, max);
     look = yaw - base;
     const s = Pano.sun(t, season === 's');
-    if (pano && scrollY < hero.offsetHeight) pano.draw({ yaw, ppd: g.ppd, ve: g.ve, hor: g.hor, sAz: s.az, sAlt: s.alt, winter, clock: t });
+    const { so, mo } = gestirne(t, g), ort = a => [base + (a[0] - .5) * g.fov, (1 - g.hor - a[1]) * g.h / g.ppd / g.ve];
+    if (pano) $('.shade').hidden = true;
+    if (pano && scrollY < hero.offsetHeight) pano.draw({ yaw, ppd: g.ppd, ve: g.ve, hor: g.hor, sAz: s.az, sAlt: s.alt, winter, clock: t, dunkel: 1, soAz: ort(so)[0], soEl: ort(so)[1], moAz: ort(mo)[0], moEl: ort(mo)[1] });
     const sm = g.w < 700, c = cur < .16 ? 0 : cur < .40 ? 1 : cur < .72 ? 2 : 3;
     if (c !== chNow || g.w !== chW) { chNow = c; chW = g.w; const o = chs[c]; chBox = [0, 0]; [...o.children].forEach(k => { chBox[0] = Math.max(chBox[0], k.offsetWidth / 2); chBox[1] = Math.max(chBox[1], k.offsetTop + k.offsetHeight); }); chBox[1] += $('#chapters').offsetTop; }
     peakEls.forEach((el, i) => {
       const x = g.w / 2 + (GIPFEL[i][1] - yaw) * g.ppd, y = g.h * (1 - g.hor) - GIPFEL[i][2] * g.ve * g.ppd;
       const frei = Math.abs(x - g.w / 2) - 70 > chBox[0] || y - 64 > chBox[1];
-      const vis = pano && frei && x > 40 && x < g.w - 40 && !(sm && i > 4);
+      const vis = pano && frei && ![so, mo].some(a => Math.hypot(a[0] * g.w - x, a[1] * g.h - y + 44) < 74) && x > 40 && x < g.w - 40 && !(sm && i > 4);
       el.style.visibility = vis ? 'visible' : 'hidden';
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - 4).toFixed(1)}px) translate(-50%,-100%)`;
     });

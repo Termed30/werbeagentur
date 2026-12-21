@@ -15,7 +15,7 @@
 
   const FS = `
 precision highp float;
-uniform vec2 R; uniform float yaw, ppd, ve, hor, sAz, sAlt, winter, dpr, clock, garten;
+uniform vec2 R; uniform float yaw, ppd, ve, hor, sAz, sAlt, winter, dpr, clock, garten, soAz, soEl, moAz, moEl, dunkel;
 uniform sampler2D N, M, GS, GW;
 const float D2R = .01745329;
 float hash(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
@@ -32,7 +32,7 @@ vec3 skyCol(float az,float el){
   vec3 nz=vec3(.022,.045,.105), nh=vec3(.10,.165,.27);
   vec3 c=mix(mix(th,tz,h),mix(dh,dz,h),day);
   c=mix(c,mix(nh,nz,h),night);
-  float da=(az-sAz)*cos(el*D2R), de=el-sAlt*.55;
+  float da=az-soAz, de=el-soEl;
   float g=exp(-(da*da*.0011+de*de*.006));
   c+=low*(1.-night)*g*vec3(.62,.27,.05);
   c+=day*(1.-low)*g*vec3(.16,.13,.08);
@@ -64,11 +64,23 @@ void main(){
   sky=mix(sky,cc,cl*mix(.30,.72,1.-night)*mix(1.,.42,low));
 
   // Sonne
-  float sd=length(vec2((az-sAz)*cos(sAlt*.55*D2R),(el-sAlt*.55)*ve));
+  float sd=length(vec2(az-soAz,(el-soEl)*ve));
   vec3 sc3=mix(vec3(1.,.72,.42),vec3(1.,.97,.90),day);
-  float up=smoothstep(-2.,0.,sAlt);
+  float up=smoothstep(-9.,-4.,sAlt);
   sky=mix(sky,sc3,up*smoothstep(1.35,1.15,sd));
   sky+=up*sc3*(.34*exp(-sd*.42)+.10*exp(-sd*.09));
+
+  // Mond: zunehmend, mit dunklen Flecken
+  vec2 mv=vec2(az-moAz,(el-moEl)*ve)/1.25; float mr=length(mv);
+  float mo=1.-smoothstep(-6.,2.,sAlt);
+  if(mr<9.&&mo>0.){
+    float kante=smoothstep(1.,.93,mr), mz=sqrt(max(0.,1.-mr*mr));
+    float licht=smoothstep(-.05,.30,dot(vec3(mv,mz),normalize(vec3(.72,.10,.52))));
+    float fleck=smoothstep(.42,.66,fbm(mv*1.7+vec2(3.,8.)));
+    vec3 mc=mix(vec3(.95,.93,.86),vec3(.70,.71,.70),fleck*.75)*(.80+.20*mz);
+    sky=mix(sky,mix(sky*.85+.02,mc,licht),kante*mo);
+    sky+=mo*(1.-kante)*vec3(.52,.60,.74)*(.20*exp(-(mr-1.)*1.1)+.07*exp(-(mr-1.)*.35))*smoothstep(9.,6.,mr);
+  }
 
   vec2 uv=vec2((az-${A0}.)/${A1 - A0}.,(${E1}.-el)/${E1 - E0}.);
   vec3 col=sky;
@@ -129,6 +141,10 @@ void main(){
     f.rgb*=la; f.rgb*=1.-.16*smoothstep(.70,1.,max(f.r,max(f.g,f.b)));
     col=col*(1.-f.a*garten)+f.rgb*garten;
   }
+  // Abdunklung hinter der Schrift, Sonne und Mond bleiben hell
+  float fy=1.-px.y/r.y, ab=fy<.42?mix(.42,.12,fy/.42):.12*(1.-smoothstep(.42,.58,fy));
+  ab*=mix(1.,smoothstep(1.1,6.,sd),up)*mix(1.,smoothstep(.9,2.6,mr),mo);
+  col=mix(col,vec3(.016,.078,.17),ab*dunkel); col=mix(col,vec3(.016,.047,.10),.28*smoothstep(.8,1.,fy)*dunkel);
   col+=(hash(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(col,1.);
 }`;
@@ -158,7 +174,7 @@ void main(){
     pics.forEach((im, i) => lade(im, i, gl.RGB));
     let garten = 0;
     if (gartenBilder) try { const g = await Promise.all(gartenBilder.map(img)); g.forEach((im, i) => lade(im, i + 2, gl.RGBA)); garten = 1; } catch (e) { garten = 0; }
-    const U = {}; ['R', 'yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'dpr', 'clock', 'N', 'M', 'GS', 'GW', 'garten'].forEach(k => U[k] = gl.getUniformLocation(P, k));
+    const U = {}; ['R', 'yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'dpr', 'clock', 'N', 'M', 'GS', 'GW', 'garten', 'soAz', 'soEl', 'moAz', 'moEl', 'dunkel'].forEach(k => U[k] = gl.getUniformLocation(P, k));
     gl.uniform1i(U.N, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.GS, 2); gl.uniform1i(U.GW, 3);
     return {
       draw(o) {
@@ -166,7 +182,7 @@ void main(){
         const W = Math.round(w * dpr), H = Math.round(h * dpr);
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
-        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.garten, o.garten === 0 ? 0 : garten);
+        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.soAz, o.soAz ?? o.sAz); gl.uniform1f(U.soEl, o.soEl ?? o.sAlt * .55); gl.uniform1f(U.moAz, o.moAz ?? -999); gl.uniform1f(U.moEl, o.moEl ?? 0); gl.uniform1f(U.dunkel, o.dunkel ? 1 : 0); gl.uniform1f(U.garten, o.garten === 0 ? 0 : garten);
         for (const k of ['yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'clock']) gl.uniform1f(U[k], o[k]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
