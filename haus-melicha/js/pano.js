@@ -15,8 +15,8 @@
 
   const FS = `
 precision highp float;
-uniform vec2 R; uniform float yaw, ppd, ve, hor, sAz, sAlt, winter, dpr, clock;
-uniform sampler2D N, M;
+uniform vec2 R; uniform float yaw, ppd, ve, hor, sAz, sAlt, winter, dpr, clock, garten;
+uniform sampler2D N, M, GS, GW;
 const float D2R = .01745329;
 float hash(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -121,13 +121,21 @@ void main(){
     col*=1.-.55*smoothstep(0.,7.,below);
     col=mix(sky,col,land);
   }
+  // Vordergrund: Balkonblumen und Garten, beleuchtet wie der Rest
+  if(garten>0.&&el<15.){
+    vec2 g=vec2(uv.x,clamp((15.-el)/32.,0.,.997));
+    vec4 f=mix(texture2D(GS,g),texture2D(GW,g),winter);
+    vec3 la=mix(vec3(.13,.18,.30),mix(vec3(.55,.65,.86),vec3(.95,.97,.98),day),1.-night)+low*(1.-night)*vec3(.12,.03,-.02);
+    f.rgb*=la; f.rgb*=1.-.16*smoothstep(.70,1.,max(f.r,max(f.g,f.b)));
+    col=col*(1.-f.a*garten)+f.rgb*garten;
+  }
   col+=(hash(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(col,1.);
 }`;
 
   function img(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
 
-  async function create(canvas) {
+  async function create(canvas, gartenBilder) {
     const gl = canvas.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
     if (!gl || !window.PANO || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) return null;
     const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -139,22 +147,26 @@ void main(){
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'p'), 2, gl.FLOAT, false, 0, 0);
     const pics = await Promise.all([img(PANO.n), img(PANO.m)]);
-    pics.forEach((im, i) => {
+    const lade = (im, i, form) => {
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, form === gl.RGBA);
+      gl.texImage2D(gl.TEXTURE_2D, 0, form, form, gl.UNSIGNED_BYTE, im);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    });
-    const U = {}; ['R', 'yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'dpr', 'clock', 'N', 'M'].forEach(k => U[k] = gl.getUniformLocation(P, k));
-    gl.uniform1i(U.N, 0); gl.uniform1i(U.M, 1);
+    };
+    pics.forEach((im, i) => lade(im, i, gl.RGB));
+    let garten = 0;
+    if (gartenBilder) try { const g = await Promise.all(gartenBilder.map(img)); g.forEach((im, i) => lade(im, i + 2, gl.RGBA)); garten = 1; } catch (e) { garten = 0; }
+    const U = {}; ['R', 'yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'dpr', 'clock', 'N', 'M', 'GS', 'GW', 'garten'].forEach(k => U[k] = gl.getUniformLocation(P, k));
+    gl.uniform1i(U.N, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.GS, 2); gl.uniform1i(U.GW, 3);
     return {
       draw(o) {
         const w = canvas.clientWidth, h = canvas.clientHeight, dpr = o.dpr || Math.min(devicePixelRatio || 1, w > 900 ? 1.5 : 2);
         const W = Math.round(w * dpr), H = Math.round(h * dpr);
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
-        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr);
+        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.garten, o.garten === 0 ? 0 : garten);
         for (const k of ['yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'clock']) gl.uniform1f(U[k], o[k]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }

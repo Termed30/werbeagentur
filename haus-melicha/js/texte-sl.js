@@ -20,6 +20,8 @@ window.T = {
     kahlkogel: ['Soba Golica (Kahlkogel)', 'Imenuje se po gori, ki stoji točno na jugu pred oknom. Kopalnica s tušem in straniščem. Možno je dodatno ležišče.'],
     bauernstil: ['Soba v kmečkem slogu', 'S poslikano kmečko omaro. Tuš je v sobi, stranišče pa nasproti na hodniku in je namenjeno samo tej sobi.']
   },
+  bilder: {'pool-1': 'Osvežitev po turi', 'terrasse': 'Zajtrk v zimskem vrtu', 'garten': 'Hiša in vrt', 'blumen-2': 'Rože okrog hiše', 'pool-2': 'Travnik in bazen', 'haus-weit': 'Hiša od zgoraj', 'gastgeber': 'Gertrud in Hans', 'balkon-1': 'Soba z balkonom', 'bauernstil-1': 'Soba v kmečkem slogu'},
+  modell: 'Vrtljiv 3D-model hiše Melicha', oeffnen: 'Povečaj sliko',
   orte: [
     ['Balkon', 'Rože in balkon', 'Hans skrbi za rože okrog cele hiše. Z balkona zvečer vidite sončni zahod.'],
     ['Zimski vrt', 'Zastekljena terasa', 'Dolga miza, veliko svetlobe in vrt takoj za steklenimi vrati.'],

@@ -36,7 +36,7 @@
   function geom() {
     const w = stage.clientWidth, h = stage.clientHeight, mob = w < 700;
     const fov = clamp(w / 19, 40, 86), ppd = w / fov;
-    return { w, h, ppd, fov, ve: mob ? 1.7 : 1.3, hor: mob ? .29 : .235 };
+    return { w, h, ppd, fov, ve: mob ? 1.7 : 1.22, hor: mob ? .33 : .29 };
   }
   function frame() {
     queued = false;
@@ -53,7 +53,7 @@
     if (c !== chNow || g.w !== chW) { chNow = c; chW = g.w; const o = chs[c]; chBox = [0, 0]; [...o.children].forEach(k => { chBox[0] = Math.max(chBox[0], k.offsetWidth / 2); chBox[1] = Math.max(chBox[1], k.offsetTop + k.offsetHeight); }); chBox[1] += $('#chapters').offsetTop; }
     peakEls.forEach((el, i) => {
       const x = g.w / 2 + (GIPFEL[i][1] - yaw) * g.ppd, y = g.h * (1 - g.hor) - GIPFEL[i][2] * g.ve * g.ppd;
-      const frei = Math.abs(x - g.w / 2) - 70 > chBox[0] || y - 84 > chBox[1];
+      const frei = Math.abs(x - g.w / 2) - 70 > chBox[0] || y - 64 > chBox[1];
       const vis = pano && frei && x > 40 && x < g.w - 40 && !(sm && i > 4);
       el.style.visibility = vis ? 'visible' : 'hidden';
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - 4).toFixed(1)}px) translate(-50%,-100%)`;
@@ -81,7 +81,7 @@
   addEventListener('scroll', () => { top.classList.toggle('solid', scrollY > hero.offsetHeight - 180); kick(); }, { passive: true });
   addEventListener('resize', kick);
 
-  Pano.create($('#pano')).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
+  Pano.create($('#pano'), [B + 'img/garten-s.webp', B + 'img/garten-w.webp']).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
 
   /* Zimmer */
   const list = $('#roomlist'), room = $('#room');
@@ -99,25 +99,49 @@
     [...list.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
     room.setAttribute('aria-labelledby', 'tab-' + z.id);
     const jahr = season === 's' ? 'sommer' : 'winter';
-    room.innerHTML = `<div class="shot"><img src="${B}img/${z.fotos[0]}.jpg" width="800" height="533" alt="${z.name}"></div>
+    room.innerHTML = `<button class="shot" type="button" data-gross="${z.fotos[0]}" aria-label="${T.oeffnen}: ${z.name}"><img src="${B}img/${z.fotos[0]}.jpg" width="800" height="533" alt="${z.name}"></button>
       ${z.fotos.length > 1 ? `<div class="thumbs">${z.fotos.map((f, k) => `<button type="button" aria-pressed="${!k}" aria-label="${T.foto} ${k + 1}, ${z.name}"><img src="${B}img/${f}.jpg" alt=""></button>`).join('')}</div>` : ''}
       <div class="roomtext"><div><h3>${z.name}</h3><p>${z.text}</p></div>
       <div class="price">${z.pauschal ? `<b>${T.ab} ${eur(z.pauschal)}</b>${T.proHaus}` : `<b>${z.preis[0]} ${T.bis} ${eur(z.preis[1])}</b>${T.proPerson}, ${T.jeSaison}`}<br><a class="sign" href="#anfrage">${T.anfragen}</a></div></div>
       ${z.blick ? `<figure class="view"><img src="${B}img/blick-${z.blick}-${jahr}.jpg" width="1360" height="400" loading="lazy" alt=""><figcaption>${T.fenster[z.blick]}, ${T.berechnet[season]}</figcaption></figure>` : ''}`;
     const big = $('.shot img', room);
-    $$('.thumbs button', room).forEach((b, k, all) => b.onclick = () => { big.src = `${B}img/${z.fotos[k]}.jpg`; all.forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $$('.thumbs button', room).forEach((b, k, all) => b.onclick = () => { big.src = `${B}img/${z.fotos[k]}.jpg`; big.parentNode.dataset.gross = z.fotos[k]; all.forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $('.price a', room).onclick = () => { fz.value = z.id; sync(); };
   }
 
   /* Haus und Garten */
-  const ORTE = [[36, 32, 'blumen-2'], [48.5, 55, 'terrasse'], [63, 67, 'pool-2'], [19, 72, 'garten']];
-  const SPOTS = ORTE.map((o, i) => [o[0], o[1], T.orte[i][0], o[2], T.orte[i][1], T.orte[i][2]]);
+  const SPOTS = T.orte.map(o => [0, 0, o[0], '', o[1], o[2]]);
+  const ORTFOTOS = [['blumen-2'], ['terrasse'], ['pool-1', 'pool-2'], ['garten', 'haus-weit']];
   const spots = $('#spots'), info = $('#spotinfo');
-  SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.style.left = s[0] + '%'; b.style.top = s[1] + '%'; b.innerHTML = `<b>${s[2]}</b>`; b.onclick = () => showSpot(i); spots.append(b); });
+  SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.textContent = s[2]; b.onclick = () => { showSpot(i); modell.zeige(i); }; spots.append(b); });
   function showSpot(i) {
-    [...spots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = SPOTS[i];
-    info.innerHTML = `<img src="${B}img/${s[3]}.jpg" width="800" height="533" loading="lazy" alt="${s[4]}"><div><h3>${s[4]}</h3><p>${s[5]}</p></div>`;
+    [...spots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = SPOTS[i], f = ORTFOTOS[i];
+    info.innerHTML = `<button class="ortbild" type="button" data-gross="${f[0]}" aria-label="${T.oeffnen}: ${s[4]}"><img src="${B}img/${f[0]}.jpg" width="800" height="533" loading="lazy" alt="${s[4]}"></button><div><h3>${s[4]}</h3><p>${s[5]}</p>${f.length > 1 ? `<div class="thumbs">${f.map((x, k) => `<button type="button" aria-pressed="${!k}" aria-label="${T.foto} ${k + 1}, ${s[4]}"><img src="${B}img/${x}.jpg" alt=""></button>`).join('')}</div>` : ''}</div>`;
+    const gr = $('.ortbild', info); $$('.thumbs button', info).forEach((b, k, all) => b.onclick = () => { $('img', gr).src = `${B}img/${f[k]}.jpg`; gr.dataset.gross = f[k]; all.forEach(x => x.setAttribute('aria-pressed', x === b)); });
   }
+  const skript = n => { const v = ($('script[src*="modell.js"]').getAttribute('src').match(/\?.*/) || [''])[0]; return `${B}js/${n}.js${v}`; };
+  const modell = Modell({ el: $('#modell'), jahr: season, titel: T.modell, skripte: [skript('three'), skript('haus3d')], beiWahl: i => spots.children[i].click(),
+    orte: [{ pos: [-7.3, 3.9, -2.4], az: 258, h: 15, z: .42 }, { pos: [-4.6, 2.9, 7.2], az: 205, h: 17, z: .42 }, { pos: [2.5, 1.2, 17.5], az: 214, h: 26, z: .5 }, { pos: [-14, 1.2, 12], az: 248, h: 22, z: .8, y: 3 }].map((p, i) => ({ ...p, name: SPOTS[i][2] })) });
+  $$('[data-licht]').forEach(b => b.onclick = () => { $$('[data-licht]').forEach(x => x.setAttribute('aria-pressed', x === b)); modell.abend(+b.dataset.licht); });
+  $('#ganz').onclick = modell.ganz;
+
+  /* Galerie und Großansicht */
+  const BILDER = Object.keys(T.bilder), reihe = $('#reihe'), gross = $('#gross'), gbild = $('#gbild');
+  BILDER.forEach(f => { const b = document.createElement('button'); b.type = 'button'; b.dataset.gross = f; b.setAttribute('aria-label', `${T.oeffnen}: ${T.bilder[f]}`); b.innerHTML = `<img src="${B}img/${f}.jpg" height="533" loading="lazy" alt="" draggable="false"><span>${T.bilder[f]}</span>`; reihe.append(b); });
+  $$('[data-g]').forEach(b => b.onclick = () => reihe.scrollBy({ left: b.dataset.g * Math.min(reihe.clientWidth * .8, 900), behavior: calm ? 'auto' : 'smooth' }));
+  let zx = null, gezogen = false;
+  reihe.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { zx = e.clientX; gezogen = false; } });
+  addEventListener('pointermove', e => { if (zx === null) return; if (Math.abs(e.clientX - zx) > 6 || gezogen) { gezogen = true; reihe.classList.add('zieht'); reihe.scrollLeft -= e.clientX - zx; zx = e.clientX; } });
+  addEventListener('pointerup', () => { zx = null; reihe.classList.remove('zieht'); });
+  let gset = [], gi = 0;
+  function zeigeGross(i) { gi = (i + gset.length) % gset.length; const f = gset[gi]; gbild.src = `${B}img/${f}.jpg`; const z = H.zimmer.find(x => x.fotos.includes(f)); gbild.alt = $('#gtext').textContent = T.bilder[f] || (z ? z.name : ''); $$('[data-b]').forEach(b => b.hidden = gset.length < 2); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-gross]'); if (!b) return; if (gezogen) { gezogen = false; return; } const f = b.dataset.gross, z = b.closest('#room') && H.zimmer[roomNow]; gset = z ? z.fotos : BILDER; zeigeGross(Math.max(0, gset.indexOf(f))); gross.showModal(); });
+  $$('[data-b]').forEach(b => b.onclick = () => zeigeGross(gi + +b.dataset.b)); $('#gzu').onclick = () => gross.close();
+  gross.addEventListener('click', e => { if (e.target === gross) gross.close(); });
+  gross.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') zeigeGross(gi - 1); if (e.key === 'ArrowRight') zeigeGross(gi + 1); });
+  let wx = null; gbild.addEventListener('pointerdown', e => { wx = e.clientX; gbild.setPointerCapture(e.pointerId); gbild.style.transition = 'none'; });
+  gbild.addEventListener('pointermove', e => { if (wx !== null) gbild.style.transform = `translateX(${e.clientX - wx}px)`; });
+  const los = e => { if (wx === null) return; const d = e.clientX - wx; wx = null; gbild.style.transition = ''; gbild.style.transform = ''; if (Math.abs(d) > 50 && gset.length > 1) zeigeGross(gi + (d < 0 ? 1 : -1)); }; gbild.addEventListener('pointerup', los); gbild.addEventListener('pointercancel', los);
 
   /* Ausflüge: l = Bild nach Westen, r = Bild nach Osten */
   const ZIELE = T.ziele;
@@ -133,7 +157,7 @@
   function setSeason(s) {
     season = s; $$('[data-season]').forEach(b => b.setAttribute('aria-pressed', b.dataset.season === s));
     $$('[data-s]').forEach(e => e.textContent = e.dataset[s]);
-    showTrips(); showRoom(roomNow); kick();
+    showTrips(); showRoom(roomNow); modell.jahr(s); kick();
   }
   $$('[data-season]').forEach(b => b.onclick = () => setSeason(b.dataset.season));
 
@@ -183,6 +207,5 @@
   const wa = $('#wa'); wa.hidden = !H.whatsapp;
   wa.onclick = () => open(`https://wa.me/${H.whatsapp}?text=${encodeURIComponent(nachricht().text.join('\n').trim())}`, '_blank', 'noopener');
 
-  if (innerWidth < 700) $('#aerial').scrollLeft = 330;
   setSeason(season); showSpot(2); sync(); kick();
 })();

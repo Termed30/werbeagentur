@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#14406F">
 <meta property="og:title" content="Haus Melicha, Privatpension in Rosenbach">
 <meta property="og:description" content="Zimmer mit Blick auf die Karawanken, 15 Autominuten vom Faaker See.">
-<meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg?6">
+<meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg?7">
 <meta property="og:locale" content="de_AT">
 <link rel="alternate" hreflang="de" href="https://www.melicha.at/"><link rel="alternate" hreflang="en" href="https://www.melicha.at/en/"><link rel="alternate" hreflang="sl" href="https://www.melicha.at/sl/">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?6">
+<link rel="stylesheet" href="css/style.css?7">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BedAndBreakfast","name":"Haus Melicha","telephone":"+4342538174","email":"office@melicha.at","url":"https://www.melicha.at","address":{"@type":"PostalAddress","streetAddress":"Lessach 32","postalCode":"9183","addressLocality":"Rosenbach","addressRegion":"Kärnten","addressCountry":"AT"},"geo":{"@type":"GeoCoordinates","latitude":46.53797,"longitude":14.05009},"petsAllowed":false,"smokingAllowed":false,"numberOfRooms":4,"sameAs":["https://www.instagram.com/haus_melicha/"]}
 </script>
@@ -66,9 +66,16 @@
 </section>
 
 <section class="house" id="haus">
-  <div class="wrap head"><h2>Rund ums Haus</h2><p>Das Haus steht auf einer kleinen Anhöhe, das nächste Gasthaus ist 15 Gehminuten entfernt. Tippen Sie auf einen Punkt im Bild.</p></div>
-  <div class="aerial" id="aerial"><div class="pic"><img src="img/haus-weit.jpg" width="1200" height="426" alt="Haus Melicha mit Garten und Pool, dahinter die Karawanken"><div id="spots"></div></div></div>
-  <div class="wrap spotinfo" id="spotinfo" aria-live="polite"></div>
+  <div class="wrap head"><h2>Rund ums Haus</h2><p>Das Haus steht auf einer kleinen Anhöhe, das nächste Gasthaus ist 15 Gehminuten entfernt. Drehen Sie das Modell oder tippen Sie auf einen Ort.</p></div>
+  <div class="wrap">
+    <div class="modell" id="modell">
+      <img class="ersatz" src="img/haus-weit.jpg" width="1200" height="426" loading="lazy" alt="Haus Melicha mit Garten und Pool, dahinter die Karawanken">
+      <div class="seg licht" role="group" aria-label="Tageszeit"><button type="button" data-licht="0" aria-pressed="true">Tag</button><button type="button" data-licht="1" aria-pressed="false">Abend</button></div>
+      <button class="ganz" id="ganz" type="button">Ganzes Haus</button>
+    </div>
+    <div class="seg dark orte" id="spots" role="group" aria-label="Ort am Haus"></div>
+    <div class="spotinfo" id="spotinfo" aria-live="polite"></div>
+  </div>
 </section>
 
 <section class="wrap guests" id="gaeste">
@@ -77,6 +84,11 @@
     <div><h3>Wanderer und Radfahrer</h3><p>Zuerst ein kräftiges Frühstück, dann plant Hans mit Ihnen die Tour. Wenn die Kondition am Rad nicht mehr reicht, holen wir Sie ab.</p><a href="#ausfluege">Ausflüge ansehen</a></div>
     <div><h3>Motorradfahrer</h3><p>Ihre Maschine steht in einer versperrbaren Garage. Hans kennt die Bergstrecken nach Slowenien und Italien, und die European Bike Week ist gleich am Faaker See.</p><a href="#anfrage">Zimmer anfragen</a></div>
   </div>
+</section>
+
+<section class="bilder" id="bilder">
+  <div class="wrap bkopf"><h2>Ein Blick <em>hinein</em></h2><div class="pfeile"><button type="button" data-g="-1" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-g="1" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+  <div class="reihe" id="reihe"></div>
 </section>
 
 <section class="wrap trips" id="ausfluege">
@@ -91,12 +103,14 @@
 <section class="hosts" id="gastgeber">
   <div class="wrap">
     <h2>Sie kommen als Gast und gehen als <em>Freund</em></h2>
-    <div class="hostcard"><img src="img/gastgeber.jpg" width="800" height="533" loading="lazy" alt="Gertrud und Hans Melicha vor ihrem Haus">
-    <div class="hostgrid">
-      <p>Gertrud richtet das Frühstück und kümmert sich um die Zimmer. Sie weiß, wo die Schwammerln wachsen, und zum Kaffee gibt es ihre selbstgemachten Mehlspeisen.</p>
-      <p>Hans hält Haus und Garten in Schuss. Er plant mit Ihnen Wanderungen, Rad- und Motorradtouren in Österreich, Slowenien und Italien. Wenn es sich ausgeht, kommt er mit.</p>
-      <p>Manuela beantwortet Ihre E-Mails, nimmt die Buchungen entgegen und organisiert auf Wunsch Reit- oder Tennisstunden.</p>
-    </div></div>
+    <div class="hostcard">
+      <button class="hostbild" type="button" data-gross="gastgeber"><img src="img/gastgeber.jpg" width="800" height="533" loading="lazy" alt="Gertrud und Hans Melicha vor ihrem Haus"></button>
+      <div class="hostgrid">
+        <div><h3>Gertrud</h3><p>Gertrud richtet das Frühstück und kümmert sich um die Zimmer. Sie weiß, wo die Schwammerln wachsen, und zum Kaffee gibt es ihre selbstgemachten Mehlspeisen.</p></div>
+        <div><h3>Hans</h3><p>Hans hält Haus und Garten in Schuss. Er plant mit Ihnen Wanderungen, Rad- und Motorradtouren in Österreich, Slowenien und Italien. Wenn es sich ausgeht, kommt er mit.</p></div>
+        <div><h3>Manuela</h3><p>Manuela beantwortet Ihre E-Mails, nimmt die Buchungen entgegen und organisiert auf Wunsch Reit- oder Tennisstunden.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -134,14 +148,20 @@
     <p><a href="tel:+4342538174">04253 8174</a><br><a href="tel:+436764368194">0676 436 81 94</a><br><a href="mailto:office@melicha.at">office@melicha.at</a><br><a href="https://www.instagram.com/haus_melicha/" target="_blank" rel="noopener">Instagram</a></p>
     <p>Wir sind ein Nichtraucherhaus. Hunde können wir leider nicht aufnehmen.</p>
   </div>
-  <div class="wrap legal"><span>Panorama berechnet aus offenen Höhendaten (Terrain Tiles), Gipfel: © OpenStreetMap-Mitwirkende. Bäume und Nachbarhäuser fehlen darin.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
+  <div class="wrap legal"><span>Panorama berechnet aus offenen Höhendaten (Terrain Tiles), Gipfel: © OpenStreetMap-Mitwirkende. Garten und Hausmodell sind nach Fotos nachgebaut und nicht maßstabsgetreu. Die Bilder mit den Wanderern, Radfahrern und Motorradfahrern sind mit KI erstellt.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
 </footer>
 
+<dialog class="gross" id="gross" aria-label="Bild vergrößert">
+  <img id="gbild" alt=""><p id="gtext"></p>
+  <button type="button" class="gzu" id="gzu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <button type="button" class="gv" data-b="-1" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="gn" data-b="1" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</dialog>
 <noscript><style>.hero{height:100svh!important}.dock,.roomgrid,.ask form{display:none}</style></noscript>
-<script src="js/daten.js?6"></script>
-<script src="js/texte-de.js?6"></script>
-<script src="js/pano.js?6"></script>
-<script src="js/pano-data.js?6"></script>
-<script src="js/app.js?6"></script>
+<script src="js/daten.js?7"></script>
+<script src="js/texte-de.js?7"></script>
+<script src="js/pano.js?7"></script>
+<script src="js/pano-data.js?7"></script>
+<script src="js/modell.js?7"></script>
+<script src="js/app.js?7"></script>
 </body>
 </html>
