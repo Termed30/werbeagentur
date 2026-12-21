@@ -77,7 +77,7 @@
   const end = () => { px = null; stage.classList.remove('drag'); };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
 
-  addEventListener('scroll', () => { top.classList.toggle('solid', scrollY > hero.offsetHeight - 72); kick(); }, { passive: true });
+  addEventListener('scroll', () => { top.classList.toggle('solid', scrollY > hero.offsetHeight - 180); kick(); }, { passive: true });
   addEventListener('resize', kick);
 
   Pano.create($('#pano')).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
