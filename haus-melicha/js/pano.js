@@ -151,7 +151,7 @@ void main(){
 
   function img(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
 
-  async function create(canvas, gartenBilder) {
+  async function create(canvas, gartenBilder, neu) {
     const gl = canvas.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
     if (!gl || !window.PANO || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) return null;
     const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
@@ -173,7 +173,12 @@ void main(){
     };
     pics.forEach((im, i) => lade(im, i, gl.RGB));
     let garten = 0;
-    if (gartenBilder) try { const g = await Promise.all(gartenBilder.map(img)); g.forEach((im, i) => lade(im, i + 2, gl.RGBA)); garten = 1; } catch (e) { garten = 0; }
+    // Berge sofort zeigen, Garten nachladen und einblenden
+    const laden = gartenBilder ? Promise.all(gartenBilder.map(img)).then(g => {
+      g.forEach((im, i) => lade(im, i + 2, gl.RGBA)); if (!neu) { garten = 1; return; }
+      const t0 = performance.now(), ein = () => { garten = Math.min(1, (performance.now() - t0) / 400); neu(); if (garten < 1) requestAnimationFrame(ein); }; ein();
+    }).catch(() => {}) : null;
+    if (!neu) await laden;
     const U = {}; ['R', 'yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'dpr', 'clock', 'N', 'M', 'GS', 'GW', 'garten', 'soAz', 'soEl', 'moAz', 'moEl', 'dunkel'].forEach(k => U[k] = gl.getUniformLocation(P, k));
     gl.uniform1i(U.N, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.GS, 2); gl.uniform1i(U.GW, 3);
     return {

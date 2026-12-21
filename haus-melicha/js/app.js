@@ -89,7 +89,7 @@
   addEventListener('scroll', () => { top.classList.toggle('solid', scrollY > hero.offsetHeight - 180); kick(); }, { passive: true });
   addEventListener('resize', kick);
 
-  Pano.create($('#pano'), [B + 'img/garten-s.webp', B + 'img/garten-w.webp']).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
+  Pano.create($('#pano'), [B + 'img/garten-s.webp', B + 'img/garten-w.webp'], () => kick()).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
 
   /* Zimmer */
   const list = $('#roomlist'), room = $('#room');
