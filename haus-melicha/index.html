@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haus Melicha, Privatpension in Rosenbach (Kärnten)</title>
+<meta name="description" content="Vier Zimmer und ein Ferienhaus am Fuß der Karawanken, 15 Autominuten vom Faaker See und vom Wörthersee. Privatpension der Familie Melicha in Lessach bei Rosenbach.">
+<meta name="theme-color" content="#24436F">
+<meta property="og:title" content="Haus Melicha, Privatpension in Rosenbach">
+<meta property="og:description" content="Zimmer mit Blick auf die Karawanken, 15 Autominuten vom Faaker See.">
+<meta property="og:image" content="https://termed.digital/haus-melicha/img/teilen.jpg">
+<meta property="og:locale" content="de_AT">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BedAndBreakfast","name":"Haus Melicha","telephone":"+4342538174","email":"office@melicha.at","url":"https://www.melicha.at","address":{"@type":"PostalAddress","streetAddress":"Lessach 32","postalCode":"9183","addressLocality":"Rosenbach","addressRegion":"Kärnten","addressCountry":"AT"},"geo":{"@type":"GeoCoordinates","latitude":46.53797,"longitude":14.05009},"petsAllowed":false,"smokingAllowed":false,"numberOfRooms":4,"sameAs":["https://www.instagram.com/haus_melicha/"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#zimmer">Zum Inhalt</a>
+
+<header class="top" id="top">
+  <a class="logo" href="#start"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M1 22 11 13l5 3L27 3l7 9 4-2 9 12"/></svg>Haus Melicha</a>
+  <nav id="nav" aria-label="Hauptmenü">
+    <a href="#zimmer">Zimmer</a><a href="#haus">Haus und Garten</a><a href="#ausfluege">Ausflüge</a><a href="#gastgeber">Gastgeber</a><a href="#anreise">Anreise</a>
+  </nav>
+  <a class="sign small" href="#anfrage">Anfragen</a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menü"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="start" aria-label="Blick vom Haus auf die Karawanken">
+  <div class="stage" id="stage">
+    <canvas id="pano" role="img" aria-label="Bergpanorama der Karawanken, von Lessach aus gesehen"></canvas>
+    <div class="shade"></div>
+    <div class="peaks" id="peaks"></div>
+    <div class="chapters" id="chapters">
+      <div class="ch on">
+        <h1>Aufwachen vor den Karawanken</h1>
+        <p>Privatpension von Gertrud und Hans Melicha in Lessach bei Rosenbach, 15 Autominuten vom Faaker See und vom Wörthersee</p>
+        <div class="cta"><a class="sign" href="#anfrage">Urlaub anfragen</a><a class="plain" href="#zimmer">Zimmer ansehen</a></div>
+      </div>
+      <div class="ch"><h2 data-s="Dann gibt es Frühstück" data-w="Dann gibt es Frühstück"></h2><p>Semmeln, Bauernbrot, Honig und selbst eingekochte Marmelade</p></div>
+      <div class="ch"><h2 data-s="Tagsüber auf den Berg oder an den See" data-w="Tagsüber auf die Piste oder in die Loipe"></h2><p data-s="Hans kennt die Wege und geht auch einmal mit" data-w="Das Langlaufzentrum St. Jakob ist nur ein paar Autominuten entfernt"></p></div>
+      <div class="ch"><h2 data-s="Abends auf dem Balkon" data-w="Abends in der Stube"></h2><p data-s="Mit einer Flasche Wein, Oliven und etwas Käse" data-w="Und wer mag, trinkt mit Hans einen Hausgebrannten"></p></div>
+    </div>
+    <div class="dock">
+      <div class="seg" role="group" aria-label="Jahreszeit"><button data-season="s">Sommer</button><button data-season="w">Winter</button></div>
+      <div class="time">
+        <output id="clock">07:50</output>
+        <input id="slider" type="range" min="0" max="1000" value="0" aria-label="Uhrzeit">
+      </div>
+      <p class="hint"><span id="dir">Südost</span><span class="how">Bild seitlich ziehen</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap rooms" id="zimmer">
+  <div class="head"><h2>Vier Zimmer und ein Haus für sich</h2><p>In den Zimmerpreisen ist das Frühstück dabei. Alle Zimmer haben Sat-TV, Föhn und Insektenschutzgitter.</p></div>
+  <div class="roomgrid">
+    <div class="roomlist" id="roomlist" role="tablist" aria-label="Zimmer"></div>
+    <div class="room" id="room" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="house" id="haus">
+  <div class="wrap head"><h2>Rund ums Haus</h2><p>Das Haus steht auf einer kleinen Anhöhe, das nächste Gasthaus ist 15 Gehminuten entfernt. Tippen Sie auf einen Punkt im Bild.</p></div>
+  <div class="aerial" id="aerial"><div class="pic"><img src="img/haus-weit.jpg" width="1200" height="426" alt="Haus Melicha mit Garten, Spielplatz und Pool, dahinter die Karawanken"><div id="spots"></div></div></div>
+  <div class="wrap spotinfo" id="spotinfo" aria-live="polite"></div>
+</section>
+
+<section class="wrap trips" id="ausfluege">
+  <div class="head"><h2>Wohin heute?</h2>
+    <div class="seg dark" role="group" aria-label="Jahreszeit"><button data-season="s">Sommer</button><button data-season="w">Winter</button></div></div>
+  <div class="tripgrid">
+    <div class="post" id="post"></div>
+    <div class="tripinfo" id="tripinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="hosts" id="gastgeber">
+  <div class="wrap hostgrid">
+    <img src="img/gastgeber.jpg" width="800" height="533" loading="lazy" alt="Gertrud und Hans Melicha vor ihrem Haus">
+    <div>
+      <h2>Sie kommen als Gast und gehen als Freund</h2>
+      <p>Gertrud richtet das Frühstück und kümmert sich um die Zimmer. Sie weiß, wo die Schwammerln wachsen, und zum Kaffee gibt es ihre selbstgemachten Mehlspeisen.</p>
+      <p>Hans hält Haus, Garten und Spielplatz in Schuss. Er plant mit Ihnen Wanderungen, Rad- und Motorradtouren in Österreich, Slowenien und Italien. Wenn es sich ausgeht, kommt er mit.</p>
+      <p>Manuela beantwortet Ihre E-Mails, nimmt die Buchungen entgegen und organisiert auf Wunsch Reit- oder Tennisstunden.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap ask" id="anfrage">
+  <div class="head"><h2>Preis ausrechnen und anfragen</h2><p>Die Anfrage ist unverbindlich. Sie öffnet sich als fertige E-Mail, die Sie vor dem Absenden noch ändern können.</p></div>
+  <form class="askgrid" id="form" novalidate>
+    <div class="fields">
+      <label class="full">Unterkunft<select id="f-zimmer"></select></label>
+      <label>Anreise<input type="date" id="f-an"></label>
+      <label>Abreise<input type="date" id="f-ab"></label>
+      <div class="full step"><span id="f-pl">Personen</span><div class="stepper"><button type="button" data-d="-1" aria-label="Eine Person weniger">−</button><output id="f-p" aria-labelledby="f-pl">2</output><button type="button" data-d="1" aria-label="Eine Person mehr">+</button></div></div>
+      <label class="full check" id="f-fbox" hidden><input type="checkbox" id="f-f"><span>Frühstück dazu, 7 € pro Person und Tag</span></label>
+      <label class="full">Ihr Name<input id="f-name" autocomplete="name"></label>
+      <label class="full">Wünsche oder Fragen<textarea id="f-text" rows="3"></textarea></label>
+    </div>
+    <div class="sum" aria-live="polite">
+      <div id="sum"></div>
+      <button class="sign" type="submit">Anfrage als E-Mail öffnen</button>
+      <p class="or">Oder rufen Sie an: <a href="tel:+4342538174">04253 8174</a> oder <a href="tel:+436764368194">0676 436 81 94</a></p>
+    </div>
+  </form>
+</section>
+</main>
+
+<footer id="anreise">
+  <div class="night" aria-hidden="true"></div>
+  <div class="wrap foot">
+    <div>
+      <h2>So finden Sie uns</h2>
+      <p>3 km von der Abfahrt der Karawankenautobahn A11. Der Parkplatz am Haus ist kostenlos, für Motorräder gibt es eine versperrbare Garage.</p>
+      <a class="sign" href="https://www.google.com/maps/dir/?api=1&amp;destination=46.537970,14.050090" target="_blank" rel="noopener">Route planen</a>
+    </div>
+    <address>Haus Melicha<br>Lessach 32<br>9183 Rosenbach<br>Österreich</address>
+    <p><a href="tel:+4342538174">04253 8174</a><br><a href="tel:+436764368194">0676 436 81 94</a><br><a href="mailto:office@melicha.at">office@melicha.at</a><br><a href="https://www.instagram.com/haus_melicha/" target="_blank" rel="noopener">Instagram</a></p>
+    <p>Wir sind ein Nichtraucherhaus. Hunde können wir leider nicht aufnehmen.</p>
+  </div>
+  <div class="wrap legal"><span>Panorama berechnet aus offenen Höhendaten (Terrain Tiles), Gipfel: © OpenStreetMap-Mitwirkende. Bäume und Nachbarhäuser fehlen darin.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
+</footer>
+
+<noscript><style>.hero{height:100svh!important}.dock,.roomgrid,.ask form{display:none}</style></noscript>
+<script src="js/daten.js"></script>
+<script src="js/pano.js"></script>
+<script src="js/pano-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
