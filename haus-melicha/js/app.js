@@ -16,7 +16,7 @@
   const GIPFEL = [ // Name, Richtung in Grad, Winkel über dem Horizont, Höhe, Luftlinie in km. Nur Gipfel, die vom Haus aus sichtbar sind
     ['Mittagskogel', 245.5, 10.77, 2145, 8.2], ['Kahlkogel', 176.2, 13.57, 1834, 5.2], ['Frauenkogel', 217.6, 10.45, 1891, 7.1],
     ['Ferlacher Horn', 105.7, 3.35, 1840, 21], ['Matschacher Gupf', 128.7, 7.34, 1691, 8.6], ['Rosenkogel', 207.8, 9.53, 1776, 7.1]];
-  const TAG = { s: [5.9, 21.9], w: [7.9, 17.5] };
+  const TAG = { s: [5.9, 21.9], w: [8.1, 17.5] };
   const stage = $('#stage'), hero = $('#start'), slider = $('#slider'), peaks = $('#peaks');
   const chs = $$('.ch');
   const mon = new Date().getMonth();
@@ -50,10 +50,10 @@
     const s = Pano.sun(t, season === 's');
     if (pano && scrollY < hero.offsetHeight) pano.draw({ yaw, ppd: g.ppd, ve: g.ve, hor: g.hor, sAz: s.az, sAlt: s.alt, winter, clock: t });
     const sm = g.w < 700, c = cur < .16 ? 0 : cur < .40 ? 1 : cur < .72 ? 2 : 3;
-    if (c !== chNow || g.w !== chW) { chNow = c; chW = g.w; const o = chs[c]; chBox = [0, 0]; [...o.children].forEach(k => { const e = k.offsetLeft + k.offsetWidth; chBox[0] = Math.max(chBox[0], e); chBox[1] = Math.max(chBox[1], k.offsetTop + k.offsetHeight); }); chBox[0] += $('#chapters').offsetLeft; chBox[1] += $('#chapters').offsetTop; }
+    if (c !== chNow || g.w !== chW) { chNow = c; chW = g.w; const o = chs[c]; chBox = [0, 0]; [...o.children].forEach(k => { chBox[0] = Math.max(chBox[0], k.offsetWidth / 2); chBox[1] = Math.max(chBox[1], k.offsetTop + k.offsetHeight); }); chBox[1] += $('#chapters').offsetTop; }
     peakEls.forEach((el, i) => {
       const x = g.w / 2 + (GIPFEL[i][1] - yaw) * g.ppd, y = g.h * (1 - g.hor) - GIPFEL[i][2] * g.ve * g.ppd;
-      const frei = x - 80 > chBox[0] || y - 60 > chBox[1];
+      const frei = Math.abs(x - g.w / 2) - 70 > chBox[0] || y - 84 > chBox[1];
       const vis = pano && frei && x > 40 && x < g.w - 40 && !(sm && i > 4);
       el.style.visibility = vis ? 'visible' : 'hidden';
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - 4).toFixed(1)}px) translate(-50%,-100%)`;
@@ -88,9 +88,9 @@
   const ab = z => `${T.ab} ${eur(z.pauschal || z.preis[0])}`;
   H.zimmer.forEach((z, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.id = 'tab-' + z.id;
-    b.innerHTML = `<span>${z.name}</span><span>${ab(z)}</span>`;
+    b.innerHTML = `<img src="${B}img/${z.fotos[0]}.jpg" alt=""><span>${z.name}</span><span>${ab(z)}</span>`;
     b.onclick = () => showRoom(i);
-    b.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + H.zimmer.length) % H.zimmer.length; showRoom(n); list.children[n].focus(); } };
+    b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + H.zimmer.length) % H.zimmer.length; showRoom(n); list.children[n].focus(); } };
     list.append(b);
   });
   let roomNow = 0;
@@ -102,7 +102,7 @@
     room.innerHTML = `<div class="shot"><img src="${B}img/${z.fotos[0]}.jpg" width="800" height="533" alt="${z.name}"></div>
       ${z.fotos.length > 1 ? `<div class="thumbs">${z.fotos.map((f, k) => `<button type="button" aria-pressed="${!k}" aria-label="${T.foto} ${k + 1}, ${z.name}"><img src="${B}img/${f}.jpg" alt=""></button>`).join('')}</div>` : ''}
       <div class="roomtext"><div><h3>${z.name}</h3><p>${z.text}</p></div>
-      <div class="price">${z.pauschal ? `<b>${T.ab} ${eur(z.pauschal)}</b>${T.proHaus}` : `<b>${z.preis[0]} ${T.bis} ${eur(z.preis[1])}</b>${T.proPerson}, ${T.jeSaison}`}<br><a href="#anfrage">${T.anfragen}</a></div></div>
+      <div class="price">${z.pauschal ? `<b>${T.ab} ${eur(z.pauschal)}</b>${T.proHaus}` : `<b>${z.preis[0]} ${T.bis} ${eur(z.preis[1])}</b>${T.proPerson}, ${T.jeSaison}`}<br><a class="sign" href="#anfrage">${T.anfragen}</a></div></div>
       ${z.blick ? `<figure class="view"><img src="${B}img/blick-${z.blick}-${jahr}.jpg" width="1360" height="400" loading="lazy" alt=""><figcaption>${T.fenster[z.blick]}, ${T.berechnet[season]}</figcaption></figure>` : ''}`;
     const big = $('.shot img', room);
     $$('.thumbs button', room).forEach((b, k, all) => b.onclick = () => { big.src = `${B}img/${z.fotos[k]}.jpg`; all.forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -119,15 +119,15 @@
     info.innerHTML = `<img src="${B}img/${s[3]}.jpg" width="800" height="533" loading="lazy" alt="${s[4]}"><div><h3>${s[4]}</h3><p>${s[5]}</p></div>`;
   }
 
-  /* Ausflüge: l = Schild zeigt nach links (Westen), r = nach rechts (Osten) */
+  /* Ausflüge: l = Bild nach Westen, r = Bild nach Osten */
   const ZIELE = T.ziele;
   const post = $('#post'), tinfo = $('#tripinfo');
   function showTrips() {
     post.innerHTML = '';
-    ZIELE[season].forEach((z, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arm ' + z[0]; b.style.setProperty('--from', z[0] === 'l' ? '24px' : '-24px'); b.style.animationDelay = i * 40 + 'ms'; b.innerHTML = `<span>${z[1]}</span><small>${z[2]}</small>`; b.onclick = () => showTrip(i); post.append(b); });
+    ZIELE[season].forEach((z, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arm ' + z[0]; b.innerHTML = `<span>${z[1]}</span><small>${z[2]}</small>`; b.onclick = () => showTrip(i); post.append(b); });
     showTrip(0);
   }
-  function showTrip(i) { [...post.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const z = ZIELE[season][i]; tinfo.innerHTML = `<h3>${z[1]}</h3><p class="far">${z[3]}${/min$/.test(z[2]) ? ', ' + z[2].replace('min', T.minuten) : ''}</p><p>${z[4]}</p>`; }
+  function showTrip(i) { [...post.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const z = ZIELE[season][i]; tinfo.style.backgroundImage = `url(${B}img/ziel-${z[0]}-${season}.jpg)`; tinfo.innerHTML = `<h3>${z[1]}</h3><p class="far">${z[3]}${/min$/.test(z[2]) ? ', ' + z[2].replace('min', T.minuten) : ''}</p><p>${z[4]}</p>`; }
 
   /* Jahreszeit */
   function setSeason(s) {

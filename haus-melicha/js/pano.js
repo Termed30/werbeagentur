@@ -27,8 +27,8 @@ vec3 dirv(float az,float al){ return vec3(sin(az*D2R)*cos(al*D2R),cos(az*D2R)*co
 vec3 skyCol(float az,float el){
   float day=smoothstep(-5.,9.,sAlt), night=1.-smoothstep(-13.,-3.,sAlt), low=smoothstep(-9.,-1.,sAlt)*(1.-smoothstep(4.,17.,sAlt));
   float h=1.-exp(-max(el,0.)/11.);
-  vec3 dz=mix(vec3(.10,.33,.60),vec3(.12,.34,.58),winter), dh=mix(vec3(.66,.81,.90),vec3(.74,.84,.91),winter);
-  vec3 tz=vec3(.13,.20,.38), th=vec3(.80,.62,.57);
+  vec3 dz=mix(vec3(.05,.30,.62),vec3(.06,.31,.62),winter), dh=mix(vec3(.60,.82,.94),vec3(.70,.86,.95),winter);
+  vec3 tz=vec3(.05,.19,.40), th=vec3(.86,.74,.68);
   vec3 nz=vec3(.022,.045,.105), nh=vec3(.10,.165,.27);
   vec3 c=mix(mix(th,tz,h),mix(dh,dz,h),day);
   c=mix(c,mix(nh,nz,h),night);
@@ -60,8 +60,8 @@ void main(){
   // Wolken: ziehen mit der Uhrzeit
   vec2 cp=vec2((az+clock*3.5)*.075,el*ve*.19);
   float cl=smoothstep(.54,.80,fbm(cp+vec2(0.,4.))+.10*fbm(cp*5.))*smoothstep(2.,16.,el)*(1.-smoothstep(20.,42.,el));
-  vec3 cc=mix(vec3(.09,.14,.23),mix(vec3(.95,.62,.50),vec3(.97,.98,1.),day),1.-night);
-  sky=mix(sky,cc,cl*mix(.35,.72,1.-night));
+  vec3 cc=mix(vec3(.09,.14,.23),mix(vec3(1.,.80,.68),vec3(.97,.98,1.),day),1.-night);
+  sky=mix(sky,cc,cl*mix(.30,.72,1.-night)*mix(1.,.42,low));
 
   // Sonne
   float sd=length(vec2((az-sAz)*cos(sAlt*.55*D2R),(el-sAlt*.55)*ve));
@@ -83,12 +83,12 @@ void main(){
     float near=1.-smoothstep(400.,2600.,d);
     n=normalize(n+vec3((t-.5)*fo*.9,0.,(t-.5)*fo*.3)+vec3((gr-.5)*ro*1.1,(gr-.5)*ro*.8,0.));
 
-    vec3 meadow=mix(vec3(.27,.35,.16),vec3(.40,.45,.23),gr);
+    vec3 meadow=mix(vec3(.20,.30,.14),vec3(.32,.40,.20),gr);
     vec3 wood=mix(vec3(.045,.105,.065),vec3(.13,.215,.095),t);
     vec3 stone=mix(vec3(.46,.45,.42),vec3(.70,.69,.65),gr);
     float gz=fbm(vec2(az*1.6,60./max(1.,2.5-el)));meadow*=mix(1.,.80+.40*gz,1.-smoothstep(150.,1500.,d));
     float flat_=smoothstep(.45,.8,n.z);
-    vec3 snow=vec3(.88,.92,.97);
+    vec3 snow=vec3(.80,.83,.87);
     meadow=mix(meadow,snow*(.95+.07*gr),winter);
     stone=mix(stone,snow,winter*mix(.35,.95,flat_));
     wood=mix(wood,mix(vec3(.09,.13,.14),snow*.85,smoothstep(.42,.80,t)*.75),winter);
@@ -97,13 +97,15 @@ void main(){
     vec3 L=dirv(sAz,max(sAlt,3.)*.8+9.);
     float nl=clamp(dot(n,L),-.2,1.); nl=max(0.,(nl+.2)/1.2);
     float sunI=smoothstep(-3.,5.,sAlt);
-    vec3 sunC=mix(vec3(1.,.56,.30),vec3(1.,.95,.86),smoothstep(0.,20.,sAlt));
-    vec3 amb=mix(vec3(.105,.15,.25),mix(vec3(.36,.34,.42),vec3(.46,.55,.66),day),1.-night);
+    vec3 sunC=mix(vec3(1.,.66,.40),vec3(1.,.95,.86),smoothstep(0.,20.,sAlt));
+    vec3 amb=mix(vec3(.105,.15,.25),mix(vec3(.33,.45,.60),vec3(.44,.52,.61),day),1.-night);
     col=al*(amb*(.72+.28*n.z)+sunC*sunI*nl*1.15);
+    col*=1.-.20*smoothstep(.62,1.05,dot(col,vec3(.3,.6,.1)));
     // Alpenglühen auf den Gipfeln
     col+=low*(1.-night)*ro*max(0.,dot(n,dirv(sAz,14.)))*vec3(.34,.12,.05);
 
     vec3 hz=skyCol(az,1.5)*mix(.92,.80,day);
+    hz=mix(hz,vec3(dot(hz,vec3(.3,.6,.1)))*vec3(.90,1.,1.14),.45*smoothstep(3000.,300.,d));
     float fog=1.-exp(-d/mix(15000.,19000.,winter));
     col=mix(col,hz,fog*.86);
     // Talnebel am Morgen
