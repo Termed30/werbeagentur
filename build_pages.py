@@ -9,7 +9,7 @@ root = pathlib.Path(__file__).parent
 src = (root / "index.html").read_text()
 base = "https://tobias-sereinig.at/"
 
-HERO = '''  <header class="sub-hero" data-for="arbeiten"><p class="eyebrow">Arbeiten</p><h1>Was ich schon <em class="ser">gedreht</em> habe.</h1><p class="lead">Drei Kunden aus Kärnten, acht fertige Videos. Ein Kraftwerk, eine Naturheilpraxis und ein Barber.</p></header>
+HERO = '''  <header class="sub-hero" data-for="arbeiten"><p class="eyebrow">Arbeiten</p><h1>Was ich schon <em class="ser">gedreht</em> habe.</h1><p class="lead">Ein Kraftwerk in Villach, eine Naturheilpraxis, ein Barber in Ledenitzen und mehr. Hier siehst du die fertigen Videos.</p></header>
 '''
 # slug: (Titel, Beschreibung, sichtbare Abschnitte, [(alt, neu), ...])
 PAGES = {
