@@ -144,7 +144,7 @@ void main(){
   // Abdunklung hinter der Schrift, Sonne und Mond bleiben hell
   float fy=1.-px.y/r.y, ab=fy<.42?mix(.42,.12,fy/.42):.12*(1.-smoothstep(.42,.58,fy));
   ab*=mix(1.,smoothstep(1.1,6.,sd),up)*mix(1.,smoothstep(.9,2.6,mr),mo);
-  col=mix(col,vec3(.016,.078,.17),ab*dunkel); col=mix(col,vec3(.016,.047,.10),.28*smoothstep(.8,1.,fy)*dunkel);
+  col=mix(col,vec3(.016,.078,.17),min(.9,ab*dunkel+max(0.,dunkel-1.)*.42*(1.-smoothstep(.5,.85,fy))*(dunkel>1.?1.:0.))); col=mix(col,vec3(.016,.047,.10),.28*smoothstep(.8,1.,fy)*dunkel);
   col+=(hash(gl_FragCoord.xy)-.5)/255.;
   gl_FragColor=vec4(col,1.);
 }`;
@@ -187,7 +187,7 @@ void main(){
         const W = Math.round(w * dpr), H = Math.round(h * dpr);
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
-        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.soAz, o.soAz ?? o.sAz); gl.uniform1f(U.soEl, o.soEl ?? o.sAlt * .55); gl.uniform1f(U.moAz, o.moAz ?? -999); gl.uniform1f(U.moEl, o.moEl ?? 0); gl.uniform1f(U.dunkel, o.dunkel ? 1 : 0); gl.uniform1f(U.garten, o.garten === 0 ? 0 : garten);
+        gl.uniform2f(U.R, W, H); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.soAz, o.soAz ?? o.sAz); gl.uniform1f(U.soEl, o.soEl ?? o.sAlt * .55); gl.uniform1f(U.moAz, o.moAz ?? -999); gl.uniform1f(U.moEl, o.moEl ?? 0); gl.uniform1f(U.dunkel, o.dunkel || 0); gl.uniform1f(U.garten, o.garten === 0 ? 0 : garten);
         for (const k of ['yaw', 'ppd', 've', 'hor', 'sAz', 'sAlt', 'winter', 'clock']) gl.uniform1f(U[k], o[k]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }

@@ -21,7 +21,7 @@ window.T = {
     kahlkogel: ['Kahlkogelzimmer', 'Benannt nach dem Berg, der genau im Süden vor dem Fenster steht. Bad mit Dusche und WC. Ein Zusatzbett ist möglich.'],
     bauernstil: ['Bauernstilzimmer', 'Mit bemaltem Bauernkasten. Die Dusche ist im Zimmer, das WC gegenüber am Gang. Es gehört nur zu diesem Zimmer.']
   },
-  bilder: {'pool-1': 'Abkühlen nach der Tour', 'terrasse': 'Frühstück im Wintergarten', 'garten': 'Haus und Garten', 'blumen-2': 'Blumen rund ums Haus', 'pool-2': 'Liegewiese und Pool', 'haus-weit': 'Das Haus von oben', 'gastgeber': 'Gertrud und Hans', 'balkon-1': 'Balkonzimmer', 'bauernstil-1': 'Bauernstilzimmer'},
+  bilder: {'terrasse': 'Frühstück im Wintergarten', 'garten': 'Haus und Garten', 'pool-1': 'Abkühlen nach der Tour', 'blumen-2': 'Blumen rund ums Haus', 'pool-2': 'Liegewiese und Pool', 'haus-weit': 'Das Haus von oben', 'gastgeber': 'Gertrud und Hans', 'balkon-1': 'Balkonzimmer', 'bauernstil-1': 'Bauernstilzimmer'},
   modell: 'Haus Melicha als drehbares 3D-Modell', oeffnen: 'Bild vergrößern',
   orte: [
     ['Balkon', 'Blumen und Balkon', 'Hans pflegt die Blumen am ganzen Haus. Vom Balkon aus sieht man abends die Sonne untergehen.'],

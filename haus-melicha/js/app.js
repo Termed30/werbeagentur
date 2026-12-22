@@ -41,7 +41,7 @@
   /* Sonne und Mond: vereinfachte Bahn quer durchs Bild, damit man sie zu jeder Uhrzeit sieht. x, y als Anteil des Bildes */
   function gestirne(t, g) {
     const mob = g.w < 700, [auf, ende] = TAG[season], unter = season === 's' ? 21 : 16.8, p = (t - auf) / (unter - auf), q = clamp((t - unter) / (ende - unter), 0, 1), weich = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-    return { so: [.13 + .74 * p, (mob ? .47 - .15 * weich(.18, .36, p) + .13 * weich(.78, 1, p) : .46 - .372 * (1 - Math.pow(Math.abs(2 * p - 1), 8))) + 1.6 * Math.max(0, p - .95)],
+    return { so: [g.h < 500 ? .05 + .9 * p : .13 + .74 * p, (mob ? .53 - .21 * weich(.16, .36, p) + .13 * weich(.78, 1, p) : .46 - .372 * (1 - Math.pow(Math.abs(2 * p - 1), 8))) + 1.6 * Math.max(0, p - .95)],
       mo: [(mob ? .17 : .13) + .06 * q, (mob ? .52 - .19 * weich(0, 1, q) : .44 - .27 * weich(0, 1, q))] };
   }
   function frame() {
@@ -56,13 +56,13 @@
     const s = Pano.sun(t, season === 's');
     const { so, mo } = gestirne(t, g), ort = a => [base + (a[0] - .5) * g.fov, (1 - g.hor - a[1]) * g.h / g.ppd / g.ve];
     if (pano) $('.shade').hidden = true;
-    if (pano && scrollY < hero.offsetHeight) pano.draw({ yaw, ppd: g.ppd, ve: g.ve, hor: g.hor, sAz: s.az, sAlt: s.alt, winter, clock: t, dunkel: 1, soAz: ort(so)[0], soEl: ort(so)[1], moAz: ort(mo)[0], moEl: ort(mo)[1] });
+    if (pano && scrollY < hero.offsetHeight) pano.draw({ yaw, ppd: g.ppd, ve: g.ve, hor: g.hor, sAz: s.az, sAlt: s.alt, winter, clock: t, dunkel: g.h < 500 ? 2 : g.h < 620 ? 1.5 : 1, soAz: ort(so)[0], soEl: ort(so)[1], moAz: ort(mo)[0], moEl: ort(mo)[1] });
     const sm = g.w < 700, c = cur < .16 ? 0 : cur < .40 ? 1 : cur < .72 ? 2 : 3;
     if (c !== chNow || g.w !== chW) { chNow = c; chW = g.w; const o = chs[c]; chBox = [0, 0]; [...o.children].forEach(k => { chBox[0] = Math.max(chBox[0], k.offsetWidth / 2); chBox[1] = Math.max(chBox[1], k.offsetTop + k.offsetHeight); }); chBox[1] += $('#chapters').offsetTop; }
     peakEls.forEach((el, i) => {
       const x = g.w / 2 + (GIPFEL[i][1] - yaw) * g.ppd, y = g.h * (1 - g.hor) - GIPFEL[i][2] * g.ve * g.ppd;
       const frei = Math.abs(x - g.w / 2) - 70 > chBox[0] || y - 64 > chBox[1];
-      const vis = pano && frei && ![so, mo].some(a => Math.hypot(a[0] * g.w - x, a[1] * g.h - y + 44) < 74) && x > 40 && x < g.w - 40 && !(sm && i > 4);
+      const vis = pano && frei && y > 124 && ![so, mo].some(a => Math.hypot(a[0] * g.w - x, a[1] * g.h - y + 44) < 74) && x > 40 && x < g.w - 40 && !(sm && i > 4);
       el.style.visibility = vis ? 'visible' : 'hidden';
       el.style.transform = `translate(${x.toFixed(1)}px,${(y - 4).toFixed(1)}px) translate(-50%,-100%)`;
     });
@@ -86,7 +86,10 @@
   const end = () => { px = null; stage.classList.remove('drag'); };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
 
-  addEventListener('scroll', () => { top.classList.toggle('solid', scrollY > hero.offsetHeight - 180); kick(); }, { passive: true });
+  const leiste = $('meta[name=theme-color]');
+  addEventListener('scroll', () => { const hell = scrollY > hero.offsetHeight - 180; top.classList.toggle('solid', hell); stage.style.visibility = scrollY > hero.offsetHeight + 20 ? 'hidden' : ''; const f = hell ? '#FFFFFF' : '#14406F'; if (leiste.content !== f) leiste.content = f; kick(); }, { passive: true });
+  /* iPhone zeigt leere Datumsfelder ohne Hinweis */
+  $$('input[type=date]').forEach(i => { const f = () => i.classList.toggle('leer', !i.value); f(); i.addEventListener('input', f); i.addEventListener('change', f); });
   addEventListener('resize', kick);
 
   Pano.create($('#pano'), [B + 'img/garten-s.webp', B + 'img/garten-w.webp'], () => kick()).then(p => { pano = p; if (p) { cur = progress(); frame(); stage.classList.add('ready'); } }).catch(() => {});
@@ -132,6 +135,9 @@
     orte: [{ pos: [-7.3, 3.9, -2.4], az: 258, h: 15, z: .42 }, { pos: [-4.6, 2.9, 7.2], az: 205, h: 17, z: .42 }, { pos: [2.5, 1.2, 17.5], az: 214, h: 26, z: .5 }, { pos: [-14, 1.2, 12], az: 248, h: 22, z: .8, y: 3 }].map((p, i) => ({ ...p, name: SPOTS[i][2] })) });
   $$('[data-licht]').forEach(b => b.onclick = () => { $$('[data-licht]').forEach(x => x.setAttribute('aria-pressed', x === b)); modell.abend(+b.dataset.licht); });
   $('#ganz').onclick = modell.ganz;
+
+  /* Bilder nie als Datei mitziehen */
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('img, canvas, #modell, #stage')) e.preventDefault(); });
 
   /* Galerie und Großansicht */
   const BILDER = Object.keys(T.bilder), reihe = $('#reihe'), gross = $('#gross'), gbild = $('#gbild');

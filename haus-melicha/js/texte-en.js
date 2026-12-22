@@ -20,7 +20,7 @@ window.T = {
     kahlkogel: ['Kahlkogel room', 'Named after the mountain due south of the window. Bathroom with shower and toilet. An extra bed is possible.'],
     bauernstil: ['Farmhouse room', 'With a painted farmhouse wardrobe. The shower is in the room, the toilet is across the hall and is for this room only.']
   },
-  bilder: {'pool-1': 'Cooling off after a tour', 'terrasse': 'Breakfast in the sunroom', 'garten': 'House and garden', 'blumen-2': 'Flowers around the house', 'pool-2': 'Lawn and pool', 'haus-weit': 'The house from above', 'gastgeber': 'Gertrud and Hans', 'balkon-1': 'Balcony room', 'bauernstil-1': 'Farmhouse-style room'},
+  bilder: {'terrasse': 'Breakfast in the sunroom', 'garten': 'House and garden', 'pool-1': 'Cooling off after a tour', 'blumen-2': 'Flowers around the house', 'pool-2': 'Lawn and pool', 'haus-weit': 'The house from above', 'gastgeber': 'Gertrud and Hans', 'balkon-1': 'Balcony room', 'bauernstil-1': 'Farmhouse-style room'},
   modell: 'Rotatable 3D model of Haus Melicha', oeffnen: 'Enlarge picture',
   orte: [
     ['Balcony', 'Flowers and balcony', 'Hans looks after the flowers all around the house. In the evening you can watch the sun go down from the balcony.'],

@@ -1,7 +1,7 @@
 /* Drehbares Hausmodell: lädt erst, wenn der Abschnitt in die Nähe kommt */
 window.Modell = function (o) {
   const el = o.el, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, D = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const START = { az: 246, h: 19, z: 1.06, x: 1, y: 2.6, t: 5.2 };
+  const START = { az: 246, h: 19, z: 1.06, x: 1, y: 2.6, t: 5.2 }; if (el.clientWidth < el.clientHeight) Object.assign(START, { y: 4.4, z: .96 });
   let T, r, szene, cam, sonne, himmel, G = {}, jahr = o.jahr, abend = 0, abendZ = 0, ist = { ...START }, ziel = { ...START }, laeuft = false, sichtbar = false, bewegt = false, schwung = 0, pins = [], strahl, fertig = false;
   const lade = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 
