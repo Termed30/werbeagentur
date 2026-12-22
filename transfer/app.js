@@ -274,7 +274,7 @@ async function bigUpload(f, row, extra) {
 
 /* ---------- Hochladen ---------- */
 const isNetErr = (e) => e instanceof TypeError || /failed to fetch|networkerror|load failed|keine verbindung/i.test(String(e?.message || e));
-const NET_HINT = "Keine Verbindung zum Speicher-Server. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: termed.digital/transfer/check.html)";
+const NET_HINT = "Keine Verbindung zum Speicher-Server. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: tobias-sereinig.at/transfer/check.html)";
 // Wem gehört ein neuer Eintrag: Gäste legen in ihren Bereich, Tobias wahlweise für einen Gast
 function owner() {
   if (ROLE === "guest") return {from: GUEST + " · " + device(), by: GUEST, guest: GUEST};
@@ -324,7 +324,7 @@ async function uploadFiles(files, folder = null) {
       const it = {id, type: "file", kind, name: f.name.normalize("NFC"), title: wa?.title, note: wa?.note, path, sha: r.content.sha, size: f.size, mime: f.type || MIME[ext(f.name)] || "", at: now.toISOString(), ...owner(), ...inF};
       await mutateIndex((l) => [it, ...l], "Neu: " + f.name);
       seen.add(id); row.done();
-    } catch (e) { row.fail(isNetErr(e) ? "Keine Verbindung zu GitHub. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: termed.digital/transfer/check.html)" : e.message); }
+    } catch (e) { row.fail(isNetErr(e) ? "Keine Verbindung zu GitHub. Am Firmen-Laptop blockiert das oft die Firmen-Firewall (Prüfseite: tobias-sereinig.at/transfer/check.html)" : e.message); }
   }
 }
 async function addEntry(raw) {

@@ -10,8 +10,8 @@ DTSTART:20261219T170000Z
 DTEND:20261219T230000Z
 SUMMARY:Après-Ski-Einweihung bei Tobias
 LOCATION:Flurweg 9\, Top 1 (Erdgeschoss)\, 9583 Faak am See
-DESCRIPTION:Motto Après-Ski. Komm im Skigewand. Dein Skipass: https://termed.digital/einweihung/
-URL:https://termed.digital/einweihung/
+DESCRIPTION:Motto Après-Ski. Komm im Skigewand. Dein Skipass: https://tobias-sereinig.at/einweihung/
+URL:https://tobias-sereinig.at/einweihung/
 BEGIN:VALARM
 TRIGGER:-P1D
 ACTION:DISPLAY
