@@ -700,6 +700,9 @@ h2{font:600 clamp(2.7rem,6.4vw,5.2rem)/.96 var(--display);letter-spacing:-.02em}
 .mini-seg button{all:unset;cursor:pointer;min-width:44px;height:36px;display:grid;place-items:center;border-radius:99px;font:600 .95rem var(--body);color:var(--ink-2);transition:background-color .2s,color .2s}
 .mini-seg button.on{background:var(--night);color:var(--paper)}
 .mini-seg button:active{transform:scale(.94)}
+.pl-rate{display:none!important}
+.me-photo .focus{display:none}
+.sr-text .who{margin:-6px auto 18px;font-weight:600;font-size:clamp(1rem,2.4vw,1.2rem);max-width:34ch}
 .pl-hint{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
 .bt-video{grid-column:span 3;min-height:380px;padding:0;color:#fff;display:flex;align-items:flex-end}
 .bt-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -1467,7 +1470,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
 
 <div class="localnav" id="localnav" aria-label="Seitenleiste"><div class="wrap"><span class="ln-title" id="lnTitle"></span><a class="btn btn-main btn-sm" href="#anfrage">Jetzt anfragen</a></div></div>
 <main class="wrap" id="top">
-  <section class="showreel bleed" id="showreel" aria-label=""><video class="sr-vid" id="srVid" muted loop playsinline preload="none" aria-hidden="true"><source src="media/showreel-sm.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/showreel.mp4" type="video/mp4"></video><div class="hero-text sr-text reveal"><div><span class="line"></span><span class="rot" aria-live="polite"><span class="rot-f" id="rotF"><span class="rot-w" id="rotW"></span></span></span><span class="line"></span></div><p class="lead"></p><div class="cta"><a class="btn btn-main" href="#anfrage"><svg><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="#arbeiten"><svg><use href="#i-arrow"/></svg></a></div><ul class="badges" aria-label=""><li><b></b></li><li><b></b></li><li><b></b></li></ul></div><button type="button" class="sr-pause" id="srPause" aria-label=""><svg viewBox="0 0 24 24"><path id="srIcon" d="M8 5v14M16 5v14"/></svg></button></section>
+  <section class="showreel bleed" id="showreel" aria-label=""><video class="sr-vid" id="srVid" muted loop playsinline preload="none" aria-hidden="true"><source src="media/showreel-sm.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/showreel.mp4" type="video/mp4"></video><div class="hero-text sr-text reveal"><div><span class="line"></span><span class="line"><em class="ser"></em></span></div><p class="who"></p><p class="lead"></p><div class="cta"><a class="btn btn-main" href="#anfrage"><svg><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="#arbeiten"><svg><use href="#i-arrow"/></svg></a></div><ul class="badges" aria-label=""><li><b></b></li><li><b></b></li><li><b></b></li></ul></div><button type="button" class="sr-pause" id="srPause" aria-label=""><svg viewBox="0 0 24 24"><path id="srIcon" d="M8 5v14M16 5v14"/></svg></button></section>
   <div class="hero"><div class="fan reveal" id="fan" aria-roledescription="Karussell" aria-label=""><button class="fan-nav prev" id="fanPrev" aria-label=""><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fan-track" id="fanTrack"></div><button class="fan-nav next" id="fanNext" aria-label=""><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="fan-info reveal"><p class="fan-title"><b id="fanClient"></b><span id="fanTitle"></span></p><div class="player" id="player"><button type="button" class="pl-btn pl-play" id="plPlay" aria-label=""><svg viewBox="0 0 24 24"><path id="plIcon" d="M8 5v14M16 5v14"/></svg></button><div class="pl-mid"><input type="range" id="plSeek" min="0" max="1000" value="0" step="1" aria-label=""><div class="pl-times"><span class="pl-time" id="plCur"></span><span class="pl-time" id="plRem"></span></div></div><button type="button" class="pl-rate" id="plRate" aria-label=""></button><button type="button" class="pl-mute" id="plMute" aria-label=""><svg viewBox="0 0 24 24"><use id="plMuteIcon" href="#i-mute"/></svg><span id="plMuteTx"></span><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span></button></div><div class="fan-dots" id="fanDots" role="tablist" aria-label=""></div><p class="fan-hint" id="fanHint"></p></div></div>
 
   <section class="band bleed" id="zahlen" aria-label=""><p class="eyebrow reveal"></p><div class="band-grid"><div class="reveal"><b><span class="cnt" data-to="4"></span></b><span></span></div><div class="reveal"><b><span class="cnt" data-to="1.5" data-dec="1"></span></b><span></span></div><div class="reveal"><b><span class="cnt" data-to="2"></span></b><span></span></div></div></section>
@@ -1486,7 +1489,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
       <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h1 class="me-hi">Hallo, ich bin <span class="hi-vf" id="hiVf" role="button" tabindex="0" aria-label="Tobias Sereinig, antippen zum Aufnehmen"><i class="hc hc1" aria-hidden="true"></i><i class="hc hc2" aria-hidden="true"></i><i class="hc hc3" aria-hidden="true"></i><i class="hc hc4" aria-hidden="true"></i><span class="hi-n" aria-hidden="true"><b>Tobias</b><em>Sereinig</em></span><span class="hi-rec" aria-hidden="true"><i></i><span id="hiTc">REC</span></span></span></h1></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.webp" alt="Tobias Sereinig, Videograf aus St. Jakob im Rosental" width="800" height="1000" loading="lazy">
-        <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
+        <span class="focus" id="focus"></span>
         <div class="vf-ui"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="r"><i></i>REC</span><span class="tc" id="vfTc">00:00:00</span><span class="meta"><span>Tobias Sereinig</span><span class="loc">St. Jakob im Rosental</span></span></div>
       </div>
       <p class="me-lead" id="meLead"><span class="w">Ich</span> <span class="w">bin</span> <button type="button" class="w key" data-k="0" aria-controls="locPop" aria-expanded="false">Jungunternehmer</button> <span class="w">aus</span><br> <button type="button" class="w key loc" data-k="1" aria-controls="locPop" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.2A7 7 0 0 1 19 9.8C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>St.&nbsp;Jakob im&nbsp;Rosental</button> <span class="w">und</span><br> <button type="button" class="w key um" data-k="2" aria-controls="locPop" aria-expanded="false">setze um,</button> <span class="w">was</span> <span class="w">ich</span> <span class="w">mir</span> <span class="w">vornehme.</span></p>
@@ -2008,11 +2011,7 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   const vf = $("vf"), focus = $("focus"), tc = $("vfTc"); let t0 = 0, raf = 0;
   const tick = t => { const s = Math.floor((t-t0)/1000); tc.textContent = "00:" + String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); raf = requestAnimationFrame(tick); };
   const move = e => { const r = vf.getBoundingClientRect(); focus.style.left = ((e.clientX-r.left)/r.width*100)+"%"; focus.style.top = ((e.clientY-r.top)/r.height*100)+"%"; };
-  vf.addEventListener("click", ()=>{
-    if (vf.classList.contains("sharp")){ vf.classList.remove("sharp"); return; }
-    focus.classList.remove("hunt"); void focus.offsetWidth; focus.classList.add("hunt");
-    setTimeout(()=>vf.classList.add("sharp"), reduce ? 0 : 380);
-  });
+  vf.classList.add("sharp");
   new IntersectionObserver(([e])=>{
     if (e.isIntersecting && !reduce){ vf.classList.add("live"); t0 = performance.now(); raf = requestAnimationFrame(tick); }
     else { vf.classList.remove("live"); cancelAnimationFrame(raf); }
@@ -2023,7 +2022,7 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
 if (!reduce){
   /* wechselndes Wort */
   const words = ["Reels","Videos","Posts","Reels"], rw = $("rotW"); let wi = 0;
-  setInterval(()=>{
+  if (rw) setInterval(()=>{
     if (document.hidden) return;
     wi = (wi + 1) % 3; rw.classList.add("out"); const rf=$("rotF"); if(rf){ rf.classList.add("pull"); setTimeout(()=>rf.classList.remove("pull"),420); }
     setTimeout(()=>{ rw.textContent = words[wi]; rw.classList.remove("out"); rw.classList.add("in"); requestAnimationFrame(()=>requestAnimationFrame(()=>rw.classList.remove("in"))); }, 350);

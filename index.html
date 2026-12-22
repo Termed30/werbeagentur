@@ -702,6 +702,9 @@ h2{font:600 clamp(2.7rem,6.4vw,5.2rem)/.96 var(--display);letter-spacing:-.02em}
 .mini-seg button{all:unset;cursor:pointer;min-width:44px;height:36px;display:grid;place-items:center;border-radius:99px;font:600 .95rem var(--body);color:var(--ink-2);transition:background-color .2s,color .2s}
 .mini-seg button.on{background:var(--night);color:var(--paper)}
 .mini-seg button:active{transform:scale(.94)}
+.pl-rate{display:none!important}
+.me-photo .focus{display:none}
+.sr-text .who{margin:-6px auto 18px;font-weight:600;font-size:clamp(1rem,2.4vw,1.2rem);max-width:34ch}
 .pl-hint{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
 .bt-video{grid-column:span 3;min-height:380px;padding:0;color:#fff;display:flex;align-items:flex-end}
 .bt-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -1472,8 +1475,9 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
   <section class="showreel bleed" id="showreel" aria-label="Showreel">
     <video class="sr-vid" id="srVid" muted loop playsinline preload="none" aria-hidden="true"><source src="media/showreel-sm.mp4" type="video/mp4" media="(max-width: 760px)"><source src="media/showreel.mp4" type="video/mp4"></video><script>(function(v){v.poster=matchMedia("(max-width: 760px)").matches?"media/showreel-sm.webp":"media/showreel.webp"})(document.getElementById("srVid"))</script>
     <div class="hero-text sr-text reveal">
-      <h1><span class="line">Jeden Monat fertige</span> <span class="rot" aria-live="polite"><span class="rot-f" id="rotF"><span class="rot-w" id="rotW">Reels</span></span></span> <span class="line">für dein Unternehmen</span></h1>
-      <p class="lead">Als Videograf aus Kärnten komme ich zu dir, drehe in kurzer Zeit genug Material für mehrere Videos und liefere sie fertig geschnitten, mit Untertiteln, Logo und Musik.</p>
+      <h1><span class="line">Reels für Betriebe</span> <span class="line"><em class="ser">in Kärnten</em></span></h1>
+      <p class="who">Für Friseure, Handwerk, Gastro und Praxen.</p>
+      <p class="lead">Ich komme zu dir, drehe in kurzer Zeit und liefere dir jeden Monat fertige Reels mit Untertiteln, Logo und Musik.</p>
       <div class="cta">
         <a class="btn btn-main" href="#anfrage">Jetzt anfragen<svg><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#arbeiten">Arbeiten ansehen<svg><use href="#i-arrow"/></svg></a>
@@ -1634,7 +1638,7 @@ body[data-page="ablauf"] #ablauf,body[data-page="leistungen"] #leistungen,body[d
       <div class="me-head reveal"><p class="eyebrow me-eyebrow">Über mich</p><h2 class="me-hi">Hallo, ich bin <span class="hi-vf" id="hiVf" role="button" tabindex="0" aria-label="Tobias Sereinig, antippen zum Aufnehmen"><i class="hc hc1" aria-hidden="true"></i><i class="hc hc2" aria-hidden="true"></i><i class="hc hc3" aria-hidden="true"></i><i class="hc hc4" aria-hidden="true"></i><span class="hi-n" aria-hidden="true"><b>Tobias</b><em>Sereinig</em></span><span class="hi-rec" aria-hidden="true"><i></i><span id="hiTc">REC</span></span></span></h2></div>
       <div class="viewfinder me-photo reveal" id="vf" role="img" aria-label="Porträt von Tobias Sereinig">
         <img src="media/tobias.webp" alt="Tobias Sereinig, Videograf aus St. Jakob im Rosental" width="800" height="1000" loading="lazy">
-        <span class="focus" id="focus"></span><span class="vf-tip">Tippe zum Scharfstellen</span>
+        <span class="focus" id="focus"></span>
         <div class="vf-ui"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="r"><i></i>REC</span><span class="tc" id="vfTc">00:00:00</span><span class="meta"><span>Tobias Sereinig</span><span class="loc">St. Jakob im Rosental</span></span></div>
       </div>
       <p class="me-lead" id="meLead"><span class="w">Ich</span> <span class="w">bin</span> <button type="button" class="w key" data-k="0" aria-controls="locPop" aria-expanded="false">Jungunternehmer</button> <span class="w">aus</span><br> <button type="button" class="w key loc" data-k="1" aria-controls="locPop" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.2A7 7 0 0 1 19 9.8C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>St.&nbsp;Jakob im&nbsp;Rosental</button> <span class="w">und</span><br> <button type="button" class="w key um" data-k="2" aria-controls="locPop" aria-expanded="false">setze um,</button> <span class="w">was</span> <span class="w">ich</span> <span class="w">mir</span> <span class="w">vornehme.</span></p>
@@ -2169,11 +2173,7 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   const vf = $("vf"), focus = $("focus"), tc = $("vfTc"); let t0 = 0, raf = 0;
   const tick = t => { const s = Math.floor((t-t0)/1000); tc.textContent = "00:" + String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); raf = requestAnimationFrame(tick); };
   const move = e => { const r = vf.getBoundingClientRect(); focus.style.left = ((e.clientX-r.left)/r.width*100)+"%"; focus.style.top = ((e.clientY-r.top)/r.height*100)+"%"; };
-  vf.addEventListener("click", ()=>{
-    if (vf.classList.contains("sharp")){ vf.classList.remove("sharp"); return; }
-    focus.classList.remove("hunt"); void focus.offsetWidth; focus.classList.add("hunt");
-    setTimeout(()=>vf.classList.add("sharp"), reduce ? 0 : 380);
-  });
+  vf.classList.add("sharp");
   new IntersectionObserver(([e])=>{
     if (e.isIntersecting && !reduce){ vf.classList.add("live"); t0 = performance.now(); raf = requestAnimationFrame(tick); }
     else { vf.classList.remove("live"); cancelAnimationFrame(raf); }
@@ -2184,7 +2184,7 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
 if (!reduce){
   /* wechselndes Wort */
   const words = ["Reels","Videos","Posts","Reels"], rw = $("rotW"); let wi = 0;
-  setInterval(()=>{
+  if (rw) setInterval(()=>{
     if (document.hidden) return;
     wi = (wi + 1) % 3; rw.classList.add("out"); const rf=$("rotF"); if(rf){ rf.classList.add("pull"); setTimeout(()=>rf.classList.remove("pull"),420); }
     setTimeout(()=>{ rw.textContent = words[wi]; rw.classList.remove("out"); rw.classList.add("in"); requestAnimationFrame(()=>requestAnimationFrame(()=>rw.classList.remove("in"))); }, 350);
