@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#e3127e">
+<title>A little something for you</title><meta property="og:title" content="A little something for you"><meta property="og:description" content="Open me. Sound on.">
+<link rel="icon" href="data:,">
+<style>html{background:#e3127e}#l{min-height:100vh;margin:0;display:grid;place-items:center;color:#fff;font:600 18px/1.5 ui-rounded,system-ui,sans-serif;text-align:center;padding:24px}#l button{font:inherit;color:#4b0b2c;background:#fff;border:0;border-radius:26px;min-height:52px;padding:0 28px;margin-top:16px}</style></head>
+<body style="margin:0"><div id="l">Picking flowers</div>
+<script>
+(async()=>{const l=document.getElementById('l');try{
+const k=new URLSearchParams(location.search).get('k')||location.hash.replace(/^#k?=?/,'');
+if(!k){l.textContent='Part of this link is missing. Ask Tobias to send it again.';return}
+const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const base=location.pathname.replace(/[^/]*$/,'');
+const get=async f=>{const r=await fetch(base+f);if(!r.ok)throw Error(f);const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
+const p=JSON.parse(new TextDecoder().decode(await get('page.bin'))),mem={};
+window.asset=n=>mem[n]||(mem[n]=get(p.names[n][0]).then(b=>URL.createObjectURL(new Blob([b],{type:p.names[n][1]}))).catch(e=>{delete mem[n];throw e}));
+const s=document.createElement('style');s.textContent=p.css;document.head.appendChild(s);
+document.body.removeAttribute('style');document.body.innerHTML=p.html;
+const j=document.createElement('script');j.textContent=p.js;document.body.appendChild(j);
+}catch(e){l.innerHTML='<div>The flowers got stuck in the snow.<br><button onclick="location.reload()">Try again</button></div>'}})()
+</script></body></html>
