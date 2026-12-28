@@ -19,7 +19,6 @@
 <link rel="canonical" href="https://tobias-sereinig.at/ablauf.html">
 <meta property="og:locale" content="de_AT">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" rx="9" fill="%231d1d1f"/%3E%3Cg fill="none" stroke="%23fff" stroke-width="2.6" stroke-linecap="round"%3E%3Cpath d="M7 14V9.5A2.5 2.5 0 0 1 9.5 7H14"/%3E%3Cpath d="M26 7h4.5A2.5 2.5 0 0 1 33 9.5V14"/%3E%3Cpath d="M33 26v4.5a2.5 2.5 0 0 1-2.5 2.5H26"/%3E%3Cpath d="M14 33H9.5A2.5 2.5 0 0 1 7 30.5V26"/%3E%3C/g%3E%3Ctext x="19.5" y="24.8" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="12.5" fill="%23fff" letter-spacing="-.6"%3ETS%3C/text%3E%3Ccircle cx="29" cy="11" r="2.4" fill="%232997ff"/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cloud.umami.is" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Tobias Sereinig · Werbeagentur", "description": "Videograf und Werbeagentur in Kärnten: Reels, Werbevideos, Imagefilme und Websites für Unternehmen.", "url": "https://tobias-sereinig.at/", "image": "https://tobias-sereinig.at/media/og-ts.jpg", "telephone": "+4368110773381", "address": {"@type": "PostalAddress", "streetAddress": "Flurweg 9", "postalCode": "9583", "addressLocality": "Faak am See", "addressRegion": "Kärnten", "addressCountry": "AT"}, "areaServed": [{"@type": "State", "name": "Kärnten"}, {"@type": "City", "name": "Villach"}, {"@type": "City", "name": "Klagenfurt am Wörthersee"}], "sameAs": ["https://www.instagram.com/termed.productions/"], "founder": {"@type": "Person", "name": "Tobias Sereinig"}}</script>
 <style>
 :root{
@@ -108,10 +107,10 @@ h1 .line{display:inline-block}
 .fphone .live{position:absolute;top:14px;left:14px;z-index:3;display:none;align-items:center;gap:6px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 .72rem var(--body);padding:5px 9px;border-radius:999px}
 .fphone[data-off="0"] .live{display:inline-flex}
 .live .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px}
-.live .eq i{width:2px;background:var(--blue);height:30%;border-radius:1px}
+.live .eq i{width:2px;background:var(--blue);height:100%;transform:scaleY(.3);transform-origin:50% 100%;border-radius:1px}
 .fphone.playing .live .eq i{animation:eq .9s ease-in-out infinite}
 .fphone.playing .live .eq i:nth-child(2){animation-delay:-.3s}.fphone.playing .live .eq i:nth-child(3){animation-delay:-.6s}
-@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 .fphone[data-off="-1"]{transform:translateX(-128%) translateY(30px) rotate(-6deg) scale(.82);z-index:4;filter:saturate(.75) brightness(.92)}
 .fphone[data-off="1"]{transform:translateX(28%) translateY(30px) rotate(6deg) scale(.82);z-index:4;filter:saturate(.75) brightness(.92)}
 .fphone[data-off="-2"]{transform:translateX(-190%) translateY(70px) rotate(-11deg) scale(.66);z-index:3;filter:saturate(.6) brightness(.85);opacity:.9}
@@ -349,7 +348,7 @@ h2{font:600 clamp(2rem,4.2vw,3.2rem)/1.02 var(--display);letter-spacing:-.01em;m
 .steps li:hover .ill,.steps li.on .ill{color:var(--paper);transform:rotate(-6deg) scale(1.1)}
 .offer .ill{color:var(--ink);transition:transform .3s var(--ease)}
 .offer:hover .ill{transform:translateY(-3px) rotate(-4deg)}
-@media (prefers-reduced-motion:reduce){.fphone.playing .live .eq i{animation:none;height:70%}.ill *{stroke-dashoffset:0;transition:none}}
+@media (prefers-reduced-motion:reduce){.fphone.playing .live .eq i{animation:none;transform:scaleY(.7)}.ill *{stroke-dashoffset:0;transition:none}}
 /* Sucher-Ecken als Hintergrund-Detail */
 .frame-deco{position:relative}
 .frame-deco::before,.frame-deco::after{content:"";position:absolute;width:28px;height:28px;border:2px solid var(--line-2);pointer-events:none}
@@ -1065,7 +1064,7 @@ html:has(body[data-page]){scroll-padding-top:132px}
 .pl-mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pl-mute.on{background:var(--acc);color:#fff}
 .pl-eq{display:none;align-items:flex-end;gap:2px;height:12px}
-.pl-eq i{width:2px;height:40%;border-radius:1px;background:currentColor;animation:eq .9s ease-in-out infinite}
+.pl-eq i{width:2px;height:100%;transform:scaleY(.4);transform-origin:50% 100%;border-radius:1px;background:currentColor;animation:eq .9s ease-in-out infinite}
 .pl-eq i:nth-child(2){animation-delay:-.3s}.pl-eq i:nth-child(3){animation-delay:-.6s}
 .player.has-sound .pl-eq{display:inline-flex}
 @media (max-width:420px){.pl-mute span#plMuteTx{display:none}.pl-mute{padding:0 12px}}
@@ -1342,11 +1341,19 @@ body[data-page] .nav.scrolled{box-shadow:none}
 }
 /* Kamera fährt am Scroll-Balken mit */
 .sprog{height:3px!important}
-.scam{position:absolute;top:3px;left:0;z-index:-1;width:21px;height:15px;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform}
+.scam{position:absolute;top:3px;left:0;z-index:-1;width:15px;height:11px;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform}
 .scam.on{opacity:1}
 .scam svg{display:block;width:100%;height:100%;overflow:visible}
 .scam .bd{fill:var(--tx)} .scam .ln{fill:var(--acc)} .scam .wh{fill:none;stroke:var(--tx);stroke-width:1.6} .scam .sp{stroke:var(--tx);stroke-width:1.2}
-.scam .rec{fill:#ff3b30;animation:blink 1s steps(2) infinite}
+.scam .rec{fill:#ff3b30}
+/* Sehr schmale Handys (unter 350 px): Schritt-Knöpfe passen in die Breite, sonst wird der Text rechts abgeschnitten */
+@media (max-width:349px){.story,.story-stage,.st-steps{min-width:0}.story .st-dots{gap:5px!important}.story .st-dots button{padding:0 8px!important;font-size:.7rem!important}}
+/* Über mich am Handy: Name samt Rand war breiter als der Bildschirm und hat die ganze Spalte nach rechts geschoben */
+@media (max-width:640px){.me{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:430px){.me .me-head{padding-inline:0}}
+@media (max-width:349px){.me h1.me-hi,.me .me-hi{font-size:11.4vw!important}}
+/* Abschnitte außer Sicht: Animationen anhalten, das spart Akku und Rechenzeit */
+.away,.away *,.away *::before,.away *::after{animation-play-state:paused!important}
 
 /* Hero: Sucher-Ecken um das wechselnde Wort */
 .rot-f{position:relative;display:inline-block;padding:.06em .3em .1em;--c:.26em;--t:max(2px,.035em);--k:#fff;transition:padding .35s cubic-bezier(.2,.8,.2,1)}
@@ -1444,7 +1451,8 @@ p{text-wrap:pretty}
 }
 @media (max-width:350px){.sr-text .cta .btn svg{display:none}.badges li{font-size:.78rem;padding-inline:4px}}
 </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="4a9b408b-99a0-4748-a923-ed6d3a577a5a" data-domains="tobias-sereinig.at,termed.digital,termed30.github.io" data-do-not-track="true"></script>
+<script>/* Statistik erst nach dem Laden holen: ist ihr Server langsam oder gesperrt, hält das die Seite nicht auf */
+(function(){var go=function(){setTimeout(function(){var s=document.createElement("script");s.async=true;s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","4a9b408b-99a0-4748-a923-ed6d3a577a5a");s.setAttribute("data-domains","tobias-sereinig.at,termed.digital,termed30.github.io");s.setAttribute("data-do-not-track","true");document.head.appendChild(s)},800)};document.readyState==="complete"?go():addEventListener("load",go,{once:true})})();</script>
 </head>
 <body data-page="ablauf">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1866,7 +1874,7 @@ Object.entries(REFS).forEach(([box, list])=>list.forEach(v=>{
     // Fokusrahmen folgt dem Gesicht im Dreh-Video (Zeit in s, x/y in % des Bildes)
     const FACE=[[0,38,47],[1,54,47],[2,46,47],[3,57,47],[4,42,47],[5,54,47],[5.75,48,47],[5.99,48,47],[6,28,27],[6.25,37,27],[6.5,52,27],[6.75,64,27],[7.05,64,27],[7.3,47,55],[99,47,55]];
     const camF=ph.querySelector(".cam-f");
-    if(cv && camF){ const trk=()=>{ if(ph.dataset.step==="1" && !cv.paused){ const t=cv.currentTime; let i=0; while(i<FACE.length-2 && FACE[i+1][0]<=t) i++; const a=FACE[i], b=FACE[i+1], k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))); camF.style.left=(a[1]+(b[1]-a[1])*k).toFixed(2)+"%"; camF.style.top=(a[2]+(b[2]-a[2])*k).toFixed(2)+"%"; } requestAnimationFrame(trk); }; requestAnimationFrame(trk); }
+    if(cv && camF){ const trk=()=>{ if(ph.dataset.step==="1" && !cv.paused){ const t=cv.currentTime; let i=0; while(i<FACE.length-2 && FACE[i+1][0]<=t) i++; const a=FACE[i], b=FACE[i+1], k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))); camF.style.left=(a[1]+(b[1]-a[1])*k).toFixed(2)+"%"; camF.style.top=(a[2]+(b[2]-a[2])*k).toFixed(2)+"%"; } tr=cv.paused?0:requestAnimationFrame(trk); }; let tr=0; cv.addEventListener("playing",()=>{ if(!tr) tr=requestAnimationFrame(trk); }); }
     new MutationObserver(()=>{ if(!cv) return; if(ph.dataset.step==="1" && !reduce){ cv.play().catch(()=>{}); } else cv.pause(); }).observe(ph,{attributes:true,attributeFilter:["data-step"]});
     setInterval(()=>{ if(document.hidden) return; const st=ph.dataset.step;
       if(st==="2"){ const el=$("cutSub"); wi=(wi+1)%words.length; el.textContent=words[wi]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
@@ -1959,8 +1967,10 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   v.addEventListener("play",ico); v.addEventListener("pause",ico);
   if(reduce){ ico(); return; }
   const go=()=>{ v.preload="auto"; new IntersectionObserver(([e])=>{ if(e.isIntersecting && !user) v.play().catch(()=>{}); else v.pause(); },{threshold:.2}).observe(v); };
-  document.readyState==="complete" ? setTimeout(go,300) : addEventListener("load",()=>setTimeout(go,300),{once:true});
-  addEventListener("scroll",()=>{ const y=Math.min(1,scrollY/innerHeight); v.style.transform="scale("+(1.04+y*.08)+") translateY("+(y*40)+"px)"; },{passive:true});
+  /* Start nach dem Laden, spätestens aber nach 3 s, falls das Laden-Ereignis auf sich warten lässt */
+  let started=false; const start=()=>{ if(started) return; started=true; go(); };
+  document.readyState==="complete" ? setTimeout(start,300) : addEventListener("load",()=>setTimeout(start,300),{once:true}); setTimeout(start,3000);
+  let sr=0, last=-1; addEventListener("scroll",()=>{ if(sr) return; sr=requestAnimationFrame(()=>{ sr=0; const y=Math.min(1,scrollY/innerHeight); if(y===last) return; last=y; v.style.transform="scale("+(1.04+y*.08)+") translateY("+(y*40)+"px)"; }); },{passive:true});
 })();
 /* Vorher/Nachher: Regler, kurzes Wischen zum Zeigen */
 (function(){
@@ -2022,9 +2032,14 @@ document.querySelectorAll(".nm1,.nm2").forEach(el=>{ let k=el.classList.contains
   const bar=document.createElement("div"); bar.className="sprog"; bar.setAttribute("aria-hidden","true"); document.body.appendChild(bar);
   const cam=document.createElement("div"); cam.className="scam"; cam.setAttribute("aria-hidden","true");
   cam.innerHTML='<svg viewBox="0 0 30 22"><rect class="bd" x="3" y="2" width="16" height="10" rx="2.2"/><path class="bd" d="M19 5.2l6-3v9.6l-6-3z"/><circle class="ln" cx="9" cy="7" r="2.3"/><circle class="rec" cx="16" cy="4.6" r="1.2"/><path class="sp" d="M11 12v4"/><g class="w1"><circle class="wh" cx="6" cy="18.5" r="2.6"/><path class="sp" d="M6 15.9v5.2M3.4 18.5h5.2"/></g><g class="w2"><circle class="wh" cx="16" cy="18.5" r="2.6"/><path class="sp" d="M16 15.9v5.2M13.4 18.5h5.2"/></g><path class="sp" d="M4 16h14"/></svg>';
-  ($("nav")||document.body).appendChild(cam); const w1=cam.querySelector(".w1"), w2=cam.querySelector(".w2");
-  let r=0; const upd=()=>{ r=0; const h=document.documentElement.scrollHeight-innerHeight, p=h>0?scrollY/h:0; bar.style.transform="scaleX("+p+")";
-    cam.classList.toggle("on",scrollY>40); cam.style.transform="translateX("+(p*innerWidth-21).toFixed(1)+"px)"; const a=(scrollY*.9)%360;
+  ($("nav")||document.body).appendChild(cam); const w1=cam.querySelector(".w1"), w2=cam.querySelector(".w2"), rec=cam.querySelector(".rec");
+  setInterval(()=>{ if(document.hidden||!cam.classList.contains("on")) return; rec.style.opacity=rec.style.opacity?"":".2"; },500);
+  /* Kamera bleibt im Streifen zwischen Balken und Logo: Höhe richtet sich nach dem Abstand, sonst bleibt sie aus */
+  let cw=15, fits=true; const fit=()=>{ const n=$("nav"), l=n&&n.querySelector(".logo .lg"); if(!l) return; const room=l.getBoundingClientRect().top-n.getBoundingClientRect().top-4;
+    const ch=Math.min(11,Math.floor(room)); fits=ch>=7; cw=Math.round(ch*30/22); cam.style.height=ch+"px"; cam.style.width=cw+"px"; };
+  fit(); addEventListener("resize",()=>{ fit(); if(!r) r=requestAnimationFrame(upd); },{passive:true});
+  let r=0; const upd=()=>{ r=0; const h=document.documentElement.scrollHeight-innerHeight, p=h>0?Math.min(1,Math.max(0,scrollY/h)):0; bar.style.transform="scaleX("+p+")";
+    cam.classList.toggle("on",fits&&scrollY>40); cam.style.transform="translateX("+(p*innerWidth-cw).toFixed(1)+"px)"; const a=(scrollY*.9)%360;
     w1.setAttribute("transform","rotate("+a.toFixed(1)+" 6 18.5)"); w2.setAttribute("transform","rotate("+a.toFixed(1)+" 16 18.5)"); };
   addEventListener("scroll",()=>{ if(!r) r=requestAnimationFrame(upd); },{passive:true}); upd();
   if(!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -2097,6 +2112,8 @@ $("sendWa").addEventListener("click", e=>{
 });
 update();
 
+/* Abschnitte außer Sicht: Animationen anhalten */
+if("IntersectionObserver" in window){ const av=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("away",!e.isIntersecting)),{rootMargin:"300px 0px"}); document.querySelectorAll("main > section").forEach(x=>av.observe(x)); }
 /* Einblenden und Leiste */
 const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.1});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
